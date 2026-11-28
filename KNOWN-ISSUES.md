@@ -11,6 +11,9 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 
 ## Known issues in v10
 
+- **Theme Store says "region mismatch" and shows "No Data" (v10.2, BUGS 232).** The ROM is the China edition, and
+  the China Theme Store checks the region of your OPPO account (for example a Hong Kong account). Fix: Settings > your
+  OPPO account > sign out, open Theme Store once, then sign in again. After that the themes load.
 - **Root modules and the update over the air (BUGS 221).** Before you restart into an update, turn off the KernelSU
   modules that change the system start (Zygisk Next, NeoZygisk, LSPosed or Vector, Scene, Uperf and similar) in the
   KernelSU manager. With these modules on, one tester got a black screen after the first start of the update: the
