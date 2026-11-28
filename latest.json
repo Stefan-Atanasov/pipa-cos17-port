@@ -1,41 +1,52 @@
 {
-  "version": "v10.1",
-  "build": 183,
-  "date": "2026-11-27",
+  "version": "v10.2",
+  "build": 189,
+  "date": "2026-11-28",
   "notes": "https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/RELEASE-NOTES.md",
   "downloads": "https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/DOWNLOADS.md",
   "ota": {
     "payloads": [
       {
-        "from": "pt181",
+        "from": "pt183",
         "offset": 41,
-        "size": 96804785,
-        "headers": "FILE_HASH=ePlNDq1hnuG++9viyj4QNzo9PblWUQ4JksKZPnez7kc=\nFILE_SIZE=96804785\nMETADATA_HASH=GnYT8Ml7oTDsCpBbUGUX23TkVqB/Y6EQ02y4QJL+Th0=\nMETADATA_SIZE=291945",
+        "size": 251998104,
+        "headers": "FILE_HASH=Pp0Yo2qxU0Ftom6cL0huA6OGQ+I6Plhvs8BUnXKean8=\nFILE_SIZE=251998104\nMETADATA_HASH=Z5jyWGrz+iX8P9FZTQwzDs9pUzg0oK6D1bXMH31ru9E=\nMETADATA_SIZE=701253",
         "urls": [
-          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v10.1/ota-pt183-from-pt181.zip",
-          "https://pixeldrain.com/api/file/e2deaHeM",
-          "https://drive.usercontent.google.com/download?id=1CfMEytAkY3lMytlJakV1zgAULYuBv33n&export=download&confirm=t"
+          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v10.2/ota-pt189-from-pt183.zip",
+          "https://pixeldrain.com/api/file/zG9QkHEf",
+          "https://drive.usercontent.google.com/download?id=1eWf3v9fts7uBAmEgSUoQEi5VnX5sa3EI&export=download&confirm=t"
         ]
       },
       {
         "from": "pt180",
         "offset": 41,
-        "size": 96806134,
-        "headers": "FILE_HASH=0L3zQzpvyR6+aBlSxwsKCugqWSmhSdJzmKITiLhq0mM=\nFILE_SIZE=96806134\nMETADATA_HASH=tSxuElATGhU68MHNU4twUO1R9gfKGhI+30RvRRNfH/E=\nMETADATA_SIZE=292494",
+        "size": 252003868,
+        "headers": "FILE_HASH=TAEpIiHNYp2X/oONdyP+AIgJBkg/FlftZ4J8fUZNfyc=\nFILE_SIZE=252003868\nMETADATA_HASH=5fqj4HP5XAr1dr/3jdpWzVjoUFbllSj/DbptSJG1JwQ=\nMETADATA_SIZE=702623",
         "urls": [
-          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v10.1/ota-pt183-from-pt180.zip",
-          "https://pixeldrain.com/api/file/WJp5FTLq",
-          "https://drive.usercontent.google.com/download?id=1yO3t-we3CO8A0LK5U7ftWbHqNG1rauim&export=download&confirm=t"
+          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v10.2/ota-pt189-from-pt180.zip",
+          "https://pixeldrain.com/api/file/2mZNMkuv",
+          "https://drive.usercontent.google.com/download?id=16WEXoA7cpkwfPYSnFz1_v9kVqzUr6UqD&export=download&confirm=t"
+        ]
+      },
+      {
+        "from": "pt181",
+        "offset": 41,
+        "size": 252003660,
+        "headers": "FILE_HASH=HwaOpL5naCk/EMCA/aI9QmVQnxnRc/OmaISi45+VxrA=\nFILE_SIZE=252003660\nMETADATA_HASH=X/XvqRzbJrt6ij2O54rn8B/o5ONKKsXVnw6yMs9VLHo=\nMETADATA_SIZE=702099",
+        "urls": [
+          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v10.2/ota-pt189-from-pt181.zip",
+          "https://pixeldrain.com/api/file/CQHtuYd8",
+          "https://drive.usercontent.google.com/download?id=11f7dsxTy_G_5kRjZDgsnFMukHuRv9Bq2&export=download&confirm=t"
         ]
       },
       {
         "offset": 61,
-        "size": 6049384042,
-        "headers": "FILE_HASH=i8QHMlzAeWD5TDRR3nKyGSFYM6gLFQ6JhbsecMQq4JI=\nFILE_SIZE=6049384042\nMETADATA_HASH=ZAYW1/+jPfBFmB6R5nrjb29r39ZxdKcKPb0m/Jle9lU=\nMETADATA_SIZE=202616",
+        "size": 6208179779,
+        "headers": "FILE_HASH=ww5ZBv+dvSEsQVd8OqCrL99VbznIU9Po97JfR6mOWSc=\nFILE_SIZE=6208179779\nMETADATA_HASH=EucfhhpptynRroE8t9MjGcMiYEri6eiMgb3zMYB/1xY=\nMETADATA_SIZE=207134",
         "urls": [
-          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v10.1/ota-pt183.zip",
-          "https://pixeldrain.com/api/file/sPziZwGq",
-          "https://drive.usercontent.google.com/download?id=12hBI_PReOaACzqifrQOG_mpncSZ5p_fb&export=download&confirm=t"
+          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v10.2/ota-pt189.zip",
+          "https://pixeldrain.com/api/file/HDjK7nJS",
+          "https://drive.usercontent.google.com/download?id=1gnre2bRYgHy5_y0sScBBHlgkiAqUpPcl&export=download&confirm=t"
         ]
       }
     ]

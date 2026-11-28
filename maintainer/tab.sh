@@ -9,6 +9,14 @@
 #                                            (screen must be ON and unlocked: an off screen keeps its last mode)
 #   bash maintainer/tab.sh shot FILE.png     screenshot
 #   bash maintainer/tab.sh boot              wait for sys.boot_completed
+#   bash maintainer/tab.sh ready             wake, dismiss keyguard (no PIN set), cancel the "Use USB for" dialog,
+#                                            screen stays on (stayon usb; "tab.sh done" resets it)
+#   bash maintainer/tab.sh land | port | auto  lock landscape / portrait (UI tests: landscape first), auto = sensor again
+#   bash maintainer/tab.sh tap TEXT          tap the first UI element whose text or content-desc contains TEXT
+#   bash maintainer/tab.sh texts [REGEX]     visible texts / content-desc of the screen (uiautomator)
+#   bash maintainer/tab.sh notif PKG [ID]    title + text of PKG's notifications (optionally one id)
+#   bash maintainer/tab.sh crash             tombstones, ANRs, crash buffer, pipa_port denials since boot
+#   bash maintainer/tab.sh done              screen timeout back to normal (stayon false), rotation auto
 # SERIAL=<serial> overrides the USB serial.
 S=${SERIAL:-83836a90}
 a() { adb -s "$S" "$@"; }
@@ -17,7 +25,28 @@ unlock() {
 	a shell input swipe 1200 1700 1200 500 200; sleep 1
 	echo "input text $(cat ~/.config/pipa/tablet-pin); input keyevent 66" | a shell >/dev/null; sleep 2
 }
+dump() { a shell "uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1"; a shell cat /data/local/tmp/ui.xml; }
+tap_text() {   # $1 = substring of text or content-desc
+	set -- $(dump | grep -oE "(text|content-desc)=\"[^\"]*$1[^\"]*\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 \
+		| grep -oE "\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]" | grep -oE "[0-9]+" | tr "\n" " ")
+	[ -n "${1:-}" ] || return 1
+	a shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
 case "$1" in
+ready) a shell "svc power stayon usb; input keyevent 224"; sleep 1; a shell wm dismiss-keyguard; sleep 1
+	dump | grep -q "Use USB for" && { tap_text Cancel; sleep 1; echo "USB dialog cancelled"; }
+	a shell "dumpsys window | grep -m1 mCurrentFocus" ;;
+land) a shell "settings put system accelerometer_rotation 0; settings put system user_rotation 1" ;;
+port) a shell "settings put system accelerometer_rotation 0; settings put system user_rotation 0" ;;
+auto) a shell "settings put system accelerometer_rotation 1" ;;
+tap) tap_text "${2:?text}" || { echo "no element with '$2'"; exit 1; } ;;
+texts) dump | grep -oE "(text|content-desc)=\"[^\"]{2,200}\"" | sed -E 's/^(text|content-desc)="//; s/"$//' | grep -E "${2:-.}" ;;
+notif) a shell "dumpsys notification --noredact" | awk -v p="pkg=${2:?pkg} " -v i="${3:+id=$3 }" \
+	'/NotificationRecord\(/{on=index($0,p)&&(i==""||index($0,i))} on&&/android\.(title|text)=/{sub(/^ +/,"");print}' ;;
+crash) a shell "uptime -s 2>/dev/null | sed 's/^/booted: /'; su -c 'ls -l /data/tombstones /data/anr' | grep -vE '\\.pb\$|^total'" 
+	a shell "logcat -d -b crash" | grep -E "Process: " | sort | uniq -c
+	echo "pipa_port denials: $(a shell logcat -d | grep -c 'avc:.*denied.*scontext=u:r:pipa_port')" ;;
+done) a shell "svc power stayon false; settings put system accelerometer_rotation 1" ;;
 unlock) unlock ;;
 off) a shell input keyevent 26 ;;
 on) a shell input keyevent 224 ;;
@@ -30,5 +59,5 @@ idle) a shell monkey -p "${2:-com.android.settings}" -c android.intent.category.
 refresh) a shell "dumpsys SurfaceFlinger 2>/dev/null | grep -a -m1 activeMode" | grep -o "vsyncRate=[0-9.]* Hz" ;;
 shot) a exec-out screencap -p > "${2:?file}" ;;
 boot) a wait-for-device; until [ "$(a shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done ;;
-*) sed -n 2,10p "$0"; exit 1 ;;
+*) sed -n 2,20p "$0"; exit 1 ;;
 esac

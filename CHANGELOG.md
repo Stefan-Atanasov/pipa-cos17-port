@@ -1,4 +1,10 @@
-# Changelog: beta7.1 → v10.1 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v10.2 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v10.2 (2026-11-28: over-the-air update, ROM pt189 + kernel walt-hi17)
+- **Theme Store and OPPO Music are back** (removed as bloat in the beta4 base; normal apps, can be uninstalled; BUGS 230).
+- **Pipa Helper 3.9:** "Check OPPO app updates" in System > Updates (BUGS 220); notifications for the update install (progress, installed, failed); the restart dialog tells root users which modules to turn off first (BUGS 221).
+- Floating windows: 4 at the default Display size, 5 with a smaller Display size (OPPO's 800 dp rule; the v10.1 notes said "up to 5").
+- Update in Pipa Helper > System > Updates (small delta from v10.1, v10 or pt181; full update from other v10-based builds). No new PC package: clean installs flash v10, then update.
 
 ## v10.1 (2026-11-27: over-the-air update, ROM pt183 + kernel walt-hi17)
 - **Full OPPO tablet multi-window:** up to 4 floating windows at the default Display size, 5 with a smaller Display size (Settings > Display; OPPO allows 5 only from 800 dp screen width) and the four-finger gestures (pinch out: floating windows to split view, one floating window to full screen; pinch in: back to floating). v10 had turned off OPPO's panorama mode to get 4 windows, which also turned off the gestures; v10.1 keeps the mode and lets the 8 GB Pad 6 use OPPO's full tablet version (BUGS 216).

@@ -873,6 +873,49 @@ logs_check() {
         log "collect logs: done (${f:-failed})"
     ) &
 }
+# 9x (BUGS 220, helper 3.9 "Check OPPO app updates"): global pipa_sau = 1 -> one stock SAU check now (the broadcast the
+# SAU debug route uses: StrategyReceiver starts SAUAppService CHECK_SYS_APP_UPDATE, as its own alarm does; the receiver
+# needs root/system). SAU downloads and installs as stock (screen off). 2 while it runs, 0 after; pipa_sau_found = the
+# packages SAU has an update for (has_update.xml, value true; "pkg:versionCode" from new_ver.xml, space separated,
+# empty = none), pipa_sau_last = time.
+# has_update.xml is rewritten only when the result changes: wait up to 60 s for it, then read it either way.
+SAU_STAMP=/data/misc/pipa_port/sau.stamp
+SAU_RUN=/data/misc/pipa_port/sau.run
+SAU_PREF=/data/user_de/0/com.oplus.sau/shared_prefs/has_update.xml
+rm -f "$SAU_STAMP" "$SAU_RUN"
+sau_check() {
+    [ -e "$SAU_STAMP" ] && ! [ "$GLOBAL_XML" -nt "$SAU_STAMP" ] && return
+    v=$(sget global pipa_sau) || return
+    : > "$SAU_STAMP"
+    [ -e "$SAU_RUN" ] && return
+    if [ "$v" = 2 ]; then settings put global pipa_sau 0 </dev/null >/dev/null 2>&1; return; fi
+    [ "$v" = 1 ] || return
+    : > "$SAU_RUN"
+    settings put global pipa_sau 2 </dev/null >/dev/null 2>&1
+    log "oppo app updates: check started (helper)"
+    (
+        am broadcast -a com.oplusos.sau.broadcast.TEST_CHECK_UPDATE \
+            -n com.oplus.sau/com.oplusos.sau.strategy.StrategyReceiver </dev/null >/dev/null 2>&1
+        i=0
+        while [ $i -lt 20 ] && ! [ "$SAU_PREF" -nt "$SAU_RUN" ]; do sleep 3; i=$((i + 1)); done
+        found=
+        [ -r "$SAU_PREF" ] || log "oppo app updates: cannot read $SAU_PREF (sepolicy?)"
+        [ -r "$SAU_PREF" ] && while IFS= read -r l; do
+            case "$l" in *'value="true"'*)
+                l=${l#*name=\"}; p=${l%%\"*}
+                # offered versionCode (new_ver.xml): the helper hides apps that already have it, are disabled
+                # or are not installed (SAU lists apps for the model that are not on the tablet)
+                v=$(grep -F "name=\"$p\"" "${SAU_PREF%/*}/new_ver.xml" 2>/dev/null | sed -n 's/.*value="\([0-9]*\)".*/\1/p')
+                found="$found${found:+ }$p${v:+:$v}" ;;
+            esac
+        done < "$SAU_PREF"
+        settings put global pipa_sau_found "$found" </dev/null >/dev/null 2>&1
+        settings put global pipa_sau_last "$(date +%s)" </dev/null >/dev/null 2>&1
+        rm -f "$SAU_RUN"
+        settings put global pipa_sau 0 </dev/null >/dev/null 2>&1
+        log "oppo app updates: done (${found:-none})"
+    ) &
+}
 # 9d (BUGS 193, helper 3.4 "Install update"): global pipa_ota = 1 -> update_engine_client installs the A/B payload in
 # global pipa_ota_payload ("url|offset|size|headers", ';' between the header lines) into the other slot. 2 while it runs
 # (pipa_ota_progress = "<update_engine status> <percent>"), 3 = done, the helper offers the restart, 4 = failed
@@ -1326,6 +1369,7 @@ while true; do
     [ "${DEXOPT_BUTTON:-1}" = 1 ] && dexopt_check
     [ "${LOGS_BUTTON:-1}" = 1 ] && logs_check
     [ "${OTA_BUTTON:-1}" = 1 ] && ota_check
+    [ "${SAU_BUTTON:-1}" = 1 ] && sau_check
     if [ "${PEN_WATCH:-1}" = 1 ]; then
         if pen_connected; then c=1; else c=0; fi
         # At boot ColorOS's pen manager is not ready at once (an early message was sometimes ignored and

@@ -283,14 +283,24 @@ public final class UpdateJob extends JobService {
                 NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent notes = PendingIntent.getActivity(c, NOTIF_ID, view(i.notes), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent dl = PendingIntent.getActivity(c, NOTIF_ID + 1, view(i.downloads), PendingIntent.FLAG_IMMUTABLE);
-        nm.notify(NOTIF_ID, new Notification.Builder(c, CH)
+        // 3.9: with an over-the-air payload a tap opens Pipa Helper > System > Updates (Install update), as the
+        // stock updater; release notes as an action. Without one (PC package only): notes + downloads as before.
+        Notification.Builder nb = new Notification.Builder(c, CH)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle(c.getString(R.string.upd_new_title, i.version))
-                .setContentText(c.getString(R.string.upd_new_text, i.date))
-                .setContentIntent(notes)
-                .addAction(new Notification.Action.Builder(null, c.getString(R.string.upd_downloads), dl).build())
-                .setAutoCancel(true)
-                .build());
+                .setAutoCancel(true);
+        if (i.hasOta() && encrypted()) {
+            PendingIntent open = PendingIntent.getActivity(c, NOTIF_ID + 2,
+                    new Intent().setClassName(c, c.getPackageName() + ".SystemUpdate")
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_IMMUTABLE);
+            nb.setContentText(c.getString(R.string.upd_new_text_ota, i.date)).setContentIntent(open)
+                    .addAction(new Notification.Action.Builder(null, c.getString(R.string.upd_notes), notes).build());
+        } else {
+            nb.setContentText(c.getString(R.string.upd_new_text, i.date)).setContentIntent(notes)
+                    .addAction(new Notification.Action.Builder(null, c.getString(R.string.upd_downloads), dl).build());
+        }
+        nm.notify(NOTIF_ID, nb.build());
         Settings.Global.putInt(cr, KEY_NOTIFIED, i.build);
     }
 

@@ -12,8 +12,8 @@ body:
     id: build
     attributes:
       label: Build
-      description: Pipa Helper > System > Updates (installed build, for example pt180), or the package name (for example v10).
-      placeholder: v10 (pt180)
+      description: Pipa Helper > System > Updates (installed build, for example pt189), or the package name (for example v10).
+      placeholder: v10.2 (pt189)
     validations:
       required: true
   - type: dropdown

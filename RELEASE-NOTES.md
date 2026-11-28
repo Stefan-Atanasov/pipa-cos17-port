@@ -1,11 +1,38 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v10.1
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v10.2
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Build: ROM **pt183** (`port.sh` up to step 9w; step 9t retired), kernel **walt-hi17**. v10.1 is an update over the air
-from v10; the PC package stays v10 (ROM pt180, step 9u). Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07);
+Build: ROM **pt189** (`port.sh` up to step 9y), kernel **walt-hi17** (no change). v10.2 is an update over the air
+from v10 and v10.1; the PC package stays v10 (ROM pt180, step 9u). Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07);
 pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager `com.sukisu.nova`).
-Package date 2026-11-27.
+Package date 2026-11-28.
+
+## v10.2 (2026-11-28, update over the air)
+
+v10.2 comes as an update in **Pipa Helper > System > Updates** ("Install update", one restart, apps and data stay):
+about 250 MB from v10.1, v10 or the first v10.1 build (pt181); most of it is the two restored apps. Any other v10-based build gets the full update (about 6.2 GB). There is no new PC package: for a clean
+install, flash v10 and then install the update.
+
+**Root users:** before you restart into the update, turn off the KernelSU modules that change the system start
+(Zygisk Next, NeoZygisk, LSPosed or Vector, Scene, Uperf and similar). Turn them on again after the first start.
+
+- **Theme Store and OPPO Music are back** (BUGS 230). The beta4 base removed them as bloat.
+  - Theme Store: themes, icon packs and fonts (Settings and the home screen settings link to it).
+  - OPPO Music: plays your local music files, with lyrics on the lock screen.
+  - Both install by themselves after the update. They are normal apps: you can uninstall them.
+- **Pipa Helper 3.9:**
+  - **Check OPPO app updates** (System > Updates, BUGS 220): starts OPPO's app update check at once (normally it
+    runs on its own schedule) and lists the OPPO apps that have an update. OPPO's update service downloads and
+    installs them in the background, as on ColorOS. Apps that are not installed, turned off or already up to date
+    are not listed.
+  - **Update notifications:** a progress notification while an update installs, "installed, restart to finish" when
+    it is done, and the reason when it fails. A tap opens Pipa Helper > System > Updates.
+  - The "new version" notification opens the Updates page, where "Install update" is.
+  - The restart dialog after an update tells root users which modules to turn off first (BUGS 221).
+- **Floating windows:** 4 at the default Display size, 5 with a smaller Display size (Settings > Display > Display
+  size, one step smaller is enough). This is OPPO's rule (5 windows only from 800 dp screen width). The v10.1 notes
+  said "up to 5" without this condition.
+- Build: ROM **pt189** (new step 9y: Theme Store and Music; Pipa Helper 3.9), kernel walt-hi17 (no change).
 
 ## v10.1 (2026-11-27, update over the air)
 

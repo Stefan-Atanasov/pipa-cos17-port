@@ -9,6 +9,7 @@ public final class HelperApp extends Application {
     private LidKeeper lid;
     private GameKeeper game;
     private LogsKeeper logs;
+    private OtaKeeper ota;
 
     @Override
     public void onCreate() {
@@ -26,6 +27,8 @@ public final class HelperApp extends Application {
         game.start();
         logs = new LogsKeeper(this);
         logs.start();
+        ota = new OtaKeeper(this);   // 3.9: install progress / done / failed notifications
+        ota.start();
         UpdateJob.schedule(this);   // 3.3: daily ROM update check (no-op when already scheduled)
     }
 }

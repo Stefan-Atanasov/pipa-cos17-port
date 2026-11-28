@@ -158,3 +158,8 @@
 (allow pipa_port self (capability2 (block_suspend)))
 ; 9q: `wm size reset` / `wm density` once on tablets left on the removed Low resolution (service.sh)
 (allow pipa_port window_service (service_manager (find)))
+;; 9x (BUGS 220): read the SAU result (/data/user_de/0/com.oplus.sau/shared_prefs/has_update.xml), read only
+;; Compiled on the tablet with secilc (init flags -N) exit 0; neverallow check 77 (was 76: domain.te system_app_data_file open).
+(allow pipa_port system_app_data_file (dir (getattr search)))
+(allow pipa_port system_app_data_file (file (getattr open read)))
+(allow pipa_port system_userdir_file (dir (getattr search)))

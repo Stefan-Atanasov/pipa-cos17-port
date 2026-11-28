@@ -775,10 +775,13 @@ public final class PageActivity extends Activity {
         // 3.4 (BUGS 193): A/B install through the pipa_port service (update_engine), one restart at the end
         Ui.divider(k);
         View inst = Ui.row(k, "⤓", getString(R.string.ota_install), "", null, v -> installRow());
+        // 3.9 (BUGS 220): OPPO app updates (SAU) now, through the pipa_port service (pipa_sau 1 = request, 2 = running)
+        Ui.divider(k);
+        View sau = Ui.row(k, "⟳", getString(R.string.sau_check), "", null, v -> sauCheck());
         watch(() -> { optSum.run(); logsSum.run(); Ui.setSummary(upd, updateSummary());
-                    Ui.setSummary(inst, installSummary()); },
+                    Ui.setSummary(inst, installSummary()); Ui.setSummary(sau, sauSummary()); },
                 "pipa_dexopt", "pipa_dexopt_last", "pipa_logs", LogsKeeper.KEY_URI, UpdateJob.KEY_LAST,
-                UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS);
+                UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS, "pipa_sau", "pipa_sau_found", "pipa_sau_last");
 
         Ui.header(col, getString(R.string.sys_h_about));
         k = Ui.card(col);
@@ -849,6 +852,60 @@ public final class PageActivity extends Activity {
             case 11: return getString(R.string.ota_ph_cleanup);
             default: return getString(R.string.ota_ph_prepare);
         }
+    }
+
+    private void sauCheck() {
+        if (Settings.Global.getInt(getContentResolver(), "pipa_sau", 0) == 2) {
+            Toast.makeText(this, R.string.sau_running, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        // without internet SAU cannot reach its server: the old result would come back with a new "checked" time
+        android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+        android.net.NetworkCapabilities nc = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
+        if (nc == null || !nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+            Toast.makeText(this, R.string.sau_offline, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (!Status.putGlobal(this, "pipa_sau", 1))
+            Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+    }
+
+    private String sauSummary() {
+        int st = Settings.Global.getInt(getContentResolver(), "pipa_sau", 0);
+        if (st == 1 || st == 2) return getString(R.string.sau_running);
+        long last = Settings.Global.getLong(getContentResolver(), "pipa_sau_last", 0);
+        if (last <= 0) return getString(R.string.sau_sum);
+        java.util.Date d = new java.util.Date(last * 1000);
+        String when = android.text.format.DateFormat.getMediumDateFormat(this).format(d) + " "
+                + android.text.format.DateFormat.getTimeFormat(this).format(d);
+        String found = Settings.Global.getString(getContentResolver(), "pipa_sau_found");
+        if (found == null || found.trim().isEmpty()) return getString(R.string.sau_none, when);
+        StringBuilder names = new StringBuilder();
+        android.content.pm.PackageManager pm = getPackageManager();
+        for (String item : found.trim().split(" ")) {
+            // "pkg" or "pkg:offeredVersionCode" (pipa_port 9x reads SAU's has_update.xml + new_ver.xml)
+            int c = item.indexOf(':');
+            String p = c < 0 ? item : item.substring(0, c);
+            long offered = -1;
+            if (c > 0) {
+                try { offered = Long.parseLong(item.substring(c + 1)); } catch (NumberFormatException ignored) { }
+            }
+            CharSequence n;
+            try {
+                android.content.pm.PackageInfo pi = pm.getPackageInfo(p, 0);
+                // SAU lists apps for the model that are not installed (NameNotFound), keeps the flag for disabled
+                // apps, and for a while after the App Market installed the same version: show none of these
+                if (pi.applicationInfo == null || !pi.applicationInfo.enabled) continue;
+                if (offered > 0 && pi.getLongVersionCode() >= offered) continue;
+                n = pm.getApplicationLabel(pi.applicationInfo);
+            } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+                continue;
+            }
+            if (names.length() > 0) names.append(", ");
+            names.append(n);
+        }
+        if (names.length() == 0) return getString(R.string.sau_none, when);
+        return getString(R.string.sau_found, when, names);
     }
 
     private String installSummary() {
