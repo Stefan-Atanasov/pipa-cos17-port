@@ -1,11 +1,53 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v10.2
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v10.3
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Build: ROM **pt189** (`port.sh` up to step 9y), kernel **walt-hi17** (no change). v10.2 is an update over the air
-from v10 and v10.1; the PC package stays v10 (ROM pt180, step 9u). Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07);
+Build: ROM **pt192** (`port.sh` up to step a4), kernel **walt-hi18** (touchpad fix). v10.3 is an update over the air
+from v10, v10.1 and v10.2; the PC package stays v10 (ROM pt180, step 9u). Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07);
 pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager `com.sukisu.nova`).
-Package date 2026-11-28.
+Package date 2026-11-29.
+
+## v10.3 (2026-11-29, update over the air)
+
+v10.3 comes as an update in **Pipa Helper > System > Updates** ("Install update", one restart, apps and data stay):
+about 190 MB from v10.2, about 340 MB from v10.1 or v10 (most of it is Mi Canvas). Any other v10-based build gets the
+full update (about 6.3 GB). There is no new PC package: for a clean install, flash v10 and then install the update.
+
+**Root users:** before you restart into the update, turn off the KernelSU modules that change the system start
+(Zygisk Next, NeoZygisk, LSPosed or Vector, Scene, Uperf and similar). Turn them on again after the first start.
+
+- **The touchpad of the keyboard cover works** (BUGS 233, kernel walt-hi18): the pointer moves, two-finger scrolling
+  and OPPO's touchpad gestures work (for example: swipe up with 3 fingers = Home screen). Before, only clicks worked:
+  the cover driver reported the touchpad 10 times too small.
+  - **Pipa Helper > Keyboard > Touchpad settings** opens OPPO's touchpad page: touchpad on/off, tap to click, scroll
+    direction, pointer speed and a guide to the gestures. The gestures are OPPO's own; you cannot give them other
+    actions.
+- **Theme Store works with any OPPO account** (BUGS 232). With an account from outside China (for example Hong
+  Kong), Theme Store said "region mismatch" and showed "No Data". Now it always loads the China catalogue, as when you
+  are signed out. Sign-in and paid themes do not change.
+  - Theme Store is now a system app: you cannot uninstall it (you can turn it off in Settings > Apps).
+  - A Theme Store update from the App Market replaces the fix. To get the fix back: Settings > Apps > Theme Store >
+    uninstall the updates.
+- **Mi Canvas** (Xiaomi's drawing app, 3.1.7) is included (BUGS 236). It installs by itself after the update. It is a
+  normal app: you can uninstall it, and it does not come back.
+  - Pens, eraser, lasso, ruler, shapes, text, images, export as image or PDF, PDF import, dark mode.
+  - Pen buttons work in it: Pipa Helper > Pen > "Apps made for the Xiaomi pen" has Mi Canvas ticked (if you
+    changed that list before, tick Mi Canvas yourself).
+  - Not available: Xiaomi Cloud sync and the AI tools (they need a Xiaomi account). The panels are solid (the MIUI
+    blur is not on ColorOS).
+  - If you installed Mi Canvas from the Drive folder `apps/`: it is the same app, nothing changes.
+- **Volume panel on the right side** (BUGS 237). OPPO put it on the left. To get the left side back (root):
+  `su -c "setprop persist.oplus.software.audio.right_volume_key false"`, then restart.
+- **Pipa Helper 4.0: USB-C monitor setting** (BUGS 231). Pipa Helper > System > External display > USB-C monitor:
+  - **Extend** (default): a separate desktop with its own taskbar on the monitor. Use a mouse to control it (touch
+    works only on the tablet).
+  - **Mirror:** the monitor shows the tablet screen.
+  - Unplug the monitor and plug it in again to apply.
+- **No OPPO usage statistics and no ad services:** the OPPO statistics service (DCS, `com.oplus.statistics.rom`) is
+  removed. The Android ad services (`com.android.adservices.api`, Privacy Sandbox) are turned off once; with root,
+  `pm enable com.android.adservices.api` turns them on again.
+- Build: ROM **pt192** (new steps 9z, a1, a2, a3, a4; Pipa Helper 4.0), kernel **walt-hi18** (hi17 + the touchpad
+  size fix).
 
 ## v10.2 (2026-11-28, update over the air)
 
@@ -162,6 +204,21 @@ Update from v9, v9.1, v9.2 or v9.3 with "1) Update" in the flash script (keeps y
 - **Find My Device** (it cannot be switched on) and **cloud password sync** are not available.
 - **USB-C monitor:** colours on the monitor are a bit warm.
 - Public list: https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/KNOWN-ISSUES.md
+
+## Tests v10.3
+
+- [x] device_check pt192 + walt-hi18 after the update: 58 pass, 0 fail, 1 warn (adaptive colour sensor value, as on v10.2)
+- [x] Update as a v10.2 user: pt189 with Theme Store in /data/app (version 1711180), then the v10.3 update from v10.2
+      through the Pipa Helper install path (pipa_port service, update_engine): installed in 4 min, the new slot started
+      with kernel walt-hi18, merge completed; Theme Store is the patched system app (1711181), the /data copy is gone;
+      0 crashes, 0 pipa_port denials
+- [x] Theme Store with a Hong Kong account: the China catalogue loads (same patch as in this build)
+- [x] Touchpad: the touchpad fix confirmed by a tester with the keyboard cover (walt-hi18); OPPO's touchpad page works
+      with the touchpad (emulated touchpad on the maintainer tablet); Pipa Helper > Keyboard > Touchpad settings opens it
+- [x] Pipa Helper 4.0: External display Extend / Mirror writes the setting (0 / 1); replug applies it (monitor test 2026-11-28)
+- [x] DCS removed, ad services disabled once, Mi Canvas in the bundled apps (an installed Mi Canvas is kept), volume
+      panel default right
+- [x] Bluetooth headphones (Sennheiser MOMENTUM 4, YouTube): after a 40 s pause the sound is back 0.6 s after play
 
 ## Tests v10
 

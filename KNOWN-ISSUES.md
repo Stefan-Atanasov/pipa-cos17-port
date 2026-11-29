@@ -1,19 +1,19 @@
 # Known issues
 
-This document lists the known problems of the public release **v10.2** (2026-11-28, over-the-air update of v10 and v10.1; ROM
-pt189 = step 9y: Theme Store and Music, Pipa Helper 3.9; the same kernel), **v10.1** (2026-11-27; pt183 = steps 9v + 9w) and **v10** (ROM `port.sh` up to
+This document lists the known problems of the public release **v10.3** (2026-11-29, over-the-air update of v10, v10.1 and v10.2; ROM
+pt192 = steps 9z-a4: Theme Store with any account, Mi Canvas, volume panel right, Pipa Helper 4.0; kernel walt-hi18: touchpad of the keyboard cover), **v10.2** (2026-11-28; pt189 = step 9y: Theme Store and Music, Pipa Helper 3.9), **v10.1** (2026-11-27; pt183 = steps 9v + 9w) and **v10** (ROM `port.sh` up to
 step 9u = pt180 + kernel walt-hi17, donor C.07; v9.3 = step 8u, pt151 + walt-hi15; v9.2 = step 8s, pt150 + walt-hi13; v9.1 = step 8c, pt132 + walt-hi9; v9 = first stable, step 7x = pt128). The known issues of v9 to v9.3 apply to v10 unless this list says they are fixed. What changed since beta7.1: [CHANGELOG.md](CHANGELOG.md); full notes:
 [RELEASE-NOTES.md](RELEASE-NOTES.md).
-GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-11-28.
+GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-11-29.
 
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
 
 ## Known issues in v10
 
-- **Theme Store says "region mismatch" and shows "No Data" (v10.2, BUGS 232).** The ROM is the China edition, and
-  the China Theme Store checks the region of your OPPO account (for example a Hong Kong account). Fix: Settings > your
-  OPPO account > sign out, open Theme Store once, then sign in again. After that the themes load.
+- **Theme Store says "region mismatch" and shows "No Data" (v10.2, BUGS 232): fixed in v10.3.** On v10.2: sign out of
+  the OPPO account, or install v10.3. On v10.3 a Theme Store update from the App Market brings the problem back:
+  Settings > Apps > Theme Store > uninstall the updates.
 - **Root modules and the update over the air (BUGS 221).** Before you restart into an update, turn off the KernelSU
   modules that change the system start (Zygisk Next, NeoZygisk, LSPosed or Vector, Scene, Uperf and similar) in the
   KernelSU manager. With these modules on, one tester got a black screen after the first start of the update: the
@@ -61,6 +61,7 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
   8 GB only. **The 6 GB Pad 6 is not tested** (OPPO's rule gives it a 3072 MB lz4 zram).
 - **Keyboard cover:** fold and the typing fix are still under test (the Caps Lock LED and the Super key action are new in v9.2). With the cover attached Android lists
   a touchpad and a mouse the cover does not have (cosmetic; a game may show a controller icon).
+- **Old Linux dual-boot partition:** flashing ColorOS or the stock ROM does not give back its space (the flash scripts do not change the partition table). Do not try to fix it yourself. Send the output of `su -c "sgdisk --print /dev/block/sda"` and we send the commands for your tablet.
 - **Breeno:** the microphone sometimes does not work (not reproduced).
 - **Scrolling at 144 Hz with music or a video in the background** can judder a little (the media pill in the
   status bar animates). At 120 Hz or Auto it is smooth. Use 120 Hz or Auto for now.
@@ -90,6 +91,7 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
   OPPO camera gives flat photos on pipa (it has no OPPO image processing on Xiaomi camera hardware); GCam does its
   processing in the app. Do not use AGC 9.6.19: V7.0 has no video (the app lacks a class), V6.0 has no video (it
   crashes on a missing camera key). On first start, allow "All files access" when GCam asks.
+- **Mi Canvas:** included from v10.3 (installs by itself; you can uninstall it). On v10 to v10.2: the patched Mi Canvas 3.1.7 is in the Drive folder `apps/` (with a README). For the pen buttons, Mi Canvas must be ticked in Pipa Helper > Pen > "Apps made for the Xiaomi pen" (v10.3: ticked by default if you never changed that list). Xiaomi Cloud sync and the AI tools do not work (they need a Xiaomi account and device).
 - **Floating window from the dock:** hold the icon still in the middle of the screen until "Floating window" shows.
   Other ways: the "•••" handle at the top of an app > Floating window, or drag up from a bottom corner of the app.
 - **Four-finger gestures (v10.1):** keep the 4 or 5 fingers about one hand wide. OPPO ignores the gesture when the

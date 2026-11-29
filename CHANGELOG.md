@@ -1,4 +1,13 @@
-# Changelog: beta7.1 → v10.2 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v10.3 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v10.3 (2026-11-29: over-the-air update, ROM pt192 + kernel walt-hi18)
+- **The touchpad of the keyboard cover works** (pointer, two-finger scrolling, OPPO touchpad gestures; kernel walt-hi18, BUGS 233). Pipa Helper > Keyboard > Touchpad settings opens OPPO's touchpad page.
+- **Theme Store works with any OPPO account:** no more "region mismatch" / "No Data" with an account from outside China; the China catalogue always loads. Theme Store is now a system app (BUGS 232).
+- **Mi Canvas** (Xiaomi's drawing app) is included and installs by itself; pen buttons work in it; no Xiaomi Cloud or AI tools (BUGS 236).
+- **Volume panel on the right side** (BUGS 237).
+- **Pipa Helper 4.0:** System > External display > USB-C monitor: Extend (separate desktop, use a mouse) or Mirror (BUGS 231).
+- No OPPO usage statistics (DCS removed) and no Android ad services (turned off once).
+- Update in Pipa Helper > System > Updates (delta from v10.2, v10.1 or v10; full update from other v10-based builds). No new PC package: clean installs flash v10, then update.
 
 ## v10.2 (2026-11-28: over-the-air update, ROM pt189 + kernel walt-hi17)
 - **Theme Store and OPPO Music are back** (removed as bloat in the beta4 base; normal apps, can be uninstalled; BUGS 230).

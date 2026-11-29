@@ -172,6 +172,10 @@ Proprietary binaries, images, donor files and the helper signing key are not in 
   (`maintainer/ipe-fluid/patch_ipemanager.py` is the model: pattern-based, stops on a different version). Delete the
   prebuilt `oat/` next to the APK. To test live: bind-mount the patched APK over the original in init's mount namespace
   (`nsenter -t 1 -m -- mount --bind ...`) and `am force-stop` the app; a reboot removes it.
+  Apps in `my_stock/del-app` have no `SYSTEM` flag: Android checks their full signature, so a patched APK must move
+  to `my_stock/app`. A deflated dex: re-deflate it and pad the local header extra field to the old size
+  (`maintainer/themestore/patch_region.py`). A live test of a new system app: overlayfs refuses f2fs (`/data`) as a
+  layer; copy the app to a tmpfs and mount `overlay -o lowerdir=<tmpfs>:/my_stock/app` from a post-fs-data script.
 - **(Obsolete since ROM layers 6t/6v.) Each zygote or composer restart attached one more 8 GB OPPO swap file.** Its old file is deleted but stays open,
   so `/data` fills up (72 GB after a day of UI-restart tests). `pipa_port` `nandswap_dedup` removes the extra loop
   swaps (it needs `sys_admin` and the loop ioctls, in the rules since test build pt18, before beta6). By hand: `swapoff` and `losetup -d` each
@@ -243,3 +247,5 @@ Proprietary binaries, images, donor files and the helper signing key are not in 
   from adb.
 - **OPPO kernel code under `CONFIG_DRM_MSM` does not run on pipa.** `CONFIG_DRM_MSM` is unset and
   `msm_drm_register_client` is a stub. Use `mi_drm` (`drm_notifier_mi.h`, `CONFIG_DRM`).
+- **Host OpenSSL 4 breaks the kernel build** (`extract-cert`: `undefined symbol: ENGINE_...`). OpenSSL 4 has no ENGINE
+  API. Install the `openssl-3` compat package; `build_walt.sh` then builds the host tools against it.

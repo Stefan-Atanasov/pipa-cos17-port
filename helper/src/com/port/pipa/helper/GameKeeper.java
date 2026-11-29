@@ -43,8 +43,8 @@ final class GameKeeper {
     private int written = -1;
 
     static final String PEN_APPS = "pipa_pen_apps", PEN_ALL = "pipa_pen_near_all", PEN_NEAR = "pipa_pen_near";
-    /** apps made for the Xiaomi pen: Notein, StarNote (both read the page keys only; BUGS 170) */
-    static final String[] PEN_PRESET = { "com.orion.notein.global", "com.onyx.galaxy.global.note" };
+    /** apps made for the Xiaomi pen: Notein, StarNote (both read the page keys only; BUGS 170), Mi Canvas (BUGS 236) */
+    static final String[] PEN_PRESET = { "com.orion.notein.global", "com.onyx.galaxy.global.note", "com.miui.creation" };
     private volatile Set<String> penApps = new HashSet<>();
     private boolean penAll;
     private final SparseBooleanArray isPenUid = new SparseBooleanArray();

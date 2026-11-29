@@ -114,3 +114,5 @@ OSHARE_ROLLBACK=1
 # (Settings drives global lid_behavior).
 LID_SYNC=0   # the pipa helper (LidKeeper) does this instantly in the ROM
 
+# a1: disable the Android ad services (com.android.adservices.api) once per install.
+ADSERVICES_OFF=1

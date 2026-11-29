@@ -456,6 +456,12 @@ if [ "${EXT_DISPLAY:-1}" = 1 ] && [ ! -e "$STATE/ext_display_set" ]; then
     settings put secure mirror_built_in_display 0 </dev/null >/dev/null 2>&1 && \
         touch "$STATE/ext_display_set" && log "external display: extend (mirror_built_in_display 0) once"
 fi
+# a1 (user 2026-11-28): the Android ad services (Privacy Sandbox, APEX: cannot be removed from the image) off, once per
+# install; `pm enable com.android.adservices.api` brings them back and stays.
+if [ "${ADSERVICES_OFF:-1}" = 1 ] && [ ! -e "$STATE/adservices_off" ]; then
+    pm disable-user --user 0 com.android.adservices.api </dev/null >/dev/null 2>&1 && \
+        touch "$STATE/adservices_off" && log "ad services: com.android.adservices.api disabled once"
+fi
 # 4k OShare: the ROM copy is patched (tablet -> OPPO phone without the interconnect). An OPPO App Market update
 # installs an unpatched copy in /data/app; remove the update, so the patched ROM copy is used again.
 # 7l (BUGS 127): the same for every other app the port patches (SOTA / store updates would drop the patches).

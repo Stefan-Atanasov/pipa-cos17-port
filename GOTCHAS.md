@@ -135,6 +135,14 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
   APK (the dex must be stored, not deflated), update only the zip CRCs, and keep the signing block
   (`maintainer/ipe-fluid/patch_ipemanager.py` is the model: pattern-based, stops on a different version). Delete the
   prebuilt `oat/` next to the APK.
+  **del-app is not a system partition for Android.** Apps in `my_stock/del-app` (removable preloads, for example Theme
+  Store) have no `SYSTEM` flag, so Android checks the full APK signature: a patched APK there does not install. Move
+  the patched APK (with its `lib/` folder) to `my_stock/app` (SYSTEM). The app is then not removable.
+  **Deflated dex:** re-deflate the patched dex and pad the local header extra field to the old size, so that all
+  later zip offsets and the signing block stay (`maintainer/themestore/patch_region.py`, BUGS 232).
+  **Live test of a new system app:** overlayfs refuses f2fs (`/data`) as a layer ("filesystem not supported"). In a
+  `/data/adb/post-fs-data.d/` script, copy the app folder to a tmpfs, label it `system_file`, and mount
+  `overlay -o lowerdir=<tmpfs>:/my_stock/app` on `/my_stock/app`.
   **Package cache:** the layers build with `mkfs.erofs -T0` (all file times 0) and keep the build fingerprint, so on a
   dirty flash Android's parse cache (`/data/system/package_cache`) keeps the old manifest data of a changed system APK
   (seen on 2p: helper code 0.5 runs, but the package manager showed 0.4). Since 2q, `early.sh` clears the cache when
@@ -270,3 +278,9 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
 - **OplusLauncher layout follows the boot density (2026-11-17, BUGS 125).** `wm density` changes apps, not the home grid. Test launcher spacing only after a flash or reboot with a changed `ro.sf.lcd_density`.
 
 - **Port OTA (2026-11-26, BUGS 193, skill pipa-ota).** One channel: `latest.json` names only SourceForge releases; test builds go to testers by hand. update_engine trusts only `my_engineering/etc/security/otacerts.zip` (port key, step 9c); without that file it would skip the signature check. A delta applies only to the exact source build (error 20 otherwise): keep `img/` of published builds. The pipa_port loop skips checks while the screen is off: an install request starts at the next screen-on. After the Virtual A/B merge the old slot is unbootable (back = PC flash). Live service test: bind-mount a copy; to change it, `cat` as root into the same file (adb push fails on the root-owned copy); stop the service before `umount` (busy).
+
+### Kernel build: host OpenSSL 4 breaks extract-cert (2026-11-28)
+- CachyOS moved to OpenSSL 4.1, which has no ENGINE API. The 4.19 host tools `scripts/extract-cert` and `sign-file`
+  then fail to link (`undefined symbol: ENGINE_load_builtin_engines`).
+- `build_walt.sh` adds `-I/usr/include/openssl-3` and `-L/usr/lib/openssl-3` (package `openssl-3`) to HOSTCFLAGS and
+  HOSTLDFLAGS when that folder exists. If the package goes away, install `openssl-3` again.

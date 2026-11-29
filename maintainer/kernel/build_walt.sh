@@ -15,6 +15,10 @@ K=${K:-${PIPA_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}/port-work/kernel}
 TREE=${TREE:-$K/walt-own}
 export PATH="$K/clang-r547379/bin:$PATH" KBUILD_BUILD_USER=stefan KBUILD_BUILD_HOST=pipa-cos17
 OUT=${OUT:-out}
+# Host OpenSSL 4 (CachyOS 2026-11) has no ENGINE API: scripts/extract-cert and sign-file do not link. Use the
+# openssl-3 compat package when it is there (first seen with hi18, BUGS 233).
+[ -d /usr/include/openssl-3 ] && export HOSTCFLAGS="${HOSTCFLAGS:-} -I/usr/include/openssl-3" \
+	HOSTLDFLAGS="${HOSTLDFLAGS:-} -L/usr/lib/openssl-3 -Wl,-rpath,/usr/lib/openssl-3"
 A=(ARCH=arm64 O="$OUT" CC=clang LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-
    AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip)
 cd "$TREE"

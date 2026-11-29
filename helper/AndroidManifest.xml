@@ -4,8 +4,8 @@
      ActivityManager starts it at boot and never kills it. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.port.pipa.helper"
-    android:versionCode="40"
-    android:versionName="3.9">
+    android:versionCode="41"
+    android:versionName="4.0">
 
     <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="37" />
 
@@ -23,6 +23,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- lid_behavior from the "lock with cover" switch (privapp whitelist in the ROM) -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- 4.0 (BUGS 233): open OPPO's touchpad page (Settings TrackpadActivity) -->
+    <uses-permission android:name="com.oplus.permission.safe.SETTINGS" />
     <!-- Circle to Search (contextual_search service; privapp whitelist in the ROM) -->
     <uses-permission android:name="android.permission.ACCESS_CONTEXTUAL_SEARCH" />
     <!-- foreground game detection: ActivityManager.addOnUidImportanceListener (privapp whitelist in the ROM) -->

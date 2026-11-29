@@ -183,6 +183,19 @@ public final class PageActivity extends Activity {
         k = Ui.card(col);
         View sup = Ui.link(k, "⌘", getString(R.string.kb_super), "", v -> chooseSuper());
         Ui.note(k, getString(R.string.kb_super_note));
+
+        // 4.0 (BUGS 233): OPPO's own touchpad page (Settings TrackpadActivity: touchpad on/off, tap to click, scroll
+        // direction, pointer speed, gesture guide). It works with the Xiaomi cover's touchpad (kernel walt-hi18), but
+        // ColorOS shows its entry only for OPPO keyboards. Needs com.oplus.permission.safe.SETTINGS (privileged, step a4).
+        Ui.header(col, getString(R.string.kb_h_touchpad));
+        k = Ui.card(col);
+        Ui.link(k, "▢", getString(R.string.kb_touchpad), getString(R.string.kb_touchpad_sum), v -> {
+            try {
+                startActivity(new Intent("oplus.intent.action.settings.TRACKPAD"));
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Toast.makeText(this, R.string.ui_no_page, Toast.LENGTH_SHORT).show();
+            }
+        });
         Ui.enter(col);
         watch(() -> {
             Ui.setSummary(state, getString(Status.keyboard(this) ? R.string.hero_kb_on : R.string.hero_kb_off));
@@ -747,6 +760,14 @@ public final class PageActivity extends Activity {
             Ui.setSummary(opt, sum);
         };
 
+        // 4.0 (BUGS 231): USB-C monitor = Extend (own desktop with a taskbar, needs a mouse) or Mirror (same picture).
+        // Settings.Secure mirror_built_in_display (AOSP DisplayManager reads it when the monitor connects: replug
+        // applies it, live-tested 2026-11-28). The pipa_port service sets 0 (Extend) once per clean install (5b).
+        Ui.header(col, getString(R.string.ext_h));
+        k = Ui.card(col);
+        View ext = Ui.link(k, "▭", getString(R.string.ext_display), "", v -> chooseExtDisplay());
+        extRow = ext;
+
         // 8q: bug report logs (pipa_logs 1 = request, 2 = running; LogsKeeper copies the file into Downloads)
         Ui.header(col, getString(R.string.sys_h_report));
         k = Ui.card(col);
@@ -778,7 +799,7 @@ public final class PageActivity extends Activity {
         // 3.9 (BUGS 220): OPPO app updates (SAU) now, through the pipa_port service (pipa_sau 1 = request, 2 = running)
         Ui.divider(k);
         View sau = Ui.row(k, "⟳", getString(R.string.sau_check), "", null, v -> sauCheck());
-        watch(() -> { optSum.run(); logsSum.run(); Ui.setSummary(upd, updateSummary());
+        watch(() -> { optSum.run(); logsSum.run(); extSummary(); Ui.setSummary(upd, updateSummary());
                     Ui.setSummary(inst, installSummary()); Ui.setSummary(sau, sauSummary()); },
                 "pipa_dexopt", "pipa_dexopt_last", "pipa_logs", LogsKeeper.KEY_URI, UpdateJob.KEY_LAST,
                 UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS, "pipa_sau", "pipa_sau_found", "pipa_sau_last");
@@ -798,6 +819,36 @@ public final class PageActivity extends Activity {
         }
         Ui.row(k, null, getString(R.string.app_name), ver, null, null);
         Ui.enter(col);
+    }
+
+    /** 4.0 (BUGS 231): AOSP Settings.Secure key; 0 = extend (port default since 5b), 1 = mirror */
+    private static final String MIRROR_KEY = "mirror_built_in_display";
+    private View extRow;
+
+    private boolean mirror() {
+        return Settings.Secure.getInt(getContentResolver(), MIRROR_KEY, 0) == 1;
+    }
+
+    private void extSummary() {
+        if (extRow != null) Ui.setSummary(extRow, getString(mirror() ? R.string.ext_mirror : R.string.ext_extend));
+    }
+
+    private void chooseExtDisplay() {
+        boolean cur = mirror();
+        String[] items = { getString(R.string.ext_extend), getString(R.string.ext_mirror) };
+        new AlertDialog.Builder(this).setTitle(R.string.ext_display)
+                .setSingleChoiceItems(items, cur ? 1 : 0, (d, w) -> {
+                    d.dismiss();
+                    if ((w == 1) == cur) return;
+                    try {
+                        Settings.Secure.putInt(getContentResolver(), MIRROR_KEY, w);
+                        Toast.makeText(this, R.string.ext_replug, Toast.LENGTH_LONG).show();
+                    } catch (SecurityException e) {
+                        Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+                    }
+                    extSummary();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
     }
 
     /** 3.3: installed build, latest release of the last good check, time of that check */
