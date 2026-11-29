@@ -15,10 +15,12 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
   the OPPO account, or install v10.3. On v10.3 a Theme Store update from the App Market brings the problem back:
   Settings > Apps > Theme Store > uninstall the updates.
 - **Root modules and the update over the air (BUGS 221).** Before you restart into an update, turn off the KernelSU
-  modules that change the system start (Zygisk Next, NeoZygisk, LSPosed or Vector, Scene, Uperf and similar) in the
-  KernelSU manager. With these modules on, one tester got a black screen after the first start of the update: the
-  update could not finish in the background. Turn the modules on again after the first start. If the tablet is
-  already stuck: hold Power to restart; after some failed starts the tablet goes back to the old system.
+  modules that change the system start or the keystore (Zygisk Next, NeoZygisk, LSPosed or Vector, AlwaysStrong,
+  Tricky Store or a TEE simulator, Scene, Uperf and similar) in the KernelSU manager. Turn them off, do not uninstall.
+  With these modules on, testers got a black screen or a freeze right after the unlock in the first start of the
+  update. Turn the modules on again one at a time after the first start. If the tablet is already stuck: hold Power
+  15 s to restart; after some failed starts the tablet goes back to the old system and Pipa Helper shows "Update
+  failed". Then turn off the modules and install the update again.
 - **Fewer effects than full ColorOS (by design, since v9).** The port uses ColorOS's "fast" animation level 3 and
   turns off the window blur and the animation blur: about 0.3 % dropped frames instead of 2.7 % on the SD870. At
   level 3 ColorOS itself turns off the wallpaper zoom when apps open and close, and some glass effects. Visual blur
