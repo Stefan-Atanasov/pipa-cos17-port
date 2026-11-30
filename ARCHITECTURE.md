@@ -3,7 +3,7 @@
 This document tells how the port is put together. It is a reference: each section gives the source files in this
 repository. For the build procedure, refer to [BUILD.md](BUILD.md).
 
-State: public release **v10.3** (2026-11-29, over the air) = `port.sh` default run (last active step a4, build pt192; v10.2 = 9y, pt189; v10.1 = 9w, pt183; 9t retired; the first v10.1 build pt181 ended at 9v); PC package v10 = last step 9u, build pt180 + kernel `walt-hi17`. First stable: v9 (2026-11-19, step 7x, pt128 + walt-hi9).
+State: public release **v10.3** (2026-11-29, over the air) = `port.sh` default run (last active step a4, build pt192; v10.2 = 9y, pt189; v10.1 = 9w, pt183; 9t retired; the first v10.1 build pt181 ended at 9v); PC package v10.3 (2026-11-30) = the same build; PC package v10 = last step 9u, build pt180 + kernel `walt-hi17`. First stable: v9 (2026-11-19, step 7x, pt128 + walt-hi9).
 
 ## 1. Partitions
 

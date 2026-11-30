@@ -4,7 +4,7 @@ This document gives the procedures to build, flash and roll back the ROM and the
 procedure to make a release package. For the parts of the ROM, refer to [ARCHITECTURE.md](ARCHITECTURE.md).
 
 The public release **v10.3** (2026-11-29, over the air) is a `port.sh` run with the default options (last active
-step a4, build pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v) and kernel `walt-hi18`. The PC package v10 was the same run up to step 9u (pt180). v9.3 was the same run up to step 8u (pt151, `walt-hi15`); v9.2 was the same run up to step 8s (pt150, `walt-hi13`); v9.1 was the same run up to step 8c (pt132, `walt-hi9`); v9 up to step 7x (pt128).
+step a4, build pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v) and kernel `walt-hi18`. The PC package v10.3 (2026-11-30) is the same build (pt192 + `walt-hi18`). The PC package v10 was the same run up to step 9u (pt180). v9.3 was the same run up to step 8u (pt151, `walt-hi15`); v9.2 was the same run up to step 8s (pt150, `walt-hi13`); v9.1 was the same run up to step 8c (pt132, `walt-hi9`); v9 up to step 7x (pt128).
 
 NOTE: The scripts were made and tested on one PC (the maintainer's). Section 1.4 tells how they find their folders.
 

@@ -3,15 +3,20 @@
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
 Build: ROM **pt192** (`port.sh` up to step a4), kernel **walt-hi18** (touchpad fix). v10.3 is an update over the air
-from v10, v10.1 and v10.2; the PC package stays v10 (ROM pt180, step 9u). Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07);
+from v10, v10.1 and v10.2, and a PC package. Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07);
 pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager `com.sukisu.nova`).
-Package date 2026-11-29.
+Release date 2026-11-29; PC package 2026-11-30.
 
 ## v10.3 (2026-11-29, update over the air)
 
 v10.3 comes as an update in **Pipa Helper > System > Updates** ("Install update", one restart, apps and data stay):
 about 190 MB from v10.2, about 340 MB from v10.1 or v10 (most of it is Mi Canvas). Any other v10-based build gets the
-full update (about 6.3 GB). There is no new PC package: for a clean install, flash v10 and then install the update.
+full update (about 6.3 GB).
+
+**PC package v10.3** (2026-11-30): the same system for a flash from a PC. Use it for a clean install, to update
+from v9.x with "1) Update" (keeps your apps and data), or with a Linux dual boot: the update over the air writes
+slot A, where the Linux boot image is, so Pipa Helper does not install it then. The flash script writes boot and dtbo
+only to slot B on "1) Update"; a Linux or UEFI image in slot A stays.
 
 **Root users:** before you restart into the update, turn off the KernelSU modules that change the system start
 (Zygisk Next, NeoZygisk, LSPosed or Vector, Scene, Uperf and similar). Turn them on again after the first start.
@@ -167,7 +172,7 @@ Update from v9, v9.1, v9.2 or v9.3 with "1) Update" in the flash script (keeps y
 ## Notes
 
 - **The first boot takes about 1 minute longer** than usual: Android compiles the framework. Do not reboot it.
-- Update from v9, v9.1, v9.2 or v9.3: flash with "keep data" (answer `1`). From another ROM: clean install (answer
+- Update from v9.x, v10, v10.1 or v10.2: flash with "keep data" (answer `1`). From another ROM: clean install (answer
   `2`, then type `ERASE`). A clean flash erases data.
 - **The first minutes after a clean flash:** the port installs Play Store, Gboard, the Google app and the SukiSU Nova
   manager in the background (about 1 minute). Let it finish.

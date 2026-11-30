@@ -7,9 +7,9 @@ There is no test build at the moment. Testers use the release **v10** (2026-11-2
 
 - On v10: Pipa Helper > System > Updates > Check for updates, then Install update. The update goes into the second
   system slot (about 100 MB, a delta). The tablet restarts one time at the end. Your apps and data stay.
-- On v9.3 or older: flash v10 one time with the PC flash script and answer `1` (keep data). After that, Pipa Helper
+- On v9.3 or older: flash v10.3 one time with the PC flash script and answer `1` (keep data). After that, Pipa Helper
   installs the updates.
-- On an older test build: Check for updates. If Pipa Helper shows no update, flash v10 with the PC flash script
+- On an older test build: Check for updates. If Pipa Helper shows no update, flash v10.3 with the PC flash script
   (answer `1`).
 - Do not install an update below 30 % battery without the charger.
 - Pipa Helper updates show only releases. When there is a new test build, the maintainer gives it to the testers by
