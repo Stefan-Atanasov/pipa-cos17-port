@@ -7,7 +7,8 @@ All values come from the maintainer's tablet (128 GB model, 2026-10-29), unless 
 install a dual boot on this port ourselves.** The methods below are from the pipa Linux community.
 
 > **Not tested, AI-written.** This page was written with an AI assistant (Claude) from measurements on the
-> maintainer's tablet and the community documents linked below. Nobody has done a dual boot with this port yet.
+> maintainer's tablet and the community documents linked below. Since 2026-11-30, a tester uses a dual boot with
+> Linux (Linux in `boot_a`) on v10.
 > Check each step yourself and back up first. Reports are welcome.
 
 ## 1. Short answers
@@ -108,8 +109,10 @@ The kernel:
   port uses slot A and slot B in turn, and `boot_a` is no longer free.
 - Before an install, the ROM checks the boot partition of the other slot. If it holds something that is not a port
   boot image (for example a Linux or UEFI image), the install stops and Pipa Helper shows why. Nothing is written.
-- If you use dual boot with `boot_a`: do not use OTA updates. Update with `FlashLinux.sh` / `FlashWindows.bat` and
-  keep the data (answer `1`): these write slot B only.
+- If you use dual boot with `boot_a`: do not use OTA updates. Pipa Helper shows "Install failed: boot slot a holds
+  another system (Linux or UEFI dual boot?)". This is correct: nothing was written. Update with the newest PC package
+  (v10.3 and later, see [DOWNLOADS.md](DOWNLOADS.md)) with `FlashLinux.sh` / `FlashWindows.bat` and keep the data
+  (answer `1`): these write slot B only.
 
 ## 6. Dual boot methods used on pipa
 
@@ -139,6 +142,9 @@ Switch the OS in the bootloader: `fastboot set_active a` (Linux), `fastboot set_
 
 - ColorOS does not start: in fastboot, `fastboot set_active b`. Then reboot. After OTA updates, ColorOS can be in slot
   A: check with `fastboot getvar current-slot` first.
+- The tablet stops in fastboot when you start Linux: run `fastboot set_active a` again, then `fastboot reboot`.
+  `set_active` resets the retry count of the slot and clears "unbootable". If this does not help, send the output of
+  `fastboot getvar all` (the `current-slot` and `slot-*` lines) with your report.
 - TWRP: Power + Volume up **with slot B active** (TWRP is only in `boot_b`).
 - Bootloop after a port update: flash the release again with "keep data" (answer `1`).
 - Linux does not start after a port update (beta5 or older scripts): flash your Linux boot image to `boot_a` again and

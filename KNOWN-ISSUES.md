@@ -1,10 +1,10 @@
 # Known issues
 
-This document lists the known problems of the public release **v10.3** (2026-11-29, over-the-air update of v10, v10.1 and v10.2; ROM
+This document lists the known problems of the public release **v10.3** (2026-11-29, over-the-air update of v10, v10.1 and v10.2, and PC package of 2026-11-30; ROM
 pt192 = steps 9z-a4: Theme Store with any account, Mi Canvas, volume panel right, Pipa Helper 4.0; kernel walt-hi18: touchpad of the keyboard cover), **v10.2** (2026-11-28; pt189 = step 9y: Theme Store and Music, Pipa Helper 3.9), **v10.1** (2026-11-27; pt183 = steps 9v + 9w) and **v10** (ROM `port.sh` up to
 step 9u = pt180 + kernel walt-hi17, donor C.07; v9.3 = step 8u, pt151 + walt-hi15; v9.2 = step 8s, pt150 + walt-hi13; v9.1 = step 8c, pt132 + walt-hi9; v9 = first stable, step 7x = pt128). The known issues of v9 to v9.3 apply to v10 unless this list says they are fixed. What changed since beta7.1: [CHANGELOG.md](CHANGELOG.md); full notes:
 [RELEASE-NOTES.md](RELEASE-NOTES.md).
-GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-11-29.
+GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-11-30.
 
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
@@ -220,7 +220,7 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 | Pen page | Settings → Stylus (OPPO pen page) shows the Xiaomi pen as "disconnected". | None necessary: the pen works. | By design (OPPO pen protocol). |
 | Keyboard case | Attach, detach and the auto-off when you fold the keyboard behind the tablet are not tested on beta6. | None. | Not tested (no tester). |
 | Play Integrity | Only BASIC integrity (unlocked bootloader). Apps that need DEVICE integrity do not work. | None. DEVICE needs a keybox that Google accepts; public keyboxes were rejected in a test on 2026-10-30. | By design. |
-| Dual boot with Linux | Linux cannot read the internal storage (it is encrypted). | Use a shared drive or the network, or the experimental `v9.3-noenc` package. | See [DUALBOOT-LINUX.md](DUALBOOT-LINUX.md). `beta7.1-noenc`: clean flash only (it erases all data); not tested by a user yet. Do not update between `beta7.1` and `beta7.1-noenc` with "keep data". Data on the tablet has no encryption. |
+| Dual boot with Linux | Linux cannot read the internal storage (it is encrypted). Pipa Helper does not install updates when `boot_a` holds Linux or UEFI ("boot slot a holds another system"): the update would overwrite it. | Use a shared drive or the network, or the experimental `v9.3-noenc` package. Update with the PC package v10.3 and answer `1` (keep data): it writes boot and dtbo only to slot B. | See [DUALBOOT-LINUX.md](DUALBOOT-LINUX.md). `beta7.1-noenc`: clean flash only (it erases all data); not tested by a user yet. Do not update between `beta7.1` and `beta7.1-noenc` with "keep data". Data on the tablet has no encryption. |
 | Pen back button | It no longer takes a screenshot. | None necessary: it is the standard second stylus button now (apps decide what it does). | Changed on purpose in beta6. |
 | Network sharing with a phone | The tablet does not use the phone's network while Wi-Fi is connected. | Turn Wi-Fi off. After a reboot, if the phone's SIM does not show, turn the sharing off and on in the phone link once. | Normal Android behaviour (mobile data only without Wi-Fi). Works: tested 2026-10-30. |
 | Game Assistant latency | Game Assistant shows about 200 ms network latency. | None necessary. | It measures to a server in China; the network is not slow. |
@@ -242,6 +242,7 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 
 | Item | Status |
 |---|---|
+| Release paths of the v10.3 package | Same flash scripts as v10 (only the version text changed). The system (pt192 + walt-hi18) is tested by the OTA from v10.2 and a keep-data `flash_super` on the maintainer tablet. The v10.3 package itself was not flashed by the maintainer. Reports welcome. |
 | Release paths of the v10 package | Verified: clean flash of the v10 package with pt178 (= pt180 without step 9u) by `FlashLinux.sh` (setup wizard, first-boot installs, root, device_check 58 pass / 0 fail / 1 warning), then pt178 -> pt179 -> pt180 as OTA deltas with `update_engine` (the install path of Pipa Helper). OTA test builds pt175 -> pt176 -> pt177 on the maintainer tablet, one tester on pt172. Not tested by the maintainer with v10: "keep data" from v9.x with the package, and the deltas from pt177 and pt178 to pt180. Reports welcome. |
 | Release paths of the v9 package | Verified: clean flash of the image pt128 + walt-hi9 (setup, device_check 57 pass / 0 fail / 2 warnings). `FlashMac.sh` on a real Mac: works (user report, 2026-11-20). |
 | Release paths of the beta7.1 package (old record) | Tested with the image pt61 (not as a package): clean flash (setup, installs, device_check 57 pass / 0 fail / 1 warn) and a dirty flash over beta7-based data (pt60, nearly the same code). Not tested: the package scripts, an update from beta6, "keep data" leaves `boot_a`/`dtbo_a` unchanged, night standby on beta7.1. Reports welcome. |
