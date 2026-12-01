@@ -4,7 +4,7 @@ This document lists the known problems of the public release **v10.3** (2026-11-
 pt192 = steps 9z-a4: Theme Store with any account, Mi Canvas, volume panel right, Pipa Helper 4.0; kernel walt-hi18: touchpad of the keyboard cover), **v10.2** (2026-11-28; pt189 = step 9y: Theme Store and Music, Pipa Helper 3.9), **v10.1** (2026-11-27; pt183 = steps 9v + 9w) and **v10** (ROM `port.sh` up to
 step 9u = pt180 + kernel walt-hi17, donor C.07; v9.3 = step 8u, pt151 + walt-hi15; v9.2 = step 8s, pt150 + walt-hi13; v9.1 = step 8c, pt132 + walt-hi9; v9 = first stable, step 7x = pt128). The known issues of v9 to v9.3 apply to v10 unless this list says they are fixed. What changed since beta7.1: [CHANGELOG.md](CHANGELOG.md); full notes:
 [RELEASE-NOTES.md](RELEASE-NOTES.md).
-GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-11-30.
+GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-01.
 
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
@@ -14,6 +14,12 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 - **Theme Store says "region mismatch" and shows "No Data" (v10.2, BUGS 232): fixed in v10.3.** On v10.2: sign out of
   the OPPO account, or install v10.3. On v10.3 a Theme Store update from the App Market brings the problem back:
   Settings > Apps > Theme Store > uninstall the updates.
+- **Theme Store shows "No Data" with mobile data from a phone (v10.3, BUGS 232, fix in v10.4).** OPPO mobile-data
+  sharing gives the tablet the SIM country of the phone. Theme Store then asks for the content of that country, which
+  the China store does not have. Workaround: stop the mobile-data sharing, then force stop Theme Store (Settings > Apps).
+- **"Install Theme Store" loops (v10.3, BUGS 242, fix in v10.4).** If you removed Theme Store on v10.2, the dialog
+  "Install Theme Store ... No download required" returns to Settings each time. Fix from a PC (no root):
+  `adb shell cmd package install-existing com.heytap.themestore`.
 - **Root modules and the update over the air (BUGS 221).** Before you restart into an update, turn off the KernelSU
   modules that change the system start or the keystore (Zygisk Next, NeoZygisk, LSPosed or Vector, AlwaysStrong,
   Tricky Store or a TEE simulator, Scene, Uperf and similar) in the KernelSU manager. Turn them off, do not uninstall.
