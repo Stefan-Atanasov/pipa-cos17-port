@@ -20,14 +20,24 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
   from a PC (no root): `adb shell cmd package install-existing com.heytap.themestore`.
 - **Root modules and the update over the air (BUGS 221): automatic from v10.4.** The update turns the enabled KernelSU
   modules off until the new system is finished (the merge), then on again; Pipa Helper asks for one more restart to
-  load them. An update from v10.3 or older restarts once by itself at the first start (normal). The text below is for
-  updates **to** v10.3 or older: before you restart into an update, turn off the KernelSU
-  modules that change the system start or the keystore (Zygisk Next, NeoZygisk, LSPosed or Vector, AlwaysStrong,
-  Tricky Store or a TEE simulator, Scene, Uperf and similar) in the KernelSU manager. Turn them off, do not uninstall.
-  With these modules on, testers got a black screen or a freeze right after the unlock in the first start of the
-  update. Turn the modules on again one at a time after the first start. If the tablet is already stuck: hold Power
-  15 s to restart; after some failed starts the tablet goes back to the old system and Pipa Helper shows "Update
-  failed". Then turn off the modules and install the update again.
+  load them. You do not have to turn off modules by hand.
+  - **The first start after an update is long.** It can show no picture for up to 10 minutes. An update from v10.3
+    or older then restarts once by itself, and the second start is also slow. This is normal. Do not hold Power.
+  - **You flashed back to v10.3 or older after a v10.4 start (BUGS 244):** before you install v10.4 again, turn off
+    the modules in the KernelSU manager. Or remove two files with root:
+    `rm -f /data/misc/pipa_port/ota.mods_reboot /data/misc/pipa_port/ota.mods`. v10.5 fixes this.
+  - **Updates to v10.3 or older:** before you restart into the update, turn off the KernelSU modules that change the
+    system start or the keystore (Zygisk Next, NeoZygisk, LSPosed or Vector, AlwaysStrong, Tricky Store or a TEE
+    simulator, Scene, Uperf and similar). Turn them off, do not uninstall.
+  - **The tablet froze after an update (no touch) with modules on:** the modules block the merge. The tablet often does
+    not go back to the old system by itself. Turn off the modules without the screen, with one of these:
+    1. KernelSU safe mode: hold Power 15 s to restart, then press Volume down 3 to 5 times right after the Xiaomi logo.
+       This start has all modules off.
+    2. ADB (USB debugging on, root for Shell):
+       `adb shell "su -c 'for m in /data/adb/modules/*; do touch \$m/disable; done'"`, then `adb reboot`.
+    3. TWRP (Power + Volume up): the same command without `su -c`, then reboot.
+
+    Then let the tablet stay on the home screen for 5 minutes, turn on the modules again and restart. Do not wipe.
 - **Fewer effects than full ColorOS (by design, since v9).** The port uses ColorOS's "fast" animation level 3 and
   turns off the window blur and the animation blur: about 0.3 % dropped frames instead of 2.7 % on the SD870. At
   level 3 ColorOS itself turns off the wallpaper zoom when apps open and close, and some glass effects. Visual blur

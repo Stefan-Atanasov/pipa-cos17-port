@@ -20,6 +20,8 @@ gets the full update (about 6.3 GB).
   - **Update from v10.3 or older:** the first start of v10.4 turns the modules off and **restarts once by itself**
     (a few seconds after the boot logo). This is normal. From v10.4 on, the install turns them off before the restart,
     so there is no extra restart.
+  - **The first start is long:** up to 10 minutes with no picture, and the restart above comes after it. Do not
+    hold Power. If you flash v10.3 again after a v10.4 start, turn the modules off before the next update (BUGS 244).
   - You do not have to turn off modules by hand before an update any more.
 - **Theme Store works when your phone shares its mobile data** (BUGS 232). OPPO's network sharing gives the tablet
   the phone's SIM country, and Theme Store showed "No Data" again with a non-China SIM. Now Theme Store always loads
