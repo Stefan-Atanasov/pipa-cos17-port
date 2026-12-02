@@ -15,7 +15,7 @@ import android.provider.Settings;
  * 3.9: notifications for the update install, as the stock OPPO updater: a silent progress notification while
  * update_engine runs (pipa_ota 1/2), "Installed, restart" when it is done (3) and the reason when it failed (4).
  * Event driven: a ContentObserver on pipa_ota / pipa_ota_progress (written by the pipa_port service), no polling.
- * A tap opens Pipa Helper > System > Updates, where the restart dialog shows the root-module advice (BUGS 221).
+ * A tap opens Pipa Helper > System > Updates. 4.1: the service pauses root modules for the update (BUGS 221, step a5).
  */
 final class OtaKeeper {
     private static final String CH = "ota_install";
@@ -42,12 +42,14 @@ final class OtaKeeper {
         };
         c.getContentResolver().registerContentObserver(Settings.Global.getUriFor(UpdateJob.KEY_OTA), false, o);
         c.getContentResolver().registerContentObserver(Settings.Global.getUriFor(UpdateJob.KEY_OTA_PROGRESS), false, o);
+        c.getContentResolver().registerContentObserver(Settings.Global.getUriFor(PageActivity.KEY_MODS_ON), false, o);
         safeUpdate();
     }
 
     /** A notification problem must never stop the persistent process (and with it the other keepers). */
     private void safeUpdate() {
         try {
+            mods();
             update();
         } catch (RuntimeException e) {
             android.util.Log.w("PipaOta", "notification update failed", e);
@@ -112,6 +114,33 @@ final class OtaKeeper {
                 return;
         }
         nm.notify(ID, b.build());
+    }
+
+    /**
+     * 4.1 (BUGS 221, service step a5): the service paused the root modules for the OTA and turned them on again after
+     * the merge; they load at the next restart. One notification per pause (the service deletes the key at the next
+     * start, which also resets "shown").
+     */
+    private void mods() {
+        int n = Settings.Global.getInt(c.getContentResolver(), PageActivity.KEY_MODS_ON, 0);
+        android.content.SharedPreferences sp = c.createDeviceProtectedStorageContext()
+                .getSharedPreferences("ota_keeper", Context.MODE_PRIVATE);
+        if (n <= 0) {
+            if (sp.getBoolean("mods_shown", false)) sp.edit().putBoolean("mods_shown", false).apply();
+            nm.cancel(ID + 1);
+            return;
+        }
+        if (sp.getBoolean("mods_shown", false)) return;
+        sp.edit().putBoolean("mods_shown", true).apply();
+        PendingIntent open = PendingIntent.getActivity(c, ID + 1,
+                new Intent().setClassName(c, c.getPackageName() + ".SystemUpdate")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_IMMUTABLE);
+        String t = c.getString(R.string.ota_mods_on, n);
+        nm.notify(ID + 1, new Notification.Builder(c, CH).setContentIntent(open).setShowWhen(false)
+                .setSmallIcon(android.R.drawable.stat_notify_sync)
+                .setContentTitle(c.getString(R.string.ota_n_mods_title)).setContentText(t)
+                .setStyle(new Notification.BigTextStyle().bigText(t)).setAutoCancel(true).build());
     }
 
     private String phase(int code) {

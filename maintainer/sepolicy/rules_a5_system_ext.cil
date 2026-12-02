@@ -1,0 +1,7 @@
+; pipa port a5 (BUGS 221): pipa_port pauses the root modules (/data/adb/modules/<id>/disable) from the end of an OTA
+; install until the snapshot merge is done (update_engine_client --merge: the 9d binder rules). /data/adb and
+; /data/adb/modules are adb_data_file; KernelSU and Magisk label the module folders system_file.
+(allow pipa_port adb_data_file (dir (getattr search open read write add_name remove_name)))
+(allow pipa_port adb_data_file (file (getattr create open write unlink)))
+(allow pipa_port system_file (dir (getattr search open read write add_name remove_name)))
+(allow pipa_port system_file (file (create write unlink)))

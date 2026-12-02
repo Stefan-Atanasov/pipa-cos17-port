@@ -1,0 +1,6 @@
+; pipa port a9 (BUGS 221): early.sh sees a pending snapshot merge (a snapuserd process) and restarts once after it
+; paused the root modules (the /data/adb rules are a5)
+(allow pipa_port snapuserd (dir (getattr search)))
+(allow pipa_port snapuserd (file (getattr open read)))
+(allow pipa_port snapuserd (lnk_file (getattr read)))
+(allow pipa_port powerctl_prop (property_service (set)))

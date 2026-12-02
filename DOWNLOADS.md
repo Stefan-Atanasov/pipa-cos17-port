@@ -1,6 +1,6 @@
 # Downloads
 
-All current links in one place. Updated 2026-11-30. Current release: **v10.3** (2026-11-29, over-the-air update of v10, v10.1 and v10.2: Pipa Helper > System > Updates). PC package: **v10.3** (2026-11-30).
+All current links in one place. Updated 2026-12-02. Current release: **v10.4** (2026-12-02, over-the-air update of v10 to v10.3: Pipa Helper > System > Updates). PC package: **v10.3** (2026-11-30); after a PC flash of v10.3, install v10.4 in Pipa Helper.
 
 ## ROM
 
@@ -11,7 +11,7 @@ All current links in one place. Updated 2026-11-30. Current release: **v10.3** (
 | v9.3 | [ColorOS17-Port-pipa-v9.3-20261121.7z](https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v9.3/ColorOS17-Port-pipa-v9.3-20261121.7z/download) | [Drive folder](https://drive.google.com/drive/folders/1Kd7b5rWhc0WC5Io_fCQKGUZ7yncnyech?usp=sharing) | https://gofile.io/d/D5iyheCj | `3428d66f4258823c3cee1c75a72ea982` |
 | **v9.3-noenc** (experimental) | [ColorOS17-Port-pipa-v9.3-noenc-20261123.7z](https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v9.3/ColorOS17-Port-pipa-v9.3-noenc-20261123.7z/download) | [Drive folder](https://drive.google.com/drive/folders/1Kd7b5rWhc0WC5Io_fCQKGUZ7yncnyech?usp=sharing) | https://gofile.io/d/Fqn9Po3L | `99d9ea65a053516c2197b6b5a2157511` |
 
-- **Which build?** Take **v10.3** for a PC flash: a clean install, an update from v9.x (`1`, keep data), or a Linux dual boot (the update over the air writes slot A, where the Linux boot image is; the flash script writes boot and dtbo only to slot B on `1`). Already on v10, v10.1 or v10.2 without dual boot: Pipa Helper > System > Updates > Install update, no PC. Take v9.3-noenc only for dual boot with Linux: it has no `/data` encryption, it was not booted by the maintainer, and it needs a clean flash (`2`, then `ERASE`). See [DUALBOOT-LINUX.md](DUALBOOT-LINUX.md).
+- **Which build?** Take **v10.3** for a PC flash: a clean install, an update from v9.x (`1`, keep data), or a Linux dual boot (the update over the air writes slot A, where the Linux boot image is; the flash script writes boot and dtbo only to slot B on `1`). Already on v10 to v10.3 without dual boot: Pipa Helper > System > Updates > Install update (v10.4), no PC. After a PC flash of v10.3, install v10.4 the same way. Take v9.3-noenc only for dual boot with Linux: it has no `/data` encryption, it was not booted by the maintainer, and it needs a clean flash (`2`, then `ERASE`). See [DUALBOOT-LINUX.md](DUALBOOT-LINUX.md).
 - **All releases:** https://sourceforge.net/projects/pipa-cos17-port/files/Releases/ (one folder per release).
 - **Gofile** deletes files after some time without downloads. If a Gofile link has expired, use SourceForge or Drive.
 - **Check the download:** compare the md5 of the `.7z` with the table. The package has a `SHA256SUMS` file for the files inside.

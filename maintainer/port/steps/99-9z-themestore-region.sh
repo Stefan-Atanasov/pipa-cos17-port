@@ -10,6 +10,8 @@
 # pt191: the patched APK has versionCode 1711181 (was 1711180). ColorOS installs del-app apps as a copy in /data/app, so
 # v10.2 users have the unpatched 1711180 there; Android keeps a /data copy of the same version as an "update" (pt190 did
 # not reach them). A higher system version makes Android remove the /data copy at the boot (stock rule).
+# v10.4 (BUGS 232 reopened): patch_region.py also skips the SIM country (phone data sharing gave "de"), versionCode
+# 1711182: replaces the v10.3 system app 1711181.
 # Live test 2026-11-28 on pt189 (overlay on /my_stock/app): signed in with an HK account -> CN tablet catalogue.
 #NEEDS: "$HERE/themestore/patch_region.py" "$HERE/ipe-fluid/patch_ipemanager.py"
 set -eu

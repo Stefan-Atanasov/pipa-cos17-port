@@ -21,6 +21,10 @@ rsync -a --delete --delete-excluded \
     --exclude='module/system/vendor/etc/qdcm_calib_data_*' --exclude='module/system/system_ext/etc/display_brightness_config_*' \
     --exclude='module/framework/' --exclude='maintainer/port-repo/' --exclude='dolby-eq-module/src/dax-default.xml' \
     --exclude='maintainer/fromstock/vendor/patches/' \
+    --exclude='maintainer/flute-sound-helper/' --exclude='maintainer/dolbytune/flute/' --exclude='maintainer/dolbytune/p6/' \
+    --exclude='maintainer/dolbytune/f.sh' --exclude='maintainer/dolbytune/p6.sh' --exclude='maintainer/dolbytune/frec.sh' --exclude='maintainer/dolbytune/fvol.sh' \
+    --exclude='maintainer/dolbytune/fset.sh' --exclude='maintainer/dolbytune/fan.py' --exclude='maintainer/dolbytune/fabs.py' --exclude='maintainer/dolbytune/fit10.py' \
+    --exclude='maintainer/dolbytune/fit20.py' --exclude='maintainer/dolbytune/iter.py' \
     --include='/maintainer/***' --include='/port-rom/***' --include='/helper/***' --include='/module/***' \
     --include='/port-module/' --include='/port-module/src/***' --include='/dolby-eq-module/***' \
     --exclude='*' \
@@ -36,8 +40,8 @@ cp "$COS"/docs/*.md "$HERE/port-repo/BLOBS.md" "$R/"
 cp "$COS/docs/latest.json" "$R/latest.json"   # helper 3.3 update check reads it (raw.githubusercontent.com)
 cp "$COS/LICENSE" "$R/LICENSE"
 mkdir -p "$R/.github" && cp -r "$COS/maintainer/release/github/." "$R/.github/"   # issue forms (bug report)
-cp "$COS/RELEASE-NOTES-v10.3.md" "$R/RELEASE-NOTES.md"   # the current release (change with each release)
-cp "$COS/CHANGELOG-beta7.1-to-v10.3.md" "$R/CHANGELOG.md"
+cp "$COS/RELEASE-NOTES-v10.4.md" "$R/RELEASE-NOTES.md"   # the current release (change with each release)
+cp "$COS/CHANGELOG-beta7.1-to-v10.4.md" "$R/CHANGELOG.md"
 # bug list for co-maintainers and their agents: the maintainer's BUGS-TODO.md, with a note on links to private docs
 { printf '%s\n\n' '> Public copy of the maintainer bug list (`BUGS-TODO.md`). Links to `MAINTAINER-STATUS.md`, `HISTORY.md`, `notes/` and `kernel/*.md` point to private maintainer notes that are not in this repository.'
   sed -e 's/ Capture: `scratchpad` b8.log 22:57//' "$COS/BUGS-TODO.md"; } > "$R/BUGS.md"

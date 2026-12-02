@@ -1,11 +1,40 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v10.3
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v10.4
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Build: ROM **pt192** (`port.sh` up to step a4), kernel **walt-hi18** (touchpad fix). v10.3 is an update over the air
-from v10, v10.1 and v10.2, and a PC package. Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07);
-pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager `com.sukisu.nova`).
-Release date 2026-11-29; PC package 2026-11-30.
+Build: ROM **pt195** (`port.sh` up to step a9), kernel **walt-hi18**. v10.4 is an update over the air from v10, v10.1,
+v10.2 and v10.3. The PC package stays v10.3. Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07); pipa vendor/odm/firmware
+from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager `com.sukisu.nova`). Release date 2026-12-02.
+
+## v10.4 (2026-12-02, update over the air)
+
+v10.4 comes as an update in **Pipa Helper > System > Updates** ("Install update", one restart, apps and data stay):
+about 110 MB from v10.3, 200 MB from v10.2, 350 MB from v10.1 and 350 MB from v10. Any other v10-based build
+gets the full update (about 6.3 GB).
+
+- **Root modules no longer freeze the first start after an update** (BUGS 221). With modules such as NeoZygisk,
+  Vector or LSPosed, the first start after an update could stop with a frozen screen (no touch). Cause: the modules
+  block the background step that finishes the update (the "merge" of the new system).
+  - Now the update turns your enabled KernelSU modules off by itself until the merge is done. Then it turns them on
+    again, and Pipa Helper asks for **one more restart** to load them. Modules that you turned off yourself stay off.
+  - **Update from v10.3 or older:** the first start of v10.4 turns the modules off and **restarts once by itself**
+    (a few seconds after the boot logo). This is normal. From v10.4 on, the install turns them off before the restart,
+    so there is no extra restart.
+  - You do not have to turn off modules by hand before an update any more.
+- **Theme Store works when your phone shares its mobile data** (BUGS 232). OPPO's network sharing gives the tablet
+  the phone's SIM country, and Theme Store showed "No Data" again with a non-China SIM. Now Theme Store always loads
+  the China catalogue.
+- **Theme Store "Install" loop fixed** (BUGS 242). If you removed Theme Store on v10.2, Settings showed "Install
+  Theme Store" again and again. The update installs it again for you.
+- **Pipa Helper 4.1: clearer updates** (BUGS 243). "Check for updates" now opens the install dialog directly:
+  **Install now**, Release notes or Later. "Install update" is right below "Check for updates". The download page
+  (PC package) shows only when this tablet cannot install the update over the air.
+- **Pipa Helper 4.1: custom device identity for one app** (BUGS 240). Pipa Helper > Games > tap an app > Device
+  identity > **Custom…**: enter your own Brand, Manufacturer, Device, Product and Model. "Fill from a profile" starts
+  from one of the built-in profiles. Empty fields keep the real value; only this app changes.
+- **Longer logs in "Collect logs":** the main log keeps up to 16 MB (minutes instead of seconds), so a bug report
+  holds the moment of the problem.
+- Build: ROM **pt195** (new steps a5-a9; Pipa Helper 4.1.1), kernel **walt-hi18** (unchanged).
 
 ## v10.3 (2026-11-29, update over the air)
 

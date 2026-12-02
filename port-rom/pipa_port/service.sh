@@ -568,6 +568,31 @@ bundled_apps() {
     done
     return $rc
 }
+# a6 (BUGS 242, 2026-11-30): Theme Store "Install" loop. v10.2 had the store as a removable del-app; since v10.3 it is a
+# system app (9z) and a user who removed it on v10.2 keeps "not installed" for user 0. The OPPO install dialog knows
+# only del-app apps (RemovableAppService "isn't preinstalledapp" -> NPE in com.oplus.themestore -> back to Settings).
+# Once per ROM layer: a known but not installed store is installed again for user 0 (as `cmd package
+# install-existing`, the workaround that fixed the maintainer tablet). The store is not removable since v10.3.
+TS_PKG=com.heytap.themestore
+ts_existing() {
+    l=$(getprop ro.pipa.port.layer)
+    [ "$(cat "$STATE/ts_existing" 2>/dev/null)" = "$l" ] && return 0
+    : > "$SGET_F"
+    pm list packages -u "$TS_PKG" </dev/null >"$SGET_F" 2>/dev/null
+    if grep -qx "package:$TS_PKG" "$SGET_F"; then
+        : > "$SGET_F"
+        pm list packages --user 0 "$TS_PKG" </dev/null >"$SGET_F" 2>/dev/null
+        if ! grep -qx "package:$TS_PKG" "$SGET_F"; then
+            if cmd package install-existing --user 0 "$TS_PKG" </dev/null >"$SGET_F" 2>&1; then
+                log "Theme Store installed again for user 0 (removed on v10.2)"
+            else
+                log "Theme Store install-existing failed: $(tail -n 1 "$SGET_F" 2>/dev/null)"; return 1
+            fi
+        fi
+    fi
+    echo "$l" > "$STATE/ts_existing"
+}
+[ "${TS_EXISTING:-1}" = 1 ] && { ts_existing || :; }
 # 7v: Gboard as the default keyboard, once, after the setup wizard. During the setup OplusInputMethodCustomizeHelper
 # puts its config default (Sogou) back right after our write (beta9 clean flash: Sogou stayed). After
 # user_setup_complete=1 the same write stays. Marker gboard_pending: set at the Gboard install; the main loop retries.
@@ -1020,6 +1045,7 @@ ota_check() {
                 u=${us%%" "*}; case $us in *" "*) us=${us#*" "} ;; *) us= ;; esac
                 if ota_try "$u" "$off" "$size" "$hdr"; then
                     echo "$(getprop ro.boot.slot_suffix) $(cat /proc/sys/kernel/random/boot_id)" > "$OTA_SLOT"
+                    [ "${OTA_MODS_PAUSE:-1}" = 1 ] && ota_mods_off
                     ota_set pipa_ota_progress "6 100"; ota_set pipa_ota 3; log "ota: installed, restart needed"
                     rm -f "$OTA_RUN"; exit 0
                 fi
@@ -1037,6 +1063,59 @@ ota_check() {
         rm -f "$OTA_RUN"
     ) &
 }
+# a5 (BUGS 221, 2026-12-02): root modules (KernelSU/Magisk/APatch: /data/adb/modules/<id>) stop the first start after
+# an OTA. Repro: NeoZygisk + Vector + AlwaysStrong, pt189 -> pt192: the snapshot merge stalled at once (2040 of 1.1 M
+# ops), all reads of the new system hung (IO full 98 %), no touch; the same boot without modules merged in 131 s.
+# So: after a good install, set "disable" on each enabled module and keep the list; after the restart, wait for the
+# merge (update_engine_client --merge: blocks until done, no poll) and remove only our flags; after a fallback to
+# the old slot remove them at once. The modules load again at the next restart (helper: notification).
+# State file: line 1 "<slot at install> <boot_id at install>", then one module id per line.
+OTA_MODS=/data/misc/pipa_port/ota.mods
+ota_mods_off() {
+    [ -d /data/adb/modules ] || return 0
+    [ -f "$OTA_MODS" ] && tail -n +2 "$OTA_MODS" > "$OTA_MODS.ids" || : > "$OTA_MODS.ids"
+    for m in /data/adb/modules/*; do
+        [ -f "$m/module.prop" ] || continue
+        [ -e "$m/disable" ] || [ -e "$m/remove" ] && continue
+        : > "$m/disable" 2>/dev/null && echo "${m##*/}" >> "$OTA_MODS.ids"
+    done
+    n=$(grep -c . "$OTA_MODS.ids")
+    if [ "$n" -gt 0 ]; then
+        { echo "$(getprop ro.boot.slot_suffix) $(cat /proc/sys/kernel/random/boot_id)"; cat "$OTA_MODS.ids"; } > "$OTA_MODS"
+        ota_set pipa_ota_mods_off "$n"; log "ota: $n root module(s) paused until the merge: $(tr '\n' ' ' < "$OTA_MODS.ids")"
+    fi
+    rm -f "$OTA_MODS.ids"
+}
+ota_mods_on() {
+    [ -f "$OTA_MODS" ] || return 0
+    tail -n +2 "$OTA_MODS" | while read -r id; do
+        case "$id" in ''|*/*|.*) continue ;; esac
+        rm -f "/data/adb/modules/$id/disable"
+    done
+    n=$(tail -n +2 "$OTA_MODS" | grep -c .)
+    rm -f "$OTA_MODS"
+    settings delete global pipa_ota_mods_off </dev/null >/dev/null 2>&1
+    ota_set pipa_ota_mods_on "$n"; log "ota: $n root module(s) back on after the next restart ($1)"
+}
+ota_mods_boot() {
+    # pipa_ota_mods_on is the "restart to load them" note of the last boot: a new boot has loaded them
+    [ -f "$STATE/ota_mods_on.boot" ] && [ "$(cat "$STATE/ota_mods_on.boot")" != "$(cat /proc/sys/kernel/random/boot_id)" ] && {
+        settings delete global pipa_ota_mods_on </dev/null >/dev/null 2>&1; rm -f "$STATE/ota_mods_on.boot"; }
+    [ -f "$OTA_MODS" ] || return 0
+    read -r s0 b0 < "$OTA_MODS"
+    [ "$b0" = "$(cat /proc/sys/kernel/random/boot_id)" ] && return 0     # no restart since the install
+    if [ "$s0" = "$(getprop ro.boot.slot_suffix)" ]; then
+        ota_mods_on "fallback to the old slot"; cat /proc/sys/kernel/random/boot_id > "$STATE/ota_mods_on.boot"; return 0
+    fi
+    (
+        if update_engine_client --merge </dev/null >"$OTA_LOG.merge" 2>&1; then
+            ota_mods_on "merge done"; cat /proc/sys/kernel/random/boot_id > "$STATE/ota_mods_on.boot"
+        else
+            log "ota: merge wait failed, modules stay paused: $(tail -1 "$OTA_LOG.merge" | cut -c1-160)"
+        fi
+    ) &
+}
+[ "${OTA_MODS_PAUSE:-1}" = 1 ] && ota_mods_boot
 # update_engine ErrorCode (common/error_code.h) -> text for Pipa Helper ("Install failed: <text> (error N)")
 ota_why() {
     case "$1" in

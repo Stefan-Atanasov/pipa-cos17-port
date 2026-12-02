@@ -76,6 +76,37 @@ final class GameIdentity {
             "com.onyx.galaxy.global.note", "pad6"
     };
 
+    /**
+     * 4.1 (BUGS 240): Build values of each profile (BRAND, MANUFACTURER, DEVICE, PRODUCT, MODEL; "" = real value) for
+     * "Fill from a profile" in the custom identity dialog. Step 8g checks them against PipaAppIdentity.
+     */
+    static final String[][] VALUES = {
+        { "pixel6", "google", "Google", "oriole", "oriole", "Pixel 6" },
+        { "pixelxl", "google", "Google", "marlin", "marlin", "Pixel XL" },
+        { "rm_nova", "nubia", "nubia", "NP03J", "NP03J", "NP03J" },
+        { "rog6", "asus", "asus", "AI2201", "", "ASUS_AI2201" },
+        { "rog6d", "asus", "asus", "AI2203_C", "", "ASUS_AI2203_C" },
+        { "y700", "", "lenovo", "", "", "Lenovo TB-9707F" },
+        { "op8p", "", "OnePlus", "", "", "IN2020" },
+        { "op9p", "", "OnePlus", "", "", "LE2123" },
+        { "mi11tp", "", "Xiaomi", "", "", "2107113SI" },
+        { "mi13p", "Xiaomi", "Xiaomi", "", "", "2210132C" },
+        { "pocof5", "", "Xiaomi", "", "", "23049PCD8G" },
+        { "bs4", "", "blackshark", "", "", "2SM-X706B" },
+        { "s24u", "samsung", "samsung", "", "", "SM-S928B" },
+        { "pad6", "Xiaomi", "Xiaomi", "pipa", "pipa", "23043RP34C" },
+    };
+
+    /** Global key of the custom identity of one app: "brand|manufacturer|device|product|model" */
+    static String customKey(String pkg) {
+        return "pipa_app_identity_custom_" + pkg;
+    }
+
+    static String[] values(String key) {
+        for (String[] v : VALUES) if (v[0].equals(key)) return java.util.Arrays.copyOfRange(v, 1, 6);
+        return null;
+    }
+
     static String defaultFor(String pkg) {
         for (int i = 0; i < DEFAULTS.length; i += 2) if (DEFAULTS[i].equals(pkg)) return DEFAULTS[i + 1];
         return null;

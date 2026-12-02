@@ -6,6 +6,35 @@
 # stale pid files from the last boot (a reused pid would block the restart)
 rm -f /data/local/tmp/pipa_pen_keys.pid /data/local/tmp/pipa_port.pid
 
+# a9 (BUGS 221, 2026-12-02): root modules stall the snapshot merge of the first start after an OTA (service.sh a5).
+# a5 pauses them at the end of an install, but an install from v10.3 or older runs the old service without a5. So
+# here, at the first start of the new system (post-fs-data, before zygote; the merge starts only at boot_completed):
+# a running snapuserd = a merge is pending. If a module is still enabled, pause the modules the a5 way (ota.mods:
+# slot "-" = never a fallback, so service.sh waits for the merge and turns them on again) and restart once. The
+# marker allows one such restart per update (no loop when a flag cannot be written).
+M=/data/misc/pipa_port/ota.mods_reboot
+if [ -n "$(pidof snapuserd)" ] && [ -d /data/adb/modules ]; then
+    ids=
+    for m in /data/adb/modules/*; do
+        [ -f "$m/module.prop" ] || continue
+        [ -e "$m/disable" ] || [ -e "$m/remove" ] && continue
+        ids="$ids ${m##*/}"
+    done
+    if [ -n "$ids" ] && [ ! -e "$M" ]; then
+        ok=1
+        for id in $ids; do : > "/data/adb/modules/$id/disable" || ok=0; done
+        if [ ! -f /data/misc/pipa_port/ota.mods ]; then
+            { echo "- $(cat /proc/sys/kernel/random/boot_id)"; for id in $ids; do echo "$id"; done; } > /data/misc/pipa_port/ota.mods
+        else
+            for id in $ids; do echo "$id" >> /data/misc/pipa_port/ota.mods; done
+        fi
+        echo "$(date) paused:$ids ok=$ok" > "$M"
+        [ $ok = 1 ] && setprop sys.powerctl reboot,pipa-ota-modules
+    fi
+else
+    rm -f "$M"
+fi
+
 # /metadata is only 58 MB; ColorOS bootcap writes ~20 MB per boot until aconfig hits StorageFull.
 rm -rf /metadata/bootcap /metadata/portdiag
 

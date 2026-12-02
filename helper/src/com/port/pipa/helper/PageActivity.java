@@ -707,6 +707,11 @@ public final class PageActivity extends Activity {
         if (choice == null) return def == null ? getString(R.string.gid_real_default)
                 : getString(R.string.gid_port_default, GameIdentity.label(def));
         if ("real".equals(choice)) return getString(R.string.gid_real);
+        if ("custom".equals(choice)) {
+            String[] v = customValues(pkg);
+            String m = v == null ? "" : !v[4].isEmpty() ? v[4] : !v[1].isEmpty() ? v[1] : v[0];
+            return getString(R.string.gid_custom_sum, m.isEmpty() ? "–" : m);
+        }
         return GameIdentity.label(choice);
     }
 
@@ -718,12 +723,19 @@ public final class PageActivity extends Activity {
         labels.add(def == null ? getString(R.string.gid_real_default) : getString(R.string.gid_port_default, GameIdentity.label(def)));
         if (def != null) { keys.add("real"); labels.add(getString(R.string.gid_real)); }
         for (String[] p : GameIdentity.PROFILES) { keys.add(p[0]); labels.add(p[1]); }
+        keys.add("custom");   // 4.1 (BUGS 240): own values for this app
+        labels.add(getString(R.string.gid_custom));
         java.util.LinkedHashMap<String, String> ch = choices();
         int sel = Math.max(0, keys.indexOf(ch.get(pkg)));
         new AlertDialog.Builder(this)
                 .setTitle(R.string.gid_choose)
                 .setSingleChoiceItems(labels.toArray(new String[0]), sel, (d, which) -> {
                     String key = keys.get(which);
+                    if ("custom".equals(key)) {
+                        d.dismiss();
+                        customIdentity(pkg, ch.get(pkg));
+                        return;
+                    }
                     if (key == null) ch.remove(pkg); else ch.put(pkg, key);
                     saveChoices(ch);
                     // the app reads its identity at start: end its background process so the next start uses it
@@ -734,6 +746,94 @@ public final class PageActivity extends Activity {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** 4.1 (BUGS 240): the stored custom values of pkg (5 fields), or null */
+    private String[] customValues(String pkg) {
+        String v = Settings.Global.getString(getContentResolver(), GameIdentity.customKey(pkg));
+        if (v == null) return null;
+        String[] p = v.split("\\|", -1);
+        return p.length == 5 ? p : null;
+    }
+
+    /**
+     * 4.1 (BUGS 240): own BRAND, MANUFACTURER, DEVICE, PRODUCT, MODEL for one app (empty = real value). The framework
+     * (PipaAppIdentity.custom) accepts printable ASCII up to 64 characters per field; "|" separates the fields.
+     */
+    private void customIdentity(String pkg, String current) {
+        String[] v = customValues(pkg);
+        if (v == null && current != null) v = GameIdentity.values(current);
+        int[] hints = { R.string.gid_f_brand, R.string.gid_f_manufacturer, R.string.gid_f_device, R.string.gid_f_product,
+                R.string.gid_f_model };
+        // a label above each field: a hint disappears once the field has text (user 2026-12-02)
+        int[] names = { R.string.gid_l_brand, R.string.gid_l_manufacturer, R.string.gid_l_device, R.string.gid_l_product,
+                R.string.gid_l_model };
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.px(this, 20);
+        box.setPadding(pad, Ui.px(this, 8), pad, 0);
+        android.widget.TextView note = new android.widget.TextView(this);
+        note.setText(R.string.gid_custom_note);
+        box.addView(note);
+        android.widget.EditText[] f = new android.widget.EditText[5];
+        for (int i = 0; i < 5; i++) {
+            android.widget.TextView l = new android.widget.TextView(this);
+            l.setText(names[i]);
+            l.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
+            l.setPadding(0, Ui.px(this, 12), 0, 0);
+            box.addView(l);
+            f[i] = new android.widget.EditText(this);
+            f[i].setSingleLine(true);
+            f[i].setHint(hints[i]);
+            f[i].setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(64) });
+            if (v != null) f[i].setText(v[i]);
+            box.addView(f[i]);
+        }
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(box);
+        AlertDialog dlg = new AlertDialog.Builder(this).setTitle(R.string.gid_custom_title).setView(sv)
+                .setPositiveButton(R.string.gid_custom_save, null)
+                .setNeutralButton(R.string.gid_custom_fill, null)
+                .setNegativeButton(android.R.string.cancel, null).show();
+        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(b -> {
+            String[] labels = new String[GameIdentity.PROFILES.length];
+            for (int i = 0; i < labels.length; i++) labels[i] = GameIdentity.PROFILES[i][1];
+            new AlertDialog.Builder(this).setTitle(R.string.gid_custom_fill).setItems(labels, (d, w) -> {
+                String[] pv = GameIdentity.values(GameIdentity.PROFILES[w][0]);
+                if (pv != null) for (int i = 0; i < 5; i++) f[i].setText(pv[i]);
+            }).show();
+        });
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b -> {
+            StringBuilder sb = new StringBuilder();
+            boolean any = false;
+            for (int i = 0; i < 5; i++) {
+                String t = f[i].getText().toString().replace("|", "").trim();
+                if (!t.matches("[\\x20-\\x7e]*")) {
+                    f[i].setError(getString(R.string.gid_custom_ascii));
+                    return;
+                }
+                any |= !t.isEmpty();
+                if (i > 0) sb.append('|');
+                sb.append(t);
+            }
+            if (!any) {
+                f[4].setError(getString(R.string.gid_custom_empty));
+                return;
+            }
+            try {
+                Settings.Global.putString(getContentResolver(), GameIdentity.customKey(pkg), sb.toString());
+            } catch (SecurityException e) {
+                Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+                return;
+            }
+            java.util.LinkedHashMap<String, String> ch = choices();
+            ch.put(pkg, "custom");
+            saveChoices(ch);
+            getSystemService(android.app.ActivityManager.class).killBackgroundProcesses(pkg);
+            Toast.makeText(this, R.string.gid_applied, Toast.LENGTH_SHORT).show();
+            dlg.dismiss();
+            fillGames();
+        });
     }
 
     // ------------------------------------------------------------------ System
@@ -791,18 +891,19 @@ public final class PageActivity extends Activity {
         k = Ui.card(col);
         View upd = Ui.row(k, "↻", getString(R.string.upd_check), "", null, v -> checkNow());
         updRow = upd;
-        Ui.divider(k);
-        globalToggle(k, "⏲", R.string.upd_auto, R.string.upd_auto_sum, UpdateJob.KEY_ON, 1);
-        // 3.4 (BUGS 193): A/B install through the pipa_port service (update_engine), one restart at the end
+        // 3.4 (BUGS 193): A/B install through the pipa_port service (update_engine), one restart at the end.
+        // 4.1: right below "Check for updates" (users went to the browser downloads instead of this row)
         Ui.divider(k);
         View inst = Ui.row(k, "⤓", getString(R.string.ota_install), "", null, v -> installRow());
+        Ui.divider(k);
+        globalToggle(k, "⏲", R.string.upd_auto, R.string.upd_auto_sum, UpdateJob.KEY_ON, 1);
         // 3.9 (BUGS 220): OPPO app updates (SAU) now, through the pipa_port service (pipa_sau 1 = request, 2 = running)
         Ui.divider(k);
         View sau = Ui.row(k, "⟳", getString(R.string.sau_check), "", null, v -> sauCheck());
         watch(() -> { optSum.run(); logsSum.run(); extSummary(); Ui.setSummary(upd, updateSummary());
                     Ui.setSummary(inst, installSummary()); Ui.setSummary(sau, sauSummary()); },
                 "pipa_dexopt", "pipa_dexopt_last", "pipa_logs", LogsKeeper.KEY_URI, UpdateJob.KEY_LAST,
-                UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS, "pipa_sau", "pipa_sau_found", "pipa_sau_last");
+                UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS, KEY_MODS_OFF, KEY_MODS_ON, "pipa_sau", "pipa_sau_found", "pipa_sau_last");
 
         Ui.header(col, getString(R.string.sys_h_about));
         k = Ui.card(col);
@@ -881,13 +982,16 @@ public final class PageActivity extends Activity {
                             Toast.LENGTH_LONG).show();
                 } else if (!UpdateJob.newer(i)) {
                     Toast.makeText(this, R.string.upd_uptodate, Toast.LENGTH_SHORT).show();
+                } else if (i.hasOta()) {
+                    installRow();   // 4.1: straight to "Install now" (was a dialog with the browser downloads)
                 } else {
+                    String why = getString(!UpdateJob.encrypted() ? R.string.upd_pc_noenc : R.string.upd_pc_nopayload);
                     new AlertDialog.Builder(this)
-                            .setTitle(getString(R.string.upd_new_title, i.version))
-                            .setMessage(getString(R.string.upd_new_msg, i.date, Status.build()))
+                            .setTitle(getString(R.string.upd_pc_title, i.version))
+                            .setMessage(getString(R.string.upd_pc_msg, i.date, Status.build(), why))
                             .setPositiveButton(R.string.upd_downloads, (d, w) -> go(UpdateJob.view(i.downloads)))
                             .setNeutralButton(R.string.upd_notes, (d, w) -> go(UpdateJob.view(i.notes)))
-                            .setNegativeButton(android.R.string.cancel, null)
+                            .setNegativeButton(R.string.ota_later, null)
                             .show();
                 }
             });
@@ -972,7 +1076,11 @@ public final class PageActivity extends Activity {
             }
             return getString(R.string.ota_running, otaPhase(code), pc);
         }
-        if (st == 3) return getString(R.string.ota_done);
+        int off = Settings.Global.getInt(getContentResolver(), KEY_MODS_OFF, 0);
+        int on = Settings.Global.getInt(getContentResolver(), KEY_MODS_ON, 0);
+        if (st == 3) return getString(R.string.ota_done) + (off > 0 ? "\n" + getString(R.string.ota_mods_off, off) : "");
+        if (on > 0) return getString(R.string.ota_mods_on, on);
+        if (off > 0) return getString(R.string.ota_mods_off, off);
         if (st == 4) return getString(R.string.ota_failed,
                 String.valueOf(Settings.Global.getString(getContentResolver(), UpdateJob.KEY_OTA_ERROR)));
         UpdateJob.Info i = UpdateJob.stored(this);
@@ -989,8 +1097,12 @@ public final class PageActivity extends Activity {
     private void installRow() {
         int st = Settings.Global.getInt(getContentResolver(), UpdateJob.KEY_OTA, 0);
         if (st == 1 || st == 2 || otaProbing) return;
-        if (st == 3) {
-            new AlertDialog.Builder(this).setTitle(R.string.ota_restart).setMessage(R.string.ota_restart_msg)
+        int off = Settings.Global.getInt(getContentResolver(), KEY_MODS_OFF, 0);
+        int on = Settings.Global.getInt(getContentResolver(), KEY_MODS_ON, 0);
+        if (st == 3 || (st == 0 && on > 0)) {
+            String msg = st == 3 ? getString(R.string.ota_restart_msg)
+                    + (off > 0 ? "\n\n" + getString(R.string.ota_mods_off, off) : "") : getString(R.string.ota_mods_on, on);
+            new AlertDialog.Builder(this).setTitle(R.string.ota_restart).setMessage(msg)
                     .setPositiveButton(R.string.ota_restart, (d, w) ->
                             getSystemService(android.os.PowerManager.class).reboot(null))
                     .setNegativeButton(android.R.string.cancel, null).show();
@@ -1008,7 +1120,7 @@ public final class PageActivity extends Activity {
                 : Math.max(1, sz / 1_000_000) + " MB";
         new AlertDialog.Builder(this).setTitle(getString(R.string.ota_confirm_title, i.version))
                 .setMessage(getString(R.string.ota_confirm_msg, size))
-                .setPositiveButton(R.string.ota_install, (d, w) -> {
+                .setPositiveButton(R.string.ota_install_now, (d, w) -> {
                     if (otaProbing) return;
                     otaProbing = true;
                     Toast.makeText(this, R.string.ota_probing, Toast.LENGTH_SHORT).show();
@@ -1027,6 +1139,10 @@ public final class PageActivity extends Activity {
                     }, "pipa-ota-probe").start();
                 })
                 .setNeutralButton(R.string.upd_notes, (d, w) -> go(UpdateJob.view(i.notes)))
-                .setNegativeButton(android.R.string.cancel, null).show();
+                .setNegativeButton(R.string.ota_later, null).show();
     }
+
+    /** 4.1 (BUGS 221, service step a5): root modules paused for an OTA (count), and "restart to load them" (count) */
+    static final String KEY_MODS_OFF = "pipa_ota_mods_off";
+    static final String KEY_MODS_ON = "pipa_ota_mods_on";
 }

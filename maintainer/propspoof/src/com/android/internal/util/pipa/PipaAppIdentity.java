@@ -22,6 +22,8 @@ import java.lang.reflect.Field;
  * - User choice (helper 2.5, Pipa Helper > Games, BUGS 150): Global "pipa_app_identity" = "pkg=profile;pkg=profile";
  *   profile = a key of profile() or "real" (the real device). Read once per app start, only for apps that are not
  *   system apps (system_server and system apps start before or without SettingsProvider: never touched).
+ * - Custom (helper 4.1, BUGS 240): profile "custom" = Global "pipa_app_identity_custom_<pkg>" =
+ *   "brand|manufacturer|device|product|model" (empty field = real value; the fingerprint stays real). Per app only.
  */
 public final class PipaAppIdentity {
     private static final String TAG = "PipaAppIdentity";
@@ -97,7 +99,7 @@ public final class PipaAppIdentity {
             Log.i(TAG, pkg + " -> real device (user)");
             return;
         }
-        if (choice != null && (id = profile(choice)) != null) {
+        if (choice != null && (id = "custom".equals(choice) ? custom(context, pkg) : profile(choice)) != null) {
             // user choice
         } else if ("com.netflix.mediaclient".equals(pkg)) {
             id = PIXEL_6;
@@ -134,6 +136,29 @@ public final class PipaAppIdentity {
             Log.w(TAG, "user choice: " + t);
         }
         return null;
+    }
+
+    /** BUGS 240: the user's own identity for one app, or null (bad or missing value = real device) */
+    private static String[] custom(Context context, String pkg) {
+        try {
+            String v = Settings.Global.getString(context.getContentResolver(), "pipa_app_identity_custom_" + pkg);
+            if (v == null) return null;
+            String[] p = v.split("\\|", -1);
+            if (p.length != 5) return null;
+            String[] id = new String[FIELDS.length];   // FINGERPRINT stays null = real
+            boolean any = false;
+            for (int i = 0; i < 5; i++) {
+                String f = p[i].trim();
+                if (f.isEmpty()) continue;
+                if (f.length() > 64 || !f.matches("[\\x20-\\x7e]+")) return null;
+                id[i] = f;
+                any = true;
+            }
+            return any ? id : null;
+        } catch (Throwable t) {
+            Log.w(TAG, "custom identity: " + t);
+            return null;
+        }
     }
 
     /** profile keys for the user choice (the helper shows the same list) */

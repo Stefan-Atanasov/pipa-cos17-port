@@ -8,13 +8,17 @@ content, which the China store does not have: "No Data". Signed out, the same co
 The patch makes B() skip the account country, so the store always uses the SIM / device region:
     if-eqz v0, +0xd  (0038 000d, null check of the account view model)  ->  goto +0xd ; nop  (0d28 0000)
 Sign-in, paid themes and the account itself are not changed.
+v10.4 (BUGS 232 reopened 2026-11-30): B() then took DeviceUtilKt.b() = the SIM country, and OPPO mobile-data sharing
+from a phone gives the tablet a virtual SIM (country "de" on the maintainer tablet): "No Data" again. The second patch
+replaces that call and its move-result with const/4 v0, 0 + nops, so B() goes on to z9.d() = the device region (CN):
+    invoke-static {} DeviceUtilKt.b() ; move-result-object v0  (0071 xxxx 0000 000c)  ->  0012 0000 0000 0000
 
 The dex is deflated in this APK. The tool re-deflates it and pads the local header's extra field, so every later
 zip offset stays the same; only this entry's CRC and compressed size change in the central directory. OPPO's
 signing block stays as it is. Android does not check the APK digest of apps on read-only system partitions, so the
 APK must be installed as a system app (my_stock/app), not from del-app (del-app apps are not SYSTEM: full check).
 
-versionCode 1711180 -> 1711181 (v10.3, 2026-11-29): ColorOS installs del-app apps as a copy in /data/app (v10.2 users
+versionCode 1711180 -> 1711182 (v10.4; v10.3 had 1711181 with the first patch only): ColorOS installs del-app apps as a copy in /data/app (v10.2 users
 have the unpatched copy there). Android keeps a /data copy as an "update" when its version is the same as or higher
 than the new system app; with a higher system version it removes the /data copy at the boot and uses the system app
 (stock rule). An App Market update (17.23.x) stays higher and stays installed.
@@ -44,6 +48,10 @@ SIG = '()Ljava/lang/String;'
 OLD = [0x0062, None, 0x0038, 0x000d, 0x106e, None, 0x0000, 0x000c, 0x0038, 0x0007,
        0x106e, None, 0x0000, 0x000c, 0x0228, 0x0012]
 NEW_2_3 = (0x0d28, 0x0000)
+# units 24-27: invoke-static {} DeviceUtilKt.b() ; move-result-object v0  ->  const/4 v0, 0 ; nop ; nop ; nop
+SIM_AT = 24
+SIM_OLD = (0x0071, None, 0x0000, 0x000c)
+SIM_NEW = (0x0012, 0x0000, 0x0000, 0x0000)
 
 
 def patch_dex(data):
@@ -59,6 +67,13 @@ def patch_dex(data):
     name = d.string(struct.unpack_from('<I', d.b, d.met_o + 8 * m + 4)[0])
     assert name == 'getCountry', f'unit 11 calls {name}, expected getCountry'
     struct.pack_into('<HH', d.b, base + 4, *NEW_2_3)
+    sim = [struct.unpack_from('<H', d.b, base + 2 * (SIM_AT + k))[0] for k in range(4)]
+    for k, (u, want) in enumerate(zip(sim, SIM_OLD)):
+        assert want is None or u == want, f'unit {SIM_AT + k}: {u:04x}, expected {want:04x}'
+    c, _, n = struct.unpack_from('<HHI', d.b, d.met_o + 8 * sim[1])
+    assert (d.type(c), d.string(n)) == ('Lcom/nearme/themespace/util/DeviceUtilKt;', 'b'), \
+        f'unit {SIM_AT} calls {d.type(c)}->{d.string(n)}, expected DeviceUtilKt->b'
+    struct.pack_into('<4H', d.b, base + 2 * SIM_AT, *SIM_NEW)
     d.fix_header()
     return bytes(d.b)
 
@@ -76,7 +91,7 @@ def deflate(data, csize_max):
     raise SystemExit('cannot re-deflate into the old size')
 
 
-VC_OLD, VC_NEW = 1711180, 1711181
+VC_OLD, VC_NEW = 1711180, 1711182
 RID_VERSION_CODE = 0x0101021b
 
 

@@ -1,4 +1,11 @@
-# Changelog: beta7.1 → v10.3 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v10.4 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v10.4 (2026-12-02: over-the-air update, ROM pt195 + kernel walt-hi18)
+- **Root modules no longer freeze the first start after an update:** the update turns enabled KernelSU modules off until the new system is finished (merge), then on again; one more restart loads them. From v10.3 or older the first start restarts once by itself (BUGS 221).
+- **Theme Store works with phone mobile-data sharing** (the phone's SIM country no longer counts; BUGS 232) and the **"Install Theme Store" loop** after a removal on v10.2 is fixed (BUGS 242).
+- **Pipa Helper 4.1:** "Check for updates" opens the install dialog (Install now first; BUGS 243); Games > app > Device identity > **Custom…** for your own Brand/Manufacturer/Device/Product/Model per app (BUGS 240).
+- Longer main log (16 MB) for "Collect logs".
+- Update in Pipa Helper > System > Updates (delta from v10.3, v10.2, v10.1 or v10; full update from other v10-based builds). The PC package stays v10.3.
 
 ## v10.3 (2026-11-29: over-the-air update, ROM pt192 + kernel walt-hi18)
 - **The touchpad of the keyboard cover works** (pointer, two-finger scrolling, OPPO touchpad gestures; kernel walt-hi18, BUGS 233). Pipa Helper > Keyboard > Touchpad settings opens OPPO's touchpad page.

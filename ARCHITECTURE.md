@@ -3,7 +3,7 @@
 This document tells how the port is put together. It is a reference: each section gives the source files in this
 repository. For the build procedure, refer to [BUILD.md](BUILD.md).
 
-State: public release **v10.3** (2026-11-29, over the air) = `port.sh` default run (last active step a4, build pt192; v10.2 = 9y, pt189; v10.1 = 9w, pt183; 9t retired; the first v10.1 build pt181 ended at 9v); PC package v10.3 (2026-11-30) = the same build; PC package v10 = last step 9u, build pt180 + kernel `walt-hi17`. First stable: v9 (2026-11-19, step 7x, pt128 + walt-hi9).
+State: public release **v10.4** (2026-12-02, over the air) = `port.sh` default run (last active step a9, build pt195; v10.3 = a4, pt192; v10.2 = 9y, pt189; v10.1 = 9w, pt183; 9t retired; the first v10.1 build pt181 ended at 9v); PC package v10.3 (2026-11-30) = the same build; PC package v10 = last step 9u, build pt180 + kernel `walt-hi17`. First stable: v9 (2026-11-19, step 7x, pt128 + walt-hi9).
 
 ## 1. Partitions
 
@@ -53,7 +53,7 @@ to [REBASE.md](REBASE.md).
 | 3k | `PORT_ODM_C06=1` | The OPPO interconnect stack in `odm` from C.06. Built, not tested. Refer to `maintainer/port/NOTES-3k-odm-c06.md`. |
 | 3x | `PORT_NOENCRYPT=1` | `/data` without encryption, for Linux dual boot (`beta6-noenc`). Experimental. |
 
-- Thus the last step that changes the default build is a4 (v10.3, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
+- Thus the last step that changes the default build is a9 (v10.4, pt195; v10.3 = a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
   section 2.3 ends at 7x. For the later steps, read the header comment of each file in `maintainer/port/steps/`. Since pt28 (2026-11-03) the donor is C.07 (17.0.0.104).
 - `--until <step>` stops after that step. Example: `--until 3h` gives the 3h content.
 - The property `ro.pipa.port.layer` (in `system_ext/etc/build.prop`) gives the last step that called `set_layer`.
