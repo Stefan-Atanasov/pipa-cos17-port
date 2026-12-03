@@ -264,6 +264,11 @@ Update from v9, v9.1, v9.2 or v9.3 with "1) Update" in the flash script (keeps y
 
 ## Known issues
 
+- **Going back after v11 needs a clean install** (BUGS 249): v10.x cannot open the data after a v11 start (Mi logo for
+  some minutes, then TWRP). Flash v11 again with "keep data" (the data is still there), or install v10.x clean.
+- **OPPO firmware (system) updates** stay off: they are for the OPPO tablet. OPPO app updates work (Pipa Helper).
+- **SOTA version row** in Settings appears after the first OPPO app update check that finds everything current, or
+  after Install.
 - **Animation style Rich** (Pipa Helper > Effects) drops about 4 times more frames than Smooth (the default) in fast
   app open/close: the GPU of the Snapdragon 870 is at its limit. Use Smooth for the smoothest result.
 - **Apps with a root check** (for example some banking or streaming apps) can refuse to start: KernelSU is built
@@ -284,6 +289,20 @@ Update from v9, v9.1, v9.2 or v9.3 with "1) Update" in the flash script (keeps y
 - **Find My Device** (it cannot be switched on) and **cloud password sync** are not available.
 - **USB-C monitor:** colours on the monitor are a bit warm.
 - Public list: https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/KNOWN-ISSUES.md
+
+## Tests v11
+
+- [x] Update as a v10.3 user: v10.3 (pt192, clean, 2026-12-03) -> v11 full payload through the Pipa Helper install path
+      (pipa_port service, update_engine): installed, the new slot started, merge completed
+- [x] Clean flash of the v11 PC package with `FlashLinux.sh` (`2`, `ERASE`): setup wizard, home gesture right after the
+      setup (BUGS 248), device_check 57 pass / 0 fail / 2 warnings (pt203); pt204 = pt203 + b8 (security patch date),
+      clean flash too
+- [x] OPPO app updates: 12 OPPO apps installed from OPPO's server; "OPPO apps are up to date" list; SOTA version row in
+      Settings > About device > Version
+- [x] Floating window in Recents with "Fewer effects" shows as a card and opens as a floating window again (BUGS 246,
+      user test)
+- [x] Security patch: Settings shows November 1, 2026; v10.x (09) -> v11 (11) with a PIN: unlock OK; v11 -> older build
+      with data kept: /data cannot be mounted (BUGS 249), v11 again: data OK
 
 ## Tests v10.3
 

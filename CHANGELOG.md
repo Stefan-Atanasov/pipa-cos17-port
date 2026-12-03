@@ -152,5 +152,6 @@ v9 = ROM pt128 + kernel walt-hi9 (2026-11-18). v9 is the first stable release. I
 ## Known issues (short)
 - Miracast with a TV: please test and report. Excel/document viewer scrolls jittery. 144 Hz + media in the
   background can judder: use 120 Hz or Auto. Wi-Fi sometimes does not turn on (reboot). Play Integrity BASIC only.
-  Find My Device and SOTA system updates do not work. 6 GB model not tested.
+  Find My Device and OPPO firmware (system) updates do not work; OPPO app updates work (v11). 6 GB model not tested.
+  Going back to v10.x after v11 needs a clean install (BUGS 249).
 - Full list: RELEASE-NOTES.md in the package.
