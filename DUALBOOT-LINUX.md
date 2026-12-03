@@ -111,7 +111,7 @@ The kernel:
   boot image (for example a Linux or UEFI image), the install stops and Pipa Helper shows why. Nothing is written.
 - If you use dual boot with `boot_a`: do not use OTA updates. Pipa Helper shows "Install failed: boot slot a holds
   another system (Linux or UEFI dual boot?)". This is correct: nothing was written. Update with the newest PC package
-  (v10.3 and later, see [DOWNLOADS.md](DOWNLOADS.md)) with `FlashLinux.sh` / `FlashWindows.bat` and keep the data
+  (v11, see [DOWNLOADS.md](DOWNLOADS.md)) with `FlashLinux.sh` / `FlashWindows.bat` and keep the data
   (answer `1`): these write slot B only.
 
 ## 6. Dual boot methods used on pipa

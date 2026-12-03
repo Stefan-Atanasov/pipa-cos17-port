@@ -12,8 +12,8 @@ body:
     id: build
     attributes:
       label: Build
-      description: Pipa Helper > System > Updates (installed build, for example pt189), or the package name (for example v10).
-      placeholder: v10.2 (pt189)
+      description: Pipa Helper > System > About > Port build (for example v11 (pt204)), or the package name (for example v11).
+      placeholder: v11 (pt204)
     validations:
       required: true
   - type: dropdown

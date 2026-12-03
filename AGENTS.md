@@ -10,7 +10,7 @@ instruction in each sentence. Keep technical names (files, properties, commands)
 
 This repository has the build scripts and sources of the **ColorOS 17 port for the Xiaomi Pad 6 (`pipa`, SM8250 /
 SD870)**. The scripts make the ROM (`super.img`) from the original beta4 release and an OPPO OPD2515 donor build
-(C.07, `17.0.0.104(CN01)`). The kernel is in a separate repository: https://github.com/Stefan-Atanasov/kernel_xiaomi_pipa_cos17
+(C.09, `17.0.1.201(CN01)`, since v11; v10.x used C.07 `17.0.0.104(CN01)`). The kernel is in a separate repository: https://github.com/Stefan-Atanasov/kernel_xiaomi_pipa_cos17
 (branch `oppo`).
 
 Read in this order:

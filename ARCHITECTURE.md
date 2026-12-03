@@ -12,7 +12,7 @@ State: public release **v11** (2026-12-03, PC package and over the air) = `port.
 | Firmware | Bootloader, modem, DSP, `vendor_boot`, `dtbo`, `vbmeta*` | beta4 release, not changed |
 | Kernel (`boot`) | Own kernel `walt-hi9` (v9). beta6 had `walt-r8kpm`. | [KERNEL.md](KERNEL.md) |
 | `vendor`, `odm` | pipa device side | beta4 `super` (slot B), pinned by md5, with the step edits in section 2.3 |
-| `system` (with the donor `my_*` partitions as folders), `system_ext`, `product` | ColorOS 17 | Donor OPD2515 `17.0.0.104(CN01)` (C.07), with the step edits in section 2 |
+| `system` (with the donor `my_*` partitions as folders), `system_ext`, `product` | ColorOS 17 | Donor OPD2515 `17.0.1.201(CN01)` (C.09, since v11; v10.x: C.07 `17.0.0.104(CN01)`), with the step edits in section 2 |
 
 - `super.img` has 5 partitions in each slot: `system`, `system_ext`, `product`, `vendor`, `odm` (`port.sh`,
   `lpmake --virtual-ab`, group `qti_dynamic_partitions_<slot>` = 9126805504 bytes).
@@ -54,7 +54,7 @@ to [REBASE.md](REBASE.md).
 | 3x | `PORT_NOENCRYPT=1` | `/data` without encryption, for Linux dual boot (`beta6-noenc`). Experimental. |
 
 - Thus the last step that changes the default build is b8 (v11, pt204; v10.4 = a9, pt195; v10.3 = a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
-  section 2.3 ends at 7x. For the later steps, read the header comment of each file in `maintainer/port/steps/`. Since pt28 (2026-11-03) the donor is C.07 (17.0.0.104).
+  section 2.3 ends at 7x. For the later steps, read the header comment of each file in `maintainer/port/steps/`. Since pt28 (2026-11-03) the donor was C.07 (17.0.0.104); since pt196 (2026-12-02, v11) it is C.09 (17.0.1.201), see [REBASE.md](REBASE.md).
 - `--until <step>` stops after that step. Example: `--until 3h` gives the 3h content.
 - The property `ro.pipa.port.layer` (in `system_ext/etc/build.prop`) gives the last step that called `set_layer`.
   Steps 3u, 3v and 3w do not call it. Thus beta6 shows `3t`. When this value changes, `early.sh` clears the package

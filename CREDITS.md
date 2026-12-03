@@ -12,7 +12,7 @@ Where each part of the port comes from. Details: [HANDOFF-FROM-ZERO.md](HANDOFF-
 
 | Part | From |
 |---|---|
-| System (`system`, `system_ext`, `product`, `my_*`) | OPPO ColorOS 17: OPPO Pad Mini OPD2515 `17.0.0.104(CN01)` (C.07) |
+| System (`system`, `system_ext`, `product`, `my_*`) | OPPO ColorOS 17: OPPO Pad Mini OPD2515 `17.0.1.201(CN01)` (C.09, v11) with the launcher hotfix 17.0.1.201Patch01; v10.x: `17.0.0.104(CN01)` (C.07) |
 | Vendor, `odm`, recovery ramdisk, dtb, dtbo | beta4 (梦归zzz): a LineageOS-family Android 17 build of `device/xiaomi/pipa` + `sm8250-common`, with Xiaomi files and OPPO HALs |
 | Firmware (17 of 18 images) | Xiaomi HyperOS 2 CN (byte-identical to the iqraOS 3.1 `firmware-update`); `abl` from beta4 |
 | `boot` ramdisk (TWRP 3.7.1) | beta4 (梦归zzz, own build) |

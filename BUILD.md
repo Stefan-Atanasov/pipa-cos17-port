@@ -45,7 +45,7 @@ The scripts expect this layout below one root folder (`PIPA_ROOT`):
 | `COS17/` | This repository. |
 | `COS17/work/parts/` | The `lpunpack` output of the beta4 `super` (section 1.3). |
 | `COS17/port-overlay/` | The beta4 files for the port edit list (section 1.3). |
-| `donor/OPD2515_11.C.07/img/` | The donor images (section 1.3). |
+| `donor/OPD2515_11.C.09/img/` | The donor images (section 1.3). |
 | `port-work/` | Build output (about 30 GB for each run). `port.sh` makes this folder. |
 | `port-work/donor-c06-vendor/` | The C.06 `vendor.img` and `odm.img` (section 1.3). |
 | `tools/smali/`, `tools/apktool/` | smali, baksmali and apktool jars. |
@@ -59,7 +59,8 @@ Get these inputs. They are not in this repository.
 |---|---|---|
 | Original release `ColorOS17 Port for pipa-beta4-20261017.7z` (by 梦归zzz) | `COS17/` | sha256 `31893e62835843a63f73b96fc095545cefded76aca684161295c15cd2490f78f` (5489788484 bytes) |
 | Donor OTA `OPD2515_11.C.06_1060_202610061842.zip` (OPPO Pad Mini, `17.0.0.103(CN01)`) | `donor/OPD2515_11.C.06/` | sha256 `aeeb3029c64f3a7251bf861325a21388c1817739c8684155ba7daa71f6beb8d5` |
-| Donor OTA `OPD2515_11.C.07_1070_202610201803.zip` (OPPO Pad Mini, `17.0.0.104(CN01)`, security patch 2026-09-01; base since pt28, 2026-11-03) | `donor/OPD2515_11.C.07/` | sha256 `e23488a76e16c1a9c3f7e2a804cb9f2b8c540b8b4166dbbdfc56c70cc2dac42d` (9213268549 bytes) |
+| Donor OTA `OPD2515_11.C.09_1090_202611052354.zip` (OPPO Pad Mini, `17.0.1.201(CN01)`, security patch 2026-11-01; base since pt196 / v11, 2026-12-02) | `donor/OPD2515_11.C.09/` | sha256 `e12e53b7960e87685fbb19a9c30024208d376c958d9ad05b415cdf5c98323d50` (9256157456 bytes) |
+| Donor OTA `OPD2515_11.C.07_1070_202610201803.zip` (OPPO Pad Mini, `17.0.0.104(CN01)`, security patch 2026-09-01; base of pt28 to pt195 = v10.x) | `donor/OPD2515_11.C.07/` | sha256 `e23488a76e16c1a9c3f7e2a804cb9f2b8c540b8b4166dbbdfc56c70cc2dac42d` (9213268549 bytes) |
 | SukiSU Nova manager `SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk` (step 7u, release package) | `COS17/kernel/sukisu-nova-3.0.0/` | sha256 `1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85` |
 | SukiSU-Ultra manager `SukiSU_v4.3.0_41100-release.apk` (older kernels walt-r8 to r16) | `COS17/kernel/sukisu-v4.3.0/` | md5 `4dc76f1eae7bd2e6d975261d9d08baf6` |
 | SukiSU-Ultra manager `SukiSU_v4.2.1-r1_41049-release.apk` (only for the optional step 2u, `PORT_WITH_2U=1`) | `COS17/kernel/sukisu-v4.2.1-r1/` | md5 `3d7698ff8f58824d1718594366f5876b` |
@@ -86,8 +87,8 @@ md5sum work/parts/vendor_b.img work/parts/odm_b.img
 2. Extract `payload.bin` from the donor zip. Then extract the donor images. The output folder must exist:
 
 ```sh
-cd $PIPA_ROOT/donor/OPD2515_11.C.07
-unzip OPD2515_11.C.07_1070_202610201803.zip payload.bin
+cd $PIPA_ROOT/donor/OPD2515_11.C.09
+unzip OPD2515_11.C.09_1090_202611052354.zip payload.bin
 mkdir -p img ../../port-work/donor-c06-vendor
 python3 -I ../../COS17/maintainer/payload_extract.py payload.bin img system system_ext product my_product my_manifest my_stock my_region my_heytap my_bigball my_carrier my_engineering
 cd ../OPD2515_11.C.06
@@ -167,13 +168,13 @@ labels, makes one image for each partition and makes `super.img`. A run takes ab
 
 ```sh
 cd $PIPA_ROOT
-sh COS17/maintainer/port/port.sh --check mybuild donor/OPD2515_11.C.07/img
+sh COS17/maintainer/port/port.sh --check mybuild donor/OPD2515_11.C.09/img
 ```
 
 2. Build all steps. Use a new tag for each run: the run deletes `port-work/<tag>/`.
 
 ```sh
-sudo sh COS17/maintainer/port/port.sh mybuild donor/OPD2515_11.C.07/img
+sudo sh COS17/maintainer/port/port.sh mybuild donor/OPD2515_11.C.09/img
 ```
 
 Options:

@@ -195,7 +195,8 @@ There are three sources. Use the first one you have:
 | Input | Put it in | Check |
 |---|---|---|
 | beta4 release `ColorOS17 Port for pipa-beta4-20261017.7z` (by 梦归zzz, Coolapk) | `$C/` | sha256 `31893e62835843a63f73b96fc095545cefded76aca684161295c15cd2490f78f` |
-| donor OTA `OPD2515_11.C.07_1070_202610201803.zip` (OPPO Pad Mini, CN) | `$ROOT/donor/OPD2515_11.C.07/` | sha256 `e23488a76e16c1a9c3f7e2a804cb9f2b8c540b8b4166dbbdfc56c70cc2dac42d` |
+| donor OTA `OPD2515_11.C.09_1090_202611052354.zip` (OPPO Pad Mini, CN, `17.0.1.201(CN01)`; v11) | `$ROOT/donor/OPD2515_11.C.09/` | sha256 `e12e53b7960e87685fbb19a9c30024208d376c958d9ad05b415cdf5c98323d50` |
+| donor OTA `OPD2515_11.C.07_1070_202610201803.zip` (OPPO Pad Mini, CN; v10.x only) | `$ROOT/donor/OPD2515_11.C.07/` | sha256 `e23488a76e16c1a9c3f7e2a804cb9f2b8c540b8b4166dbbdfc56c70cc2dac42d` |
 | donor OTA `OPD2515_11.C.06_1060_202610061842.zip` (its `vendor` and `odm` only, step 3d) | `$ROOT/donor/OPD2515_11.C.06/` | sha256 `aeeb3029c64f3a7251bf861325a21388c1817739c8684155ba7daa71f6beb8d5` |
 | SukiSU Nova manager `SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk` (step 7u, release) | `$C/kernel/sukisu-nova-3.0.0/` | sha256 `1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85`; https://github.com/SukiSU-Nova/SukiSU-Nova/releases/download/v3.0.0/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk |
 | SukiSU-Ultra manager `SukiSU_v4.3.0_41100-release.apk` (step 2w; later steps replace it) | `$C/kernel/sukisu-v4.3.0/` | sha256 `a928eb57ad34b105233f92dcd55e54dd883482e417970276329a7d0f0979e212` |
@@ -215,7 +216,7 @@ There are three sources. Use the first one you have:
 git clone https://github.com/Deuteriunt/OPlus-Tracker "$ROOT/tools/OPlus-Tracker" && cd "$ROOT/tools/OPlus-Tracker"
 python3 -m venv venv && venv/bin/pip install -r requirements.txt
 venv/bin/python tomboy_pro.py OPD2515_11.C cn        # prints the link of the newest full OTA
-mkdir -p "$ROOT/donor/OPD2515_11.C.07" && curl -C - -o "$ROOT/donor/OPD2515_11.C.07/<file>.zip" "<link>"
+mkdir -p "$ROOT/donor/OPD2515_11.C.09" && curl -C - -o "$ROOT/donor/OPD2515_11.C.09/<file>.zip" "<link>"
 ```
 
    Old versions (C.06) can disappear from the server: keep your copies.
@@ -237,7 +238,7 @@ make the check pass.
 ```sh
 cd $C && 7z x "ColorOS17 Port for pipa-beta4-20261017.7z"
 mkdir -p work/parts && simg2img "$B4/super/super.img" work/super_raw.img && lpunpack work/super_raw.img work/parts
-cd $ROOT/donor/OPD2515_11.C.07 && unzip OPD2515_11.C.07_1070_202610201803.zip payload.bin && mkdir -p img
+cd $ROOT/donor/OPD2515_11.C.09 && unzip OPD2515_11.C.09_1090_202611052354.zip payload.bin && mkdir -p img
 python3 -I $C/maintainer/payload_extract.py payload.bin img system system_ext product my_product my_manifest \
   my_stock my_region my_heytap my_bigball my_carrier my_engineering
 cd ../OPD2515_11.C.06 && unzip OPD2515_11.C.06_1060_202610061842.zip payload.bin && mkdir -p ../../port-work/donor-c06-vendor
@@ -267,7 +268,7 @@ md5sum $C/work/parts/vendor_b.img $C/work/parts/odm_b.img
 #   b601a907363d01e78697cd5d4f60edf6  vendor_b.img
 #   8e25ab23745ad3d9abb7a3312abe3e23  odm_b.img
 cd $C/port-overlay && sudo md5sum -c --quiet ../maintainer/c06-vs-beta4/port-overlay.md5 && echo overlay OK
-ls $ROOT/donor/OPD2515_11.C.07/img/system.img $ROOT/port-work/donor-c06-vendor/vendor.img
+ls $ROOT/donor/OPD2515_11.C.09/img/system.img $ROOT/port-work/donor-c06-vendor/vendor.img
 ```
 
 `payload_extract.py` needs only the Python standard library. It checks the SHA-256 of each operation.
@@ -276,7 +277,7 @@ ls $ROOT/donor/OPD2515_11.C.07/img/system.img $ROOT/port-work/donor-c06-vendor/v
 normal user and builds nothing:
 
 ```sh
-cd "$ROOT" && sh COS17/maintainer/port/port.sh --check check1 donor/OPD2515_11.C.07/img
+cd "$ROOT" && sh COS17/maintainer/port/port.sh --check check1 donor/OPD2515_11.C.09/img
 ```
 
 It must end with `preflight ok (nothing built)`. Each `MISSING input of <step>` line names a file that you still
@@ -374,8 +375,8 @@ head -c 20 $K/bootimg/boot-mine.img | tail -c 4 | od -An -tx1    # 3c 06 00 20 (
 
 ```sh
 cd $ROOT
-sh COS17/maintainer/port/port.sh --check mybuild1 donor/OPD2515_11.C.07/img        # preflight, builds nothing
-sudo sh COS17/maintainer/port/port.sh mybuild1 donor/OPD2515_11.C.07/img            # about 4 min, 40 GB free needed
+sh COS17/maintainer/port/port.sh --check mybuild1 donor/OPD2515_11.C.09/img        # preflight, builds nothing
+sudo sh COS17/maintainer/port/port.sh mybuild1 donor/OPD2515_11.C.09/img            # about 4 min, 40 GB free needed
 ```
 
 Use a new tag for each run (the run deletes `port-work/<tag>/`). The default build applies all steps to 9u and leaves
@@ -596,7 +597,7 @@ configs, 4 apps, 3 kernel modules, the audio HAL (an 8-byte port patch) and one 
 | `dtbo` | 13 entries; 12 are md5-identical to PixelOS; the pipa entry adds a GPU `qcom,min-pwrlevel = <0>` fragment | PixelOS `dtbo.img` + that fragment | stock + patch (not tested) |
 | `vendor`, `odm` | LineageOS-family Android 17 source build of `device/xiaomi/pipa` + `sm8250-common` (2026-08-22), props changed to OPPO OPD2515, port additions | section B6 | see B6 |
 | `super` layout | 9126805504 bytes, metadata 65536, 2 slots, Virtual A/B, groups `qti_dynamic_partitions_a/_b`; only slot B is filled; **no `my_*` partitions** (the donor's `my_*` are folders in `system`) | `port.sh` makes it (`docs/REBASE.md`) | done |
-| `system`, `system_ext`, `product` | OPPO OPD2515 donor (beta4 used C.05; the port now uses C.07) + 81 edits (`maintainer/c06-vs-beta4/PORT-EDITS.tsv`: 34 carry, 22 remove, 12 re-apply, 3 re-derive, 4 drop, 6 unsure) | `port.sh` re-applies all of them as steps from the donor; only the carried files (B7) come from beta4 | done, except B7 |
+| `system`, `system_ext`, `product` | OPPO OPD2515 donor (beta4 used C.05; v10.x used C.07; the port now uses C.09) + 81 edits (`maintainer/c06-vs-beta4/PORT-EDITS.tsv`: 34 carry, 22 remove, 12 re-apply, 3 re-derive, 4 drop, 6 unsure) | `port.sh` re-applies all of them as steps from the donor; only the carried files (B7) come from beta4 | done, except B7 |
 
 ## B2. Firmware
 

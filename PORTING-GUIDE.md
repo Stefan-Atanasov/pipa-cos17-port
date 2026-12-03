@@ -12,7 +12,7 @@ A port joins two halves that come from different ROMs:
 | Half | Partitions | Source on pipa | Rule |
 |---|---|---|---|
 | Device side | firmware, `vendor`, `odm`, `vendor_boot`, `dtbo`, kernel | a working base for the device (here the beta4 port by 梦归zzz: HyperOS 2 CN firmware and a LineageOS-family Android 17 vendor build of the pipa tree, not the stock HyperOS vendor; `HANDOFF-FROM-ZERO.md` Part B) | Change as little as possible. Pin the images by md5. |
-| System side | `system`, `system_ext`, `product`, OPPO `my_*` partitions | an OPPO donor OTA (here OPD2515 OPPO Pad Mini, `17.0.0.104(CN01)`) | Take it as a whole. Fix it with small, scripted edits. |
+| System side | `system`, `system_ext`, `product`, OPPO `my_*` partitions | an OPPO donor OTA (here OPD2515 OPPO Pad Mini, `17.0.1.201(CN01)`) | Take it as a whole. Fix it with small, scripted edits. |
 
 Everything you add on top is one of these:
 
