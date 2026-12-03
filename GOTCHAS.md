@@ -191,9 +191,34 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
   portrait on pipa for ~100 ms): a rotation animation and composer errors that real launches do not have. Use
   `am start -n <pkg>/<activity>` or a real tap (`maintainer/kgest`).
 - **mksh has an alias `r`** (`fc -e -`): a shell function named `r` in a tablet script does nothing.
+- **mksh: an unquoted `|` in a pattern is alternation** (pt200, b5). `${v#*|}` strips nothing (it means "* or empty"),
+  so a value kept its prefix and a later filter emptied it, with no error. Quote it: `${v#*"|"}`. Test tablet shell code
+  on the tablet (`adb push` a script, run it with `sh`, or with `runcon u:r:pipa_port:s0` for the service domain).
 - Do not kill `system_server` to apply framework changes. It causes `sysrq_trigwarmd_crash`. Reboot.
 - The audio policy loads again when you restart `audioserver` (safe).
 - **OPPO "opex" packages (`system_ext/opex/*.opex`) are signed.** Each one is a signed zip with an ext4 `opex.img` and its sha256 in `description.cfg`. init (`handle_opex_package`) loop-mounts it at `/mnt/opex/<pkg>@<ver>` and puts an overlay on `/system_ext/{framework,lib64}/oplusex/<pkg>`; the opex file wins over a plain file in that folder. Do not change the opex: ship the patched file in `/system_ext/pipa_port/` and bind-mount its folder from `pipa_port.rc` on `oplus.opex.done=1` (init may mount on `system_file` dirs, not on files). Example: step 5d (odmf.jar).
+- **OPPO opex hotfixes ("17.0.1.201Patch01") replace whole system folders (BUGS 247, step b6).** OPPO ships them with the
+  firmware update TO a build: they show in the firmware query FROM the previous donor (`tomboy_pro.py <prev ota> cn`,
+  "Opex Info"); `opex_query.py` showed none for C.05-C.09. `opex.cfg` `ovlMountPath` names the folder (Patch01 =
+  `/system_ext/priv-app/OplusLauncher/`, the same version 17.5.5 rebuilt). On stock, init mounts the opex over the
+  folder: on the port that would hide our patches of that app. So: bundle the hotfix files in the ROM before the
+  app's patch steps (b6 = `57-b6`, before `58-4e`), never install opex on the tablet (the helper ignores them).
+  Release check: `sh maintainer/sota_check.sh '' '' <previous donor ota>`.
+- **SOTA = OPPO system app updates, one request with the firmware (BUGS 91, 247).** `/update/v6` returns the firmware
+  offer and the SOTA bundle together (`forbiddenUpdate` kills both); the app list comes from `/sotaUpdate/v1`. The
+  stock updater (`com.oplus.ota`) stays out: 9c (our otacerts) blocks OPPO firmware, but not opex hotfixes, and a
+  firmware offer would fail forever. Pipa Helper 4.2 `Sota.java` speaks the protocol (OPlus-Tracker) and installs the
+  APKs with PackageInstaller (INSTALL_PACKAGES, b4), never the port's patched apps (7l list). Settings > About >
+  Version "SOTA version" = `persist.sys.oplus.sota_ver_curr` (stock updater writes it; port: helper `pipa_sota_ver`
+  -> service, b5).
+- **Security patch date = Keymaster key level (BUGS 249, b8).** pipa Keymaster 4.0 reads `ro.build.version.security_patch`
+  (and `ro.vendor.build.security_patch`). A higher date upgrades the keys at the first boot; a dirty flash to a build
+  with an older date cannot mount `/data` (vdc mountFstab fails, Mi logo ~5 min, then TWRP). Fix: flash the newer
+  build again (data intact; if it lands in TWRP, `adb reboot` from TWRP once) or clean-install. Never lower the date
+  in a release; release notes must say "going back = clean install" when the date goes up.
+- **The helper cannot update itself (decision 2026-12-02).** A persistent app takes no update except a staged install
+  (applied at the next restart; OPPO's `debug.allow.persist.update` would open all persistent apps). OTA ships the
+  helper anyway, and an update could not add privileged permissions. A new helper = a new ROM build.
 - **Never rename a vendor HAL library (2026-11-06, pt65 boot loop).** The sound trigger HAL dlopens
   `audio.primary.<ro.board.platform>.so` by name and calls its internal functions. A HAL wrapper must use a new name
   and be chosen through `ro.hardware.<class>.<inst>` (libhardware checks it first), e.g. 5w `ro.hardware.audio.primary=pipaaec`.

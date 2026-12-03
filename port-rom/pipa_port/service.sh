@@ -947,6 +947,27 @@ sau_check() {
         log "oppo app updates: done (${found:-none})"
     ) &
 }
+# b5 (BUGS 247): Settings > About > Version shows "SOTA version" when persist.sys.oplus.sota_ver_curr has a value. On
+# stock the OPPO updater (not in the port) writes it after a SOTA install. Helper 4.2 (Sota.java) writes global
+# pipa_sota_ver = "<ro.build.version.ota>|<SOTA version>" when every SOTA app it may update is at the server's level;
+# this sets the property (priv_app cannot). Another ro.build.version.ota (a ROM with a new donor) or no value clears
+# it: the new base has its own SOTA level, the next check sets it. Runs only when settings_global.xml changes.
+SOTA_STAMP=/data/misc/pipa_port/sotaver.stamp
+rm -f "$SOTA_STAMP"
+sota_ver_check() {
+    [ -e "$SOTA_STAMP" ] && ! [ "$GLOBAL_XML" -nt "$SOTA_STAMP" ] && return
+    : > "$SOTA_STAMP"
+    v=$(sget global pipa_sota_ver) || return
+    want=
+    # mksh: an unquoted | in ${v#*|} is pattern alternation (nothing stripped, pt200): quote it
+    case "$v" in "$(getprop ro.build.version.ota)|"?*) want=${v#*"|"} ;; esac
+    case "$want" in *[!A-Za-z0-9._\(\)-]*) want= ;; esac
+    [ ${#want} -le 40 ] || want=
+    cur=$(getprop persist.sys.oplus.sota_ver_curr)
+    [ "$want" = "$cur" ] && return
+    setprop persist.sys.oplus.sota_ver_curr "$want"
+    log "SOTA version: '$cur' -> '$want'"
+}
 # 9d (BUGS 193, helper 3.4 "Install update"): global pipa_ota = 1 -> update_engine_client installs the A/B payload in
 # global pipa_ota_payload ("url|offset|size|headers", ';' between the header lines) into the other slot. 2 while it runs
 # (pipa_ota_progress = "<update_engine status> <percent>"), 3 = done, the helper offers the restart, 4 = failed
@@ -1455,6 +1476,7 @@ while true; do
     [ "${LOGS_BUTTON:-1}" = 1 ] && logs_check
     [ "${OTA_BUTTON:-1}" = 1 ] && ota_check
     [ "${SAU_BUTTON:-1}" = 1 ] && sau_check
+    sota_ver_check
     if [ "${PEN_WATCH:-1}" = 1 ]; then
         if pen_connected; then c=1; else c=0; fi
         # At boot ColorOS's pen manager is not ready at once (an early message was sometimes ignored and

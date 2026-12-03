@@ -3,7 +3,8 @@
 
 ColorOS SAU (com.oplus.sau, system_ext/app/SystemAppUpdateService) updates built-in OPPO apps (MSP com.heytap.htms,
 account, ...). On the port it never asks the server:
-  * SAUAppService.onStartCommand returns at once when i3.c.e0() is true ("verity is disable, only exit"); e0() is
+  * SAUAppService.onStartCommand returns at once when i3.c.e0() is true (h3.c on C.09: the patch takes the class
+    from the call) ("verity is disable, only exit"); e0() is
     true unless ro.boot.veritymode=enforcing (or eio + vbmeta locked). The port runs without dm-verity.
   * Query_Update sends productName = i3.c.K() = ro.product.name (pipa; stock OPPO: = model, OPD2515).
 Patch (as toraidl/coloros_port patches the check in the app, not a global verity/lock spoof):
@@ -38,15 +39,20 @@ def patch_dex(data):
     # a) the verity gate in SAUAppService.onStartCommand
     start, n = code(d, 'Lcom/oplusos/sau/service/SAUAppService;', 'onStartCommand', '(Landroid/content/Intent;II)I')
     c = bytes(d.b[start:start + 2 * n])
-    e0 = d.find_method('Li3/c;', 'e0', '()Z')
     s_tag = d.find_string('SAUAppService')
     s_msg = d.find_string('verity is disable, only exit')
     # invoke-static {}, e0 (71 00 idx16 0000) ; move-result v2 (0a 02) ; const-string v10 "SAUAppService" (1a 0a idx16) ;
     # if-eqz v2, +off (38 02 off16) ; const-string v0 "verity is disable, only exit" (1a 00 idx16)
-    pat = (b'\x71\x00' + struct.pack('<H', e0) + b'\x00\x00' + b'\x0a\x02' + b'\x1a\x0a' + struct.pack('<H', s_tag) + b'\x38\x02')
-    hits = [i for i in range(0, len(c) - len(pat), 2) if c[i:i + len(pat)] == pat]
+    # The helper class moves with the obfuscation (i3.c on C.06/C.07, h3.c on C.09): take the method id from the call.
+    tail = b'\x00\x00' + b'\x0a\x02' + b'\x1a\x0a' + struct.pack('<H', s_tag) + b'\x38\x02'
+    hits = [i for i in range(0, len(c) - 4 - len(tail), 2) if c[i:i + 2] == b'\x71\x00' and c[i + 4:i + 4 + len(tail)] == tail]
     assert len(hits) == 1, f'verity gate pattern found {len(hits)} times'
-    i = hits[0] + len(pat) - 2                         # the if-eqz instruction
+    e0 = struct.unpack_from('<H', c, hits[0] + 2)[0]
+    hc, hp, hn = struct.unpack_from('<HHI', d.b, d.met_o + 8 * e0)
+    helper = d.type(hc)
+    assert d.proto(hp) == '()Z', f'verity gate call is not ()Z: {d.string(hn)}{d.proto(hp)}'
+    print(f'verity check: {helper}->{d.string(hn)}()Z')
+    i = hits[0] + 4 + len(tail) - 2                    # the if-eqz instruction
     off = struct.unpack_from('<h', c, i + 2)[0]
     assert c[i + 4:i + 6] == b'\x1a\x00' and struct.unpack_from('<H', c, i + 6)[0] == s_msg, 'exit message does not follow'
     assert off > 0, 'if-eqz target is not forward'
@@ -54,7 +60,7 @@ def patch_dex(data):
     print(f'onStartCommand: if-eqz v2,+{off} -> goto/16 +{off} at 0x{start + i:x} (verity gate skipped for app updates)')
 
     # b) i3.c.K(): ro.product.name -> Build.MODEL
-    start, n = code(d, 'Li3/c;', 'K', '()Ljava/lang/String;')
+    start, n = code(d, helper, 'K', '()Ljava/lang/String;')
     assert n == 9, f'K() has {n} code units, expected 9'
     c = bytes(d.b[start:start + 18])
     s_name = d.find_string('ro.product.name')

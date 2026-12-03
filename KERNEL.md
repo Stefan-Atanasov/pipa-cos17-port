@@ -1,6 +1,6 @@
 # Kernel
 
-The port uses an own kernel (Linux 4.19.325). The public releases v10.3 (2026-11-29) and v10.4 (2026-12-02) have `walt-hi18` (v10, v10.1 and v10.2 had `walt-hi17`):
+The port uses an own kernel (Linux 4.19.325). The public releases v10.3 (2026-11-29), v10.4 (2026-12-02) and v11 (2026-12-03) have `walt-hi18` (v10, v10.1 and v10.2 had `walt-hi17`):
 SukiSU Nova 3.0.0 (builtin, commit `4bec532d`, kernel version 30691; manager package `com.sukisu.nova`), susfs 2.3.0.
 The branch `oppo` of https://github.com/Stefan-Atanasov/kernel_xiaomi_pipa_cos17 has the hi18 source.
 Since `walt-hi9` (v9, v9.1): hi10 MDP clock boost on every refresh-rate change (no white flash, BUGS 48); hi11 keyboard

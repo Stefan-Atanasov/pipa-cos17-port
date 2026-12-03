@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Patch OPPO IPeManager so that the Xiaomi pen gets ColorOS's own live-alert (fluid cloud) battery card.
 
-IPeManager shows the card from k0.B0(level), but only after its OPPO BLE GATT link to the pen works. The Xiaomi pen
+IPeManager shows the card from k0.B0(level) (C0 on C.09; the patch reads the name from h0), but only after its OPPO BLE GATT link to the pen works. The Xiaomi pen
 does not have that link. This patch changes the end of k0.h0(present, mac) (the "new pen present" branch, which
 starts the BLE link with k0.c(...)) to:
 
@@ -122,7 +122,6 @@ def ins_35c(op, regs, idx):
 def patch_dex(data):
     d = Dex(data)
     m_c = d.find_method(K0, 'c', '(Ljava/lang/Integer;Ljava/lang/String;)V')
-    m_b0 = d.find_method(K0, 'B0', '(I)V')
     m_cr = d.find_method('Landroid/content/Context;', 'getContentResolver', '()Landroid/content/ContentResolver;')
     m_get = d.find_method('Landroid/provider/Settings$Global;', 'getInt',
                           '(Landroid/content/ContentResolver;Ljava/lang/String;I)I')
@@ -138,6 +137,17 @@ def patch_dex(data):
     assert regs >= 10 and outs >= 3, (regs, outs)
     start = co + 16
     code = d.b[start:start + 2 * insns]
+
+    # The battery card method (B0 on C.06/C.07, C0 on C.09: obfuscated names move) = the call in the P2 branch:
+    # iget v8, v7, k0->L ; invoke-virtual {v7, v8}, k0-><card>(I)V
+    pl = bytes([0x52, 0x78]) + struct.pack('<H', d.find_field(K0, 'L'))
+    i = code.find(pl)
+    assert i >= 0 and code.find(pl, i + 1) < 0, 'iget k0->L not found exactly once in h0'
+    assert code[i + 4:i + 6] == b'\x6e\x20' and code[i + 8:i + 10] == b'\x87\x00', 'no {v7, v8} call after iget k0->L'
+    m_b0 = struct.unpack_from('<H', code, i + 6)[0]
+    c_, p_, n_ = struct.unpack_from('<HHI', d.b, d.met_o + 8 * m_b0)
+    assert d.type(c_) == K0 and d.proto(p_) == '(I)V', 'card call is not k0.?(I)V'
+    print(f'battery card method: k0.{d.string(n_)}(I)V')
 
     # start of the region: "const-string v0, "ipe_pencil_mac_addr"" (1a 00 <idx>)
     pat = bytes([0x1a, 0x00]) + struct.pack('<H', s_mac)

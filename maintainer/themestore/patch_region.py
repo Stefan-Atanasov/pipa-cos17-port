@@ -91,12 +91,14 @@ def deflate(data, csize_max):
     raise SystemExit('cannot re-deflate into the old size')
 
 
-VC_OLD, VC_NEW = 1711180, 1711182
+# stock versionCode -> ours (+2: higher than a same-version /data copy). C.07 17.11.18 -> 1711182 (v10.4), C.09
+# 17.12.10 -> 1711212.
+VC_MAP = {1711180: 1711182, 1711210: 1711212}
 RID_VERSION_CODE = 0x0101021b
 
 
 def bump_version(axml):
-    """AndroidManifest.xml (binary XML): <manifest android:versionCode> VC_OLD -> VC_NEW, same size."""
+    """AndroidManifest.xml (binary XML): <manifest android:versionCode> stock -> VC_MAP[stock], same size."""
     b = bytearray(axml)
     assert struct.unpack_from('<HHI', b, 0)[0] == 0x0003, 'not binary XML'
     off = 8
@@ -117,8 +119,9 @@ def bump_version(axml):
                 if name < len(resmap) and resmap[name] == RID_VERSION_CODE:
                     vtype, data = b[a + 15], struct.unpack_from('<I', b, a + 16)[0]
                     assert vtype in (0x10, 0x11) and raw == 0xffffffff, 'versionCode is not a plain int'
-                    assert data == VC_OLD, f'versionCode {data}, expected {VC_OLD}'
-                    struct.pack_into('<I', b, a + 16, VC_NEW)
+                    assert data in VC_MAP, f'versionCode {data}, expected one of {sorted(VC_MAP)}'
+                    struct.pack_into('<I', b, a + 16, VC_MAP[data])
+                    print(f'versionCode {data} -> {VC_MAP[data]}')
                     return bytes(b)
             raise SystemExit('<manifest> has no versionCode')
         off += sz

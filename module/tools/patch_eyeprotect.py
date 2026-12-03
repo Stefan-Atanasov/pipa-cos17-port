@@ -31,7 +31,7 @@ args = [a for a in sys.argv[1:] if not a.startswith('--')]
 legacy = '--legacy-switch' in sys.argv
 src, dst = args
 APP = 'Lcom/oplus/eyeprotect/OplusEyeProtectApp;'
-HELP = 'Lg8/h;'
+HELP = 'Lg8/h;'   # C.06/C.07 name; found by its methods since C.09 (s8.h)
 SIG = '(Landroid/content/ContentResolver;Z)V'
 
 
@@ -109,11 +109,18 @@ def main():
     d = bytearray(z.read(name))
     x = Dex(d)
     want = ['f2', 'D1'] + (['E1'] if legacy else [])
-    mid = {}
+    # The helper class name moves with the obfuscation (g8.h on C.06/C.07, s8.h on C.09): use the one class that has
+    # all wanted methods with this signature.
+    by_cls = {}
     for i in range(x.nmeth):
         c, n, p = x.method(i)
-        if c == HELP and n in want and p == SIG:
-            mid[n] = i
+        if n in want and p == SIG:
+            by_cls.setdefault(c, {})[n] = i
+    full = [c for c, m in by_cls.items() if set(m) == set(want)]
+    if len(full) != 1:
+        sys.exit('helper class with %s: %s (need exactly 1)' % (want, full or 'none'))
+    mid = by_cls[full[0]]
+    print('helper class %s' % full[0])
     if set(mid) != set(want):
         sys.exit('g8.h methods missing: %s' % sorted(set(want) - set(mid)))
     ins, ln = body_of_j(x)
@@ -153,7 +160,7 @@ def main():
         sys.exit('central directory entry not found')
     open(dst, 'wb').write(apk)
     for n, p in patched:
-        print('%s: g8.h.%s call in OplusEyeProtectApp.j at +0x%x -> nop nop nop' % (name, n, p))
+        print('%s: %s.%s call in OplusEyeProtectApp.j at +0x%x -> nop nop nop' % (name, full[0][1:-1].replace('/', '.'), n, p))
     print('crc32 %08x; wrote %s' % (crc, dst))
 
 

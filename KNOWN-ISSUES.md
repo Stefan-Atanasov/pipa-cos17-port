@@ -1,13 +1,26 @@
 # Known issues
 
-This document lists the known problems of the public release **v10.4** (2026-12-02, over-the-air update of v10 to v10.3; ROM pt195 = steps a5-a9: root modules paused over the update, Theme Store fixes, Pipa Helper 4.1; kernel walt-hi18), **v10.3** (2026-11-29, over the air, and PC package of 2026-11-30; ROM
+This document lists the known problems of the public release **v11** (2026-12-03, PC package and full update over the air; ROM pt204 = steps b1-b8 on OPPO C.09 17.0.1.201: OPPO app updates, Recents fix, home gesture after a clean install, security update November 2026, Pipa Helper 4.2; kernel walt-hi18), **v10.4** (2026-12-02, over-the-air update of v10 to v10.3; ROM pt195 = steps a5-a9: root modules paused over the update, Theme Store fixes, Pipa Helper 4.1; kernel walt-hi18), **v10.3** (2026-11-29, over the air, and PC package of 2026-11-30; ROM
 pt192 = steps 9z-a4: Theme Store with any account, Mi Canvas, volume panel right, Pipa Helper 4.0; kernel walt-hi18: touchpad of the keyboard cover), **v10.2** (2026-11-28; pt189 = step 9y: Theme Store and Music, Pipa Helper 3.9), **v10.1** (2026-11-27; pt183 = steps 9v + 9w) and **v10** (ROM `port.sh` up to
 step 9u = pt180 + kernel walt-hi17, donor C.07; v9.3 = step 8u, pt151 + walt-hi15; v9.2 = step 8s, pt150 + walt-hi13; v9.1 = step 8c, pt132 + walt-hi9; v9 = first stable, step 7x = pt128). The known issues of v9 to v9.3 apply to v10 unless this list says they are fixed. What changed since beta7.1: [CHANGELOG.md](CHANGELOG.md); full notes:
 [RELEASE-NOTES.md](RELEASE-NOTES.md).
-GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-02.
+GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-03.
 
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
+
+## Known issues in v11
+
+- **Going back after v11 needs a clean install (BUGS 249).** v11 raises the Android security patch level
+  (November 1, 2026). The key store of the tablet follows it, so v10.x cannot open the data after a v11 start. If you
+  flash v10.x with "keep data", the tablet stays at the Mi logo for some minutes and then starts TWRP. Fix: flash v11
+  again with "keep data" (the data is still there; if TWRP starts once more, choose Reboot > System), or flash v10.x
+  with a clean install (`2`, then `ERASE`).
+- **The update to v11 is a full update (about 6.3 GB).** v11 has a new OPPO system, so there is no small update. Use
+  Wi-Fi. The first start after the update is long.
+- **SOTA version in Settings appears after the first OPPO app update check.** Pipa Helper > System > Updates > OPPO
+  app updates. When all OPPO apps are at the server level (or after Install), Settings > About device > Version shows
+  the row.
 
 ## Known issues in v10
 
@@ -25,7 +38,7 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
     or older then restarts once by itself, and the second start is also slow. This is normal. Do not hold Power.
   - **You flashed back to v10.3 or older after a v10.4 start (BUGS 244):** before you install v10.4 again, turn off
     the modules in the KernelSU manager. Or remove two files with root:
-    `rm -f /data/misc/pipa_port/ota.mods_reboot /data/misc/pipa_port/ota.mods`. v10.5 fixes this.
+    `rm -f /data/misc/pipa_port/ota.mods_reboot /data/misc/pipa_port/ota.mods`. v11 fixes this.
   - **Updates to v10.3 or older:** before you restart into the update, turn off the KernelSU modules that change the
     system start or the keystore (Zygisk Next, NeoZygisk, LSPosed or Vector, AlwaysStrong, Tricky Store or a TEE
     simulator, Scene, Uperf and similar). Turn them off, do not uninstall.
@@ -259,6 +272,7 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 
 | Item | Status |
 |---|---|
+| Release paths of the v11 package | Verified: OTA v10.3 -> v11 (full payload, Pipa Helper install path, merge completed), clean flash of the v11 package by `FlashLinux.sh` (pt203: setup, home gesture, device_check 57 pass / 0 fail / 2 warnings; pt204 = pt203 + b8, security patch date only, clean flash too). Dirty flash back to v10.x after v11: fails (BUGS 249, see above). |
 | Release paths of the v10.3 package | Same flash scripts as v10 (only the version text changed). The system (pt192 + walt-hi18) is tested by the OTA from v10.2 and a keep-data `flash_super` on the maintainer tablet. The v10.3 package itself was not flashed by the maintainer. Reports welcome. |
 | Release paths of the v10 package | Verified: clean flash of the v10 package with pt178 (= pt180 without step 9u) by `FlashLinux.sh` (setup wizard, first-boot installs, root, device_check 58 pass / 0 fail / 1 warning), then pt178 -> pt179 -> pt180 as OTA deltas with `update_engine` (the install path of Pipa Helper). OTA test builds pt175 -> pt176 -> pt177 on the maintainer tablet, one tester on pt172. Not tested by the maintainer with v10: "keep data" from v9.x with the package, and the deltas from pt177 and pt178 to pt180. Reports welcome. |
 | Release paths of the v9 package | Verified: clean flash of the image pt128 + walt-hi9 (setup, device_check 57 pass / 0 fail / 2 warnings). `FlashMac.sh` on a real Mac: works (user report, 2026-11-20). |

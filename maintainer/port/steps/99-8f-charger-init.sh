@@ -33,9 +33,19 @@ def off(va):
         if ptype == 1 and pva <= va < pva + pfs:
             return poff + va - pva
     raise SystemExit('va %x not in a LOAD segment' % va)
-BR, CHARGER, LATE = 0xdde94, 0xded34, 0xddf0c
+# (branch, charger trigger, late-init) per donor init: C.07 (pt133 disassembly); C.09 17.0.1.201 (2026-12-02: same
+# code, found by the charger trigger signature and the cbz w19 -> late-init setup before it)
+SETS = [(0xdde94, 0xded34, 0xddf0c), (0xdeefc, 0xdfb04, 0xdef7c)]
 def cbz_w19(frm, to):
     return 0x34000000 | ((((to - frm) >> 2) & 0x7ffff) << 5) | 19
+def word(va):
+    try:
+        return struct.unpack_from('<I', b, off(va))[0]
+    except SystemExit:
+        return None
+match = [x for x in SETS if word(x[0]) in (cbz_w19(x[0], x[2]), cbz_w19(x[0], x[1]))]
+assert len(match) == 1, 'init: no known charger branch (other init build?): %s' % ['%x=%s' % (x[0], word(x[0])) for x in SETS]
+BR, CHARGER, LATE = match[0]
 o = off(BR)
 cur, = struct.unpack_from('<I', b, o)
 want_old, want_new = cbz_w19(BR, LATE), cbz_w19(BR, CHARGER)

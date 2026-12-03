@@ -25,7 +25,8 @@
 # invoke-direct` sequence within 4 KiB after it, and exactly 2 CCT literals must
 # remain after the reorder. Any other count aborts.
 # Verified on beta4 (jar 3316594f…, payload 0x8bb170, lux +0x1fa) and on donor
-# C.06 17.0.0.103 (jar 2175feb9…, payload 0x4365c0, lux +0x1fa).
+# C.06 17.0.0.103 (jar 2175feb9…, payload 0x4365c0, lux +0x1fa) and on donor C.09 17.0.1.201
+# (jar 3a3d0565…, payload 0x443018, lux +0x234, object register v7).
 
 set -eu
 STOCK=${1:?usage: patch_framework.sh stock.jar output.jar}
@@ -80,7 +81,8 @@ def cct():
     # 3. values[9] (no lux in the Xiaomi event) -> 100.0f.
     #    iget-object v2, p0, field@?? ; aget v1, v2, v1 ; invoke-direct {..}
     window = bytes(d[base:base + 0x1000])
-    lux = [base + m.start() + 4 for m in re.finditer(rb'\x54\x62..\x44\x01\x02\x01\x70', window, re.S)]
+    #    The object register (high nibble of byte 2) is p0: v6 on C.06/C.07, v7 on C.09 (one more local).
+    lux = [base + m.start() + 4 for m in re.finditer(rb'\x54[\x02\x12\x22\x32\x42\x52\x62\x72\x82\x92\xa2\xb2\xc2\xd2\xe2\xf2]..\x44\x01\x02\x01\x70', window, re.S)]
     if len(lux) != 1:
         sys.exit(f'lux aget found {len(lux)} times after the payload (need exactly 1)')
     off = lux[0]

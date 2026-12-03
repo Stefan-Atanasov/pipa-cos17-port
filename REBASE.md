@@ -52,6 +52,10 @@ sudo bash maintainer/donor_check.sh <old-donor-img-dir> <new-donor-img-dir> <out
    - `oplus-services.jar`: `module/tools/patch_framework.sh <new jar> module/framework/<md5>.jar` (your own copy: the
      patched jars are not in this repository, refer to [BLOBS.md](BLOBS.md))
    - Brightness table: `module/tools/gen_brightness_table.py`
+4a. Check OPPO's app updates and hotfixes for the new donor: `sh maintainer/sota_check.sh <new ota> '' <old ota>`.
+   A patched app with a newer OPPO build (`PATCHED-NEWER`) or an opex hotfix for a folder the port patches: bundle the
+   new file before that app's patch steps (example: step b6, OplusLauncher hotfix). Update the md5 gate of such a step
+   (b6 stops on a launcher that is not the C.09 one).
 5. Do the preflight check, then build with a new tag. The run stops at each step that finds an unknown file. Fix the
    step and start the run again from the beginning. There is no resume.
 

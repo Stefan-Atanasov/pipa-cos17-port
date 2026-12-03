@@ -22,6 +22,8 @@ import android.widget.Toast;
 public final class PageActivity extends Activity {
     static final String EXTRA_PAGE = "page";
     static final String REPO_ISSUES = "https://github.com/Stefan-Atanasov/pipa-cos17-port/issues";
+    /** 4.2 (user: "changelog somewhere permanent"): all versions; sync_port_repo.sh copies it with each release */
+    static final String REPO_CHANGELOG = "https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/CHANGELOG.md";
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private Runnable onChange;
@@ -840,11 +842,26 @@ public final class PageActivity extends Activity {
 
     private void system() {
         LinearLayout col = start(R.string.m_system);
-        LinearLayout k = Ui.card(col);
-        globalToggle(k, "☰", R.string.sys_logs, R.string.sys_logs_sum, "pipa_verbose_logs", 0);
+        // 4.2 (user: "arrangement bad"): Updates first (most used, as the stock Settings update card), then Apps
+        // (Optimise apps), External display (USB-C monitor), Bug report (logs switch + collect + report), About.
 
-        // 8n: global pipa_dexopt 1 = request, 2 = running (pipa_port service: pm bg-dexopt-job), 0 = idle
+        // 3.3: ROM update check (UpdateJob: latest.json of the public repo; daily job + Check now)
+        Ui.header(col, getString(R.string.upd_h));
+        LinearLayout k = Ui.card(col);
+        // 4.2 (user: "updates page way too congested"): 3 rows. "System update" = check + A/B install (3.4, BUGS 193:
+        // pipa_port service, update_engine, one restart at the end); "OPPO app updates" = SAU (3.9, BUGS 220, through
+        // the service: pipa_sau 1 = request, 2 = running) + SOTA (Sota.java in the helper) with one tap.
+        View upd = Ui.row(k, "↻", getString(R.string.upd_check), "", null, v -> sysTap());
+        updRow = upd;
+        Ui.divider(k);
+        sotaRow = Ui.row(k, "⇩", getString(R.string.sota_check), "", null, v -> sotaTap());
+        sotaShow();
+        Ui.divider(k);
+        globalToggle(k, "⏲", R.string.upd_auto, R.string.upd_auto_sum, UpdateJob.KEY_ON, 1);
+
+        Ui.header(col, getString(R.string.sys_h_apps));
         k = Ui.card(col);
+        // 8n: global pipa_dexopt 1 = request, 2 = running (pipa_port service: pm bg-dexopt-job), 0 = idle
         View opt = Ui.row(k, "⚡", getString(R.string.sys_opt), "", null, v -> optimiseApps());
         Runnable optSum = () -> {
             int st = Settings.Global.getInt(getContentResolver(), "pipa_dexopt", 0);
@@ -859,7 +876,6 @@ public final class PageActivity extends Activity {
                     + " " + android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(last * 1000)));
             Ui.setSummary(opt, sum);
         };
-
         // 4.0 (BUGS 231): USB-C monitor = Extend (own desktop with a taskbar, needs a mouse) or Mirror (same picture).
         // Settings.Secure mirror_built_in_display (AOSP DisplayManager reads it when the monitor connects: replug
         // applies it, live-tested 2026-11-28). The pipa_port service sets 0 (Extend) once per clean install (5b).
@@ -871,6 +887,8 @@ public final class PageActivity extends Activity {
         // 8q: bug report logs (pipa_logs 1 = request, 2 = running; LogsKeeper copies the file into Downloads)
         Ui.header(col, getString(R.string.sys_h_report));
         k = Ui.card(col);
+        globalToggle(k, "☰", R.string.sys_logs, R.string.sys_logs_sum, "pipa_verbose_logs", 0);
+        Ui.divider(k);
         View logs = Ui.row(k, "⇩", getString(R.string.logs_collect), "", null, v -> logsRow());
         Ui.divider(k);
         Ui.link(k, "✉", getString(R.string.sys_bug), getString(R.string.sys_bug_sum),
@@ -885,30 +903,14 @@ public final class PageActivity extends Activity {
             Ui.setSummary(logs, saved == null ? getString(R.string.logs_collect_sum)
                     : getString(R.string.logs_collect_sum) + "\n" + getString(R.string.logs_last, saved));
         };
-
-        // 3.3: ROM update check (UpdateJob: latest.json of the public repo; daily job + Check now)
-        Ui.header(col, getString(R.string.upd_h));
-        k = Ui.card(col);
-        View upd = Ui.row(k, "↻", getString(R.string.upd_check), "", null, v -> checkNow());
-        updRow = upd;
-        // 3.4 (BUGS 193): A/B install through the pipa_port service (update_engine), one restart at the end.
-        // 4.1: right below "Check for updates" (users went to the browser downloads instead of this row)
-        Ui.divider(k);
-        View inst = Ui.row(k, "⤓", getString(R.string.ota_install), "", null, v -> installRow());
-        Ui.divider(k);
-        globalToggle(k, "⏲", R.string.upd_auto, R.string.upd_auto_sum, UpdateJob.KEY_ON, 1);
-        // 3.9 (BUGS 220): OPPO app updates (SAU) now, through the pipa_port service (pipa_sau 1 = request, 2 = running)
-        Ui.divider(k);
-        View sau = Ui.row(k, "⟳", getString(R.string.sau_check), "", null, v -> sauCheck());
-        watch(() -> { optSum.run(); logsSum.run(); extSummary(); Ui.setSummary(upd, updateSummary());
-                    Ui.setSummary(inst, installSummary()); Ui.setSummary(sau, sauSummary()); },
+        watch(() -> { optSum.run(); logsSum.run(); extSummary(); Ui.setSummary(upd, sysSummary()); sotaShow(); },
                 "pipa_dexopt", "pipa_dexopt_last", "pipa_logs", LogsKeeper.KEY_URI, UpdateJob.KEY_LAST,
-                UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS, KEY_MODS_OFF, KEY_MODS_ON, "pipa_sau", "pipa_sau_found", "pipa_sau_last");
+                UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS, KEY_MODS_OFF, KEY_MODS_ON, "pipa_sau", "pipa_sau_found", "pipa_sau_last", Sota.KEY_VERSION_DONE);
 
         Ui.header(col, getString(R.string.sys_h_about));
         k = Ui.card(col);
         String build = Status.build();
-        Ui.row(k, null, getString(R.string.sys_build), build.isEmpty() ? "–" : build, null, null);
+        Ui.row(k, null, getString(R.string.sys_build), installedName(build, UpdateJob.stored(this)), null, null);
         Ui.divider(k);
         Ui.row(k, null, getString(R.string.sys_rom), Status.rom(), null, null);
         Ui.divider(k);
@@ -919,6 +921,9 @@ public final class PageActivity extends Activity {
             ver = "?";
         }
         Ui.row(k, null, getString(R.string.app_name), ver, null, null);
+        Ui.divider(k);
+        Ui.link(k, null, getString(R.string.sys_changelog), getString(R.string.sys_changelog_sum),
+                v -> go(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO_CHANGELOG))));
         Ui.enter(col);
     }
 
@@ -952,12 +957,34 @@ public final class PageActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null).show();
     }
 
+    /** 4.2 (user: "v11 also in the helper?"): "v11 (pt201)" when the installed build is the published release
+     *  (latest.json version + build), else the build tag; the release name comes from latest.json only */
+    private static String installedName(String b, UpdateJob.Info i) {
+        if (b.isEmpty()) return "–";
+        return i != null && i.build > 0 && i.build == UpdateJob.installedBuild() ? i.version + " (" + b + ")" : b;
+    }
+
+    /** 4.2: one "System update" row: install state while there is one (progress, restart, ready, failed), else the check */
+    private String sysSummary() {
+        String s = installSummary();
+        return s.equals(getString(R.string.ota_none)) ? updateSummary() : s;
+    }
+
+    /** 4.2: an install running, waiting for a restart or ready -> the install flow; else a check (3.3/4.1 flow) */
+    private void sysTap() {
+        int st = Settings.Global.getInt(getContentResolver(), UpdateJob.KEY_OTA, 0);
+        UpdateJob.Info i = UpdateJob.stored(this);
+        if (st == 1 || st == 2 || st == 3 || Settings.Global.getInt(getContentResolver(), KEY_MODS_ON, 0) > 0
+                || (i != null && UpdateJob.newer(i) && i.hasOta())) installRow();
+        else checkNow();
+    }
+
     /** 3.3: installed build, latest release of the last good check, time of that check */
     private String updateSummary() {
         String b = Status.build();
-        String s = getString(R.string.upd_installed, b.isEmpty() ? "–" : b);
         UpdateJob.Info i = UpdateJob.stored(this);
-        if (i != null) s += "\n" + getString(UpdateJob.newer(i) ? R.string.upd_latest_new : R.string.upd_latest,
+        String s = getString(R.string.upd_installed, installedName(b, i));
+        if (i != null) s += " · " + getString(UpdateJob.newer(i) ? R.string.upd_latest_new : R.string.upd_latest,
                 i.version, i.date);
         long last = Settings.Global.getLong(getContentResolver(), UpdateJob.KEY_LAST, 0);
         if (last > 0) {
@@ -1009,32 +1036,141 @@ public final class PageActivity extends Activity {
         }
     }
 
-    private void sauCheck() {
-        if (Settings.Global.getInt(getContentResolver(), "pipa_sau", 0) == 2) {
-            Toast.makeText(this, R.string.sau_running, Toast.LENGTH_SHORT).show();
+    // ---- 4.2 SOTA: state lives in the activity while it runs; the last result in the helper's prefs ----
+    private View sotaRow;
+    private static volatile boolean sotaBusy;
+    private static volatile String sotaLive;          // progress text while checking/installing
+    private static java.util.List<Sota.App> sotaApps; // the last check's result (this process)
+
+    private android.content.SharedPreferences sotaPrefs() { return getSharedPreferences("sota", MODE_PRIVATE); }
+
+    /** 4.2: one row for both: SOTA (this activity) + SAU (pipa_port service, result in pipa_sau_found) */
+    private void sotaShow() {
+        if (sotaRow == null) return;
+        int sau = Settings.Global.getInt(getContentResolver(), "pipa_sau", 0);
+        String s;
+        if (sotaBusy && sotaLive != null) s = sotaLive;
+        else {
+            if (sotaApps != null && !sotaApps.isEmpty()) s = getString(R.string.sota_found, sotaApps.size());
+            else s = sotaPrefs().getString("summary", getString(R.string.sota_sum));
+            String lv = sotaLevel();   // 4.2 (user: "does the helper show the SOTA version?")
+            if (!lv.isEmpty()) s = getString(R.string.sota_level, lv) + "\n" + s;
+            String names = sau == 1 || sau == 2 ? "" : sauNames();
+            if (sau == 1 || sau == 2) s += "\n" + getString(R.string.sau_running);
+            else if (!names.isEmpty()) s += "\n" + getString(R.string.sau_found, names);
+        }
+        Ui.setSummary(sotaRow, s);
+    }
+
+    /** the SOTA level as Settings > About > Version shows it (b5 property), or the helper's own record before that */
+    private String sotaLevel() {
+        String v = Status.prop("persist.sys.oplus.sota_ver_curr");
+        if (v.isEmpty()) {
+            String g = Settings.Global.getString(getContentResolver(), Sota.KEY_VERSION_DONE);
+            String pre = Sota.otaVersion() + "|";
+            if (g != null && g.startsWith(pre)) v = g.substring(pre.length());
+        }
+        return v;
+    }
+
+    private String sotaWhen() {
+        java.util.Date d = new java.util.Date();
+        return android.text.format.DateFormat.getMediumDateFormat(this).format(d) + " "
+                + android.text.format.DateFormat.getTimeFormat(this).format(d);
+    }
+
+    private void sotaTap() {
+        if (!sotaBusy && sotaApps != null && !sotaApps.isEmpty()) { sotaAsk(sotaApps); return; }
+        int sau = Settings.Global.getInt(getContentResolver(), "pipa_sau", 0);
+        if (sotaBusy || sau == 1 || sau == 2) {
+            Toast.makeText(this, sotaLive == null ? getString(R.string.sau_running) : sotaLive, Toast.LENGTH_SHORT).show();
             return;
         }
-        // without internet SAU cannot reach its server: the old result would come back with a new "checked" time
         android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
         android.net.NetworkCapabilities nc = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
         if (nc == null || !nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
             Toast.makeText(this, R.string.sau_offline, Toast.LENGTH_LONG).show();
             return;
         }
-        if (!Status.putGlobal(this, "pipa_sau", 1))
-            Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+        // SAU at the same time (the service asks OPPO's update service now; it installs its finds in the background)
+        if (!Status.putGlobal(this, "pipa_sau", 1)) Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+        sotaBusy = true;
+        sotaLive = getString(R.string.sau_running);
+        sotaShow();
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            java.util.List<Sota.App> r = null;
+            String err = null;
+            try { r = Sota.check(app); } catch (Exception e) { err = e.getClass().getSimpleName() + ": " + e.getMessage(); }
+            final java.util.List<Sota.App> res = r;
+            final String e2 = err;
+            runOnUiThread(() -> {
+                sotaBusy = false;
+                sotaLive = null;
+                sotaApps = res;
+                if (e2 != null) sotaPrefs().edit().putString("summary", getString(R.string.sota_error, e2)).apply();
+                else if (res.isEmpty()) sotaPrefs().edit().putString("summary", getString(R.string.sota_none, sotaWhen())).apply();
+                sotaShow();
+                if (isFinishing() || isDestroyed()) return;
+                if (e2 != null) Toast.makeText(this, getString(R.string.sota_error, e2), Toast.LENGTH_LONG).show();
+                else if (!res.isEmpty()) sotaAsk(res);
+                else sotaUpToDate();   // 4.2 (user: "tapping opens no popup"): show the result either way
+            });
+        }).start();
     }
 
-    private String sauSummary() {
-        int st = Settings.Global.getInt(getContentResolver(), "pipa_sau", 0);
-        if (st == 1 || st == 2) return getString(R.string.sau_running);
-        long last = Settings.Global.getLong(getContentResolver(), "pipa_sau_last", 0);
-        if (last <= 0) return getString(R.string.sau_sum);
-        java.util.Date d = new java.util.Date(last * 1000);
-        String when = android.text.format.DateFormat.getMediumDateFormat(this).format(d) + " "
-                + android.text.format.DateFormat.getTimeFormat(this).format(d);
+    /** no SOTA update: the SOTA version and the OPPO apps that are at the server's version */
+    private void sotaUpToDate() {
+        StringBuilder list = new StringBuilder();
+        for (Sota.App a : Sota.lastCurrent) list.append("• ").append(a.label).append("  ").append(a.installed).append('\n');
+        String lv = sotaLevel();
+        String msg = getString(R.string.sota_uptodate_msg, lv.isEmpty() ? "–" : lv, Sota.otaVersion());
+        if (list.length() > 0) msg += "\n\n" + list.toString().trim();
+        new AlertDialog.Builder(this).setTitle(R.string.sota_uptodate_title).setMessage(msg)
+                .setPositiveButton(android.R.string.ok, null).show();
+    }
+
+    private void sotaAsk(java.util.List<Sota.App> apps) {
+        StringBuilder list = new StringBuilder();
+        for (Sota.App a : apps) list.append("• ").append(a.label).append("  ").append(a.installed).append(" → ").append(a.version).append('\n');
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.sota_title, apps.size()))
+                .setMessage(getString(R.string.sota_msg, Sota.otaVersion(), list.toString().trim()))
+                .setPositiveButton(R.string.sota_install, (d, w) -> sotaInstall(apps))
+                .setNegativeButton(R.string.sota_later, null)
+                .show();
+    }
+
+    private void sotaInstall(java.util.List<Sota.App> apps) {
+        if (sotaBusy) return;
+        sotaBusy = true;
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            java.util.List<CharSequence> failed = Sota.install(app, apps, (done, total, what) -> {
+                sotaLive = done < total ? getString(R.string.sota_installing, done + 1, total, what) : null;
+                runOnUiThread(this::sotaShow);
+            });
+            runOnUiThread(() -> {
+                sotaBusy = false;
+                sotaLive = null;
+                sotaApps = null;
+                int ok = apps.size() - failed.size();
+                StringBuilder f = new StringBuilder();
+                for (CharSequence c : failed) f.append(f.length() == 0 ? "" : ", ").append(c);
+                String s = failed.isEmpty() ? getString(R.string.sota_done, ok, apps.size(), sotaWhen())
+                        : getString(R.string.sota_failed, ok, apps.size(), f);
+                sotaPrefs().edit().putString("summary", s).apply();
+                sotaShow();
+                Toast.makeText(app, s, Toast.LENGTH_LONG).show();
+            });
+        }).start();
+    }
+
+    /** 3.9/4.2: labels of the SAU finds that still apply ("" = none); SAU installs them in the background */
+    private String sauNames() {
+        if (Settings.Global.getLong(getContentResolver(), "pipa_sau_last", 0) <= 0) return "";
         String found = Settings.Global.getString(getContentResolver(), "pipa_sau_found");
-        if (found == null || found.trim().isEmpty()) return getString(R.string.sau_none, when);
+        if (found == null || found.trim().isEmpty()) return "";
         StringBuilder names = new StringBuilder();
         android.content.pm.PackageManager pm = getPackageManager();
         for (String item : found.trim().split(" ")) {
@@ -1059,8 +1195,7 @@ public final class PageActivity extends Activity {
             if (names.length() > 0) names.append(", ");
             names.append(n);
         }
-        if (names.length() == 0) return getString(R.string.sau_none, when);
-        return getString(R.string.sau_found, when, names);
+        return names.toString();
     }
 
     private String installSummary() {

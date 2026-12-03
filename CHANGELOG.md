@@ -1,4 +1,13 @@
-# Changelog: beta7.1 → v10.4 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v11 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v11 (2026-12-03: PC package and full update over the air, ROM pt204 + kernel walt-hi18)
+- **OPPO system 17.0.1.201** (C.09, was 17.0.0.104 / C.07) with OPPO's launcher hotfix Patch01. Full update only (about 6.3 GB) from v10 to v10.4; PC package v11 for clean installs, v9.x and Linux dual boot.
+- **Android security update: November 1, 2026** (the real C.09 date; BUGS 249). **Going back to v10.x after v11 needs a clean install** (an older version cannot open the data; flash v11 again to recover).
+- **OPPO app updates in Pipa Helper** (System > Updates > OPPO app updates, OPPO's own update server; BUGS 247) and the **SOTA version** in Settings > About device > Version.
+- **Floating windows in Recents fixed** with "Fewer effects" (BUGS 246).
+- **Home gesture works right after a clean install** (BUGS 248).
+- **Pipa Helper 4.2:** tidier System page (System update, OPPO app updates, Check automatically; Apps; External display; Bug report; About with a Changelog link); the installed release shows its name.
+- Module pause of v10.4 belongs to one update (BUGS 244); Game Assistant 11.0.4; fewer errors at each start.
 
 ## v10.4 (2026-12-02: over-the-air update, ROM pt195 + kernel walt-hi18)
 - **Root modules no longer freeze the first start after an update:** the update turns enabled KernelSU modules off until the new system is finished (merge), then on again; one more restart loads them. From v10.3 or older the first start restarts once by itself (BUGS 221).

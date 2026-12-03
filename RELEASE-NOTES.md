@@ -1,10 +1,54 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v10.4
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v11
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Build: ROM **pt195** (`port.sh` up to step a9), kernel **walt-hi18**. v10.4 is an update over the air from v10, v10.1,
-v10.2 and v10.3. The PC package stays v10.3. Donor: OPPO OPD2515 `17.0.0.104(CN01)` (C.07); pipa vendor/odm/firmware
-from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager `com.sukisu.nova`). Release date 2026-12-02.
+Release date 2026-12-03. Build: ROM **pt204** (`port.sh` up to step b8), kernel **walt-hi18**. Donor: OPPO OPD2515 `17.0.1.201(CN01)` (C.09,
+published 2026-12-01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager
+`com.sukisu.nova`).
+
+## v11 (2026-12-03, PC package and update over the air)
+
+v11 moves the port to OPPO's newer system **17.0.1.201** (C.09). Almost every system file changes, so there is no
+small update this time:
+
+- **From v10, v10.1, v10.2, v10.3 or v10.4:** Pipa Helper > System > Updates > **System update** installs the full
+  update (about 6.3 GB, one restart, apps and data stay). Use Wi-Fi. The first start after the update is long.
+- **PC package v11:** for a clean install, for v9.x and older, or with a Linux dual boot. "1) Update" keeps your
+  apps and data.
+
+**Going back after v11 needs a clean install.** v11 raises the Android security patch level. The tablet's key store
+follows it, so an older version (v10.x) cannot open your data after v11. If you flash an older version without a
+wipe, the tablet stays at the Mi logo for some minutes and then starts TWRP: flash v11 again (your data is still
+there; if it starts TWRP once more, choose Reboot > System) or do a clean install.
+
+What is new:
+
+- **OPPO system 17.0.1.201** (C.09) instead of 17.0.0.104 (C.07), with OPPO's launcher hotfix 17.0.1.201Patch01
+  (folder backgrounds, dock and page dots). All port fixes are moved to the new system.
+- **OPPO app updates in Pipa Helper** (BUGS 247). Pipa Helper > System > Updates > **OPPO app updates** asks OPPO's
+  update server (the same one the stock updater uses) for newer versions of OPPO's own apps, for example Clock,
+  Calendar, My Files, Documents, Translate, Permission manager. Tap **Install**: the updates install in the
+  background, as normal app updates.
+  - Settings > Apps > (app) > uninstall the updates brings the ROM version back.
+  - Apps that the port changes (launcher, SystemUI, Settings and others) are never updated this way.
+  - With nothing new, the same tap shows "OPPO apps are up to date" and the list of OPPO apps with their versions.
+  - Settings > About device > Version shows the **SOTA version** (OPPO's app update level), as on an OPPO device.
+  - OPPO's firmware updates stay off: they are for the OPPO tablet, not for the Pad 6.
+- **Floating windows in Recents fixed** (BUGS 246). With the default animations ("Fewer effects"), a floating window
+  stayed big on top of the Recents cards. Now it shows as a card, and a tap opens it as a floating window again.
+- **Pipa Helper 4.2: tidier System page.** Updates are at the top in 3 rows: **System update** (check and install in
+  one row), **OPPO app updates**, **Check automatically**. Then Apps, External display, Bug report and About. About
+  has a **Changelog** link. When you run a release, the installed version shows its name (for example "v11 (pt204)").
+- **Updates with root modules:** the module pause of v10.4 now belongs to one update (BUGS 244). If you flash an
+  older version again, the next update still pauses the modules.
+- **Game Assistant 11.0.4** (was 10.44.6).
+- Fewer error messages at each start (two OPPO services that do not exist on the Pad 6).
+- **Home gesture works right after a clean install** (BUGS 248). After the setup wizard, the swipe home could do
+  nothing until the first restart. The animation setting now applies from the first start, so the launcher does not
+  restart during the setup; the lock screen also has its final animations from the first start.
+- **Android security update shows the real date: November 1, 2026** (OPPO C.09, BUGS 249). Before, the port showed
+  an older date (September 2026).
+- Build: ROM **pt204** (new steps b1-b8; Pipa Helper 4.2), kernel **walt-hi18** (unchanged).
 
 ## v10.4 (2026-12-02, update over the air)
 

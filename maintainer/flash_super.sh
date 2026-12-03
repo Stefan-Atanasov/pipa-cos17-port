@@ -191,6 +191,15 @@ case ${1:?usage: flash_super.sh [-y] <name> (names: the case list below, e.g. be
     pt192) IMG=$P/port-work/pt192/img/super.img; MD5=0809f4f4cc17a8cad969de469ef07706 ;; # = pt191 + helper 4.0 Keyboard > Touchpad settings (OPPO TrackpadActivity, safe.SETTINGS privapp); v10.3 with walt-hi18
     pt194) IMG=$P/port-work/pt194/img/super.img; MD5=0ffa2d7f839f60d960a53d08d00ae302 ;; # (image deleted 2026-12-02, test build) = pt192 + v10.4: a5/a9 root modules paused over the OTA merge (BUGS 221), 9z SIM country (232), a6 Theme Store install-existing (242), a7 16M main log, a8 helper 4.1 (Updates flow 243, custom identity 240)
     pt195) IMG=$P/port-work/pt195/img/super.img; MD5=a4811672a5250cefa0daf5ff58b3bd47 ;; # = pt194 + helper 4.1.1 (labels in the custom identity dialog); v10.4 candidate
+    pt196) IMG=$P/port-work/pt196/img/super.img; MD5=b0639f3ada010c585d39dea18d371c13 ;; # first C.09 build (17.0.1.201 donor) = pt195 steps + b1 (BUGS 244) + Games 11.0.4; test build
+    pt197) IMG=$P/port-work/pt197/img/super.img; MD5=6043872aaef5b91b5aa7b1af7114d978 ;; # = pt196 + b2 (C.09 boot noise: kmsg_wb_helper rc, ueventd RUS path); v11 candidate
+    pt198) IMG=$P/port-work/pt198/img/super.img; MD5=d19a5f0a7c2297e3891ef43e8ea85c27 ;; # = pt197 + b3 (launcher Recents engine at anim level 3, BUGS 246); v11 candidate
+    pt199) IMG=$P/port-work/pt199/img/super.img; MD5=6fa9761db8223ce4d062cedc291033f7 ;; # = pt198 + helper 4.2 (SOTA app updates, 3-row Updates card, Changelog) + b4 (INSTALL_PACKAGES)
+    pt200) IMG=$P/port-work/pt200/img/super.img; MD5=d5786d204d2547db7bd4fd526627cc6a ;; # = pt199 + b5 (SOTA version row) + b6 (OPPO hotfix 17.0.1.201Patch01 launcher, repatched) + helper 4.2 final (System page order, up-to-date popup)
+    pt201) IMG=$P/port-work/pt201/img/super.img; MD5=6614e85019bf1d358be19992a9c08c9f ;; # = pt200 + b5 fix (mksh: quoted | in ${v#*"|"}: SOTA version row)
+    pt202) IMG=$P/port-work/pt202/img/super.img; MD5=26c77e4ac09a5f28737b85a9d748bdda ;; # = pt201 + helper release name "v11 (ptNNN)"; v11 release candidate
+    pt203) IMG=$P/port-work/pt203/img/super.img; MD5=9c83e8286ef6fcc2f53264289cb51888 ;; # = pt202 + b7 (my_product anim_level 3: home gesture after a clean install, BUGS 248); v11 release candidate
+    pt204) IMG=$P/port-work/pt204/img/super.img; MD5=db8edf886535f8909c5ec642470f74c1 ;; # = pt203 + b8 (security_patch = donor 2026-11-01)
     pt175) IMG=$P/port-work/pt175/img/super.img; MD5=5ffafe3447a04b978b2ac0682f650544 ;; # tester build: pt174 + 9r Auto refresh 120 like the Pad Mini (config + peak_check); use with boot-walt-hi16-su.img
     pt174) IMG=$P/port-work/pt174/img/super.img; MD5=f58b3381ef302333cc1c8c885183eaa2 ;; # tester build: pt173 + 9q clears OPPO density leftovers of Low, 9n/9p to drafts (like v9.3); use with boot-walt-hi16-su.img
     pt173) IMG=$P/port-work/pt173/img/super.img; MD5=509e51e18dcf95b39d81e6c8e8f65ce0 ;; # tester build: pt172 - 9g Low resolution (9q: back to High once) + err.log filter; use with boot-walt-hi16-su.img

@@ -12,7 +12,12 @@ rm -f /data/local/tmp/pipa_pen_keys.pid /data/local/tmp/pipa_port.pid
 # a running snapuserd = a merge is pending. If a module is still enabled, pause the modules the a5 way (ota.mods:
 # slot "-" = never a fallback, so service.sh waits for the merge and turns them on again) and restart once. The
 # marker allows one such restart per update (no loop when a flag cannot be written).
+# b1 (BUGS 244): line 1 of the marker = the update it belongs to: ota.slot ("<old slot> <boot id>", written by the
+# service at the end of each install since v10; removed after the restart) or, without it, layer + slot. A flash
+# back to v10.3 kept an old marker (v10.3 has no code to remove it) and the next update skipped the pause.
 M=/data/misc/pipa_port/ota.mods_reboot
+K=$(cat /data/misc/pipa_port/ota.slot 2>/dev/null)
+[ -n "$K" ] || K="$(getprop ro.pipa.port.layer) $(getprop ro.boot.slot_suffix)"
 if [ -n "$(pidof snapuserd)" ] && [ -d /data/adb/modules ]; then
     ids=
     for m in /data/adb/modules/*; do
@@ -20,7 +25,7 @@ if [ -n "$(pidof snapuserd)" ] && [ -d /data/adb/modules ]; then
         [ -e "$m/disable" ] || [ -e "$m/remove" ] && continue
         ids="$ids ${m##*/}"
     done
-    if [ -n "$ids" ] && [ ! -e "$M" ]; then
+    if [ -n "$ids" ] && [ "$(head -n 1 "$M" 2>/dev/null)" != "$K" ]; then
         ok=1
         for id in $ids; do : > "/data/adb/modules/$id/disable" || ok=0; done
         if [ ! -f /data/misc/pipa_port/ota.mods ]; then
@@ -28,7 +33,7 @@ if [ -n "$(pidof snapuserd)" ] && [ -d /data/adb/modules ]; then
         else
             for id in $ids; do echo "$id" >> /data/misc/pipa_port/ota.mods; done
         fi
-        echo "$(date) paused:$ids ok=$ok" > "$M"
+        { echo "$K"; echo "$(date) paused:$ids ok=$ok"; } > "$M"
         [ $ok = 1 ] && setprop sys.powerctl reboot,pipa-ota-modules
     fi
 else

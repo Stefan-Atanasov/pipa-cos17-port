@@ -24,6 +24,10 @@ TARGETS = {   # app -> [(class, method, descriptor, edit)]; edit = call replaced
     # (register, old value, branch name at +skip, skip, new value): the level limit before the compare
     'launcher': [('Lcom/android/common/util/s6;', 'h', '()Z', 'Lii/h;->j()Z'),
                  ('Lcom/android/keyguardservice/b;', 'f', '(F I I I)I', 'Lii/h;->b()Z')],
+    # C.09 (17.0.1.201): R8 renamed the launcher classes, same code: s6.h -> ri5.g, keyguardservice/b.f -> ya5.d,
+    # ii/h -> ii (j() -> g(): tier 4 or 3; b() -> b())
+    'launcher@C.09': [('Lri5;', 'g', '()Z', 'Lii;->g()Z'),
+                      ('Lya5;', 'd', '(F I I I)I', 'Lii;->b()Z')],
     'systemui': [('Lcom/oplus/systemui/keyguard/oneshot/OneShotAnimState;', 'isOneShotEnabled', '()Z',
                   (2, 2, 'if-gt', 2, 3))],
     'clocks':   [('Lcom/oplus/keyguard/clock/common/util/CommonUtils$isLowGaussianLevel$2;', 'invoke',
@@ -88,7 +92,17 @@ def patch_method(dex, ins, call):
 
 
 def main(which, src, dst):
-    apk = bytearray(open(src, 'rb').read())
+    # try the target set of each known donor (C.07 names first); exactly one must patch
+    for key in [k for k in TARGETS if k == which or k.startswith(which + '@')]:
+        apk = bytearray(open(src, 'rb').read())
+        if patch_apk(key, apk):
+            open(dst, 'wb').write(apk)
+            print(f'{which}: one-shot at tier 3 patched ({key})')
+            return
+    sys.exit(f'{which}: patched 0 dex files, expected 1 (no known target set matches)')
+
+
+def patch_apk(which, apk):
     z = zipfile.ZipFile(io.BytesIO(apk))
     cls = TARGETS[which][0][0][1:-1].encode()
     done = 0
@@ -121,13 +135,12 @@ def main(which, src, dst):
             raise SystemExit('central directory entry not found')
         print(f'{which}: {info.filename} patched, crc32 {crc:08x}')
         done += 1
-    if done != 1:
+    if done > 1:
         sys.exit(f'{which}: patched {done} dex files, expected 1')
-    open(dst, 'wb').write(apk)
-    print(f'{which}: one-shot at tier 3 patched')
+    return done == 1
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 4 or sys.argv[1] not in TARGETS:
+    if len(sys.argv) != 4 or sys.argv[1] not in TARGETS or '@' in sys.argv[1]:
         sys.exit(__doc__)
     main(*sys.argv[1:])

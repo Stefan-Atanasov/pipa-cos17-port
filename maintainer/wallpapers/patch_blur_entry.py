@@ -2,7 +2,8 @@
 """Show "Textured visual effects" (blur switches) in Personalization > More at animation tier 3 (step 5t).
 
 OPPO Wallpapers (com.oplus.wallpapers, /my_stock/priv-app/Wallpapers) builds the Personalization "More" list in
-MoreNewPersonalViewModel.p(Context, List). For the item page_blurred_texture_key it skips the item when
+MoreNewPersonalViewModel.p(Context, List) (t(Context, List, List, Z) on C.09; the patch finds the check by pattern,
+with any registers). For the item page_blurred_texture_key it skips the item when
 DeviceInfoUtilsKt.b() (persist.sys.oplus.anim_level, cached per process) is > 2:
     invoke-static {}, DeviceInfoUtilsKt;->b()I ; move-result v11 ; if-le v11, v10 (=2), :keep ; goto :skip
 The patch changes "if-le v11, v10, +off" (37 ab off) into "goto/16 +off" (29 00 off): same size, same target, so the
@@ -32,29 +33,46 @@ DIU = 'Lcom/oplus/wallpapers/rely/utils/DeviceInfoUtilsKt;'
 KEY = 'page_blurred_texture_key'
 
 
+def tier_sites(d):
+    """Offsets (in the dex) of "if-le vA, vB, +off" right after "invoke-static {}, b()I; move-result vA" (and an optional
+    "const/4 vB, 0x2"), with the page_blurred_texture_key const-string at most 24 bytes before the invoke."""
+    try:
+        m_b = d.find_method(DIU, 'b', '()I')
+        s_key = d.find_string(KEY)
+    except SystemExit:
+        return []
+    assert s_key <= 0xffff, 'string index needs const-string/jumbo'
+    inv = bytes([0x71, 0x00]) + struct.pack('<H', m_b) + b'\x00\x00'
+    ks = struct.pack('<H', s_key)
+    hits, o = [], 0
+    while True:
+        o = d.b.find(inv, o)
+        if o < 0:
+            return hits
+        if o % 2 == 0 and d.b[o + 6] == 0x0a:
+            A = d.b[o + 7]
+            j = o + 8
+            if d.b[j] == 0x12 and d.b[j + 1] >> 4 == 2:          # const/4 vB, 0x2 (C.09)
+                B = d.b[j + 1] & 0xf; j += 2
+            else:
+                B = None                                       # vB set earlier (C.06/C.07: v10)
+            if d.b[j] == 0x37 and d.b[j + 1] & 0xf == A and (B is None or d.b[j + 1] >> 4 == B):
+                if any(d.b[k] == 0x1a and d.b[k + 2:k + 4] == ks for k in range(o - 24, o, 2)):
+                    hits.append(j)
+        o += 1
+
+
 def patch_dex(data):
     d = Dex(data)
-    co = d.code_off(VM, 'p', SIG)
-    insns = struct.unpack_from('<I', d.b, co + 12)[0]
-    start = co + 16
-    code = bytes(d.b[start:start + 2 * insns])
-    m_b = d.find_method(DIU, 'b', '()I')
-    s_key = d.find_string(KEY)
-    assert s_key <= 0xffff, 'string index needs const-string/jumbo'
-    # invoke-static {}, b()I ; move-result v11 ; if-le v11, v10, +off
-    pat = bytes([0x71, 0x00]) + struct.pack('<H', m_b) + bytes([0x00, 0x00, 0x0a, 0x0b, 0x37, 0xab])
-    a = code.find(pat)
-    assert a >= 0 and code.find(pat, a + 1) < 0, 'tier check not found exactly once'
-    # the item key compare right before it: const-string v12, "page_blurred_texture_key"
-    ks = bytes([0x1a, 0x0c]) + struct.pack('<H', s_key)
-    k = code.rfind(ks, 0, a)
-    assert 0 <= k and a - k <= 24, 'page_blurred_texture_key compare not right before the tier check'
-    i = start + a + 8
+    hits = tier_sites(d)
+    assert len(hits) == 1, f'tier check after {KEY}: {len(hits)} sites (need exactly 1)'
+    i = hits[0]
     off = struct.unpack_from('<h', d.b, i + 2)[0]
     assert off > 0, 'unexpected branch direction'
+    regs = d.b[i + 1]
     d.b[i:i + 2] = b'\x29\x00'                                   # goto/16 +off (same target)
     d.fix_header()
-    print(f'p() code at 0x{co:x}: if-le v11, v10, +{off} at 0x{i:x} -> goto/16 +{off}')
+    print(f'if-le v{regs & 0xf}, v{regs >> 4}, +{off} at 0x{i:x} -> goto/16 +{off}')
     return bytes(d.b)
 
 
@@ -63,14 +81,12 @@ def main(src, dst):
     z = zipfile.ZipFile(io.BytesIO(apk))
     info = None
     for i in z.infolist():
-        if i.filename.endswith('.dex') and VM[1:-1].encode() in z.read(i.filename):
-            try:
-                Dex(z.read(i.filename)).code_off(VM, 'p', SIG)
-            except SystemExit:
+        if i.filename.endswith('.dex') and KEY.encode() in z.read(i.filename):
+            if not tier_sites(Dex(z.read(i.filename))):
                 continue
-            assert info is None, 'p() code in two dex files'
+            assert info is None, 'tier check in two dex files'
             info = i
-    assert info, 'no dex with MoreNewPersonalViewModel.p'
+    assert info, 'no dex with the blurred texture tier check'
     assert info.compress_type == 0, f'{info.filename} is deflated (needs a stored dex)'
     lh = info.header_offset
     assert apk[lh:lh + 4] == b'PK\x03\x04'
