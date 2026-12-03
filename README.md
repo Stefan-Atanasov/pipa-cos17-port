@@ -28,9 +28,8 @@ build. The main build is one command, `maintainer/port/port.sh`.
 ## Download and install
 
 - **All links in one page (to share):** [DOWNLOADS.md](DOWNLOADS.md)
-- **Builds (SourceForge, recommended):** https://sourceforge.net/projects/pipa-cos17-port/files/Releases/ (one folder per release, e.g. `v10/`)
-- **v10 on Pixeldrain (fast):** https://pixeldrain.com/u/7igGZUfx
-- **v10 on Gofile (fast, temporary):** https://gofile.io/d/BXHw34tc (Gofile deletes files after some time without downloads: if the link has expired, use SourceForge or Drive)
+- **Builds (SourceForge, recommended):** https://sourceforge.net/projects/pipa-cos17-port/files/Releases/ (one folder per release, e.g. `v11/`)
+- **v11 on Pixeldrain (fast):** https://pixeldrain.com/u/ZsTTfxGz
 - **v11-noenc (experimental, no /data encryption, clean install only):** https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v11/ColorOS17-Port-pipa-v11-noenc-20261203.7z/download (Pixeldrain https://pixeldrain.com/u/BonKvZSN)
 - **Builds (Google Drive mirror):** https://drive.google.com/drive/folders/1Kd7b5rWhc0WC5Io_fCQKGUZ7yncnyech?usp=sharing
 - **Modules: none needed.** v10 has everything built in: root (SukiSU Nova), the Dolby speaker EQ, pen input always on for pens without Bluetooth (Pipa Helper > Pen) and all fixes. Do not install old pipa modules or performance modules (Uperf and similar): they fight the ColorOS settings, and we cannot help with bugs that they cause. **Optional:** `pipa-susfs-v1.0.zip` (in the package `extras/` and in the Drive folder `modules/`): root hiding with the kernel susfs (hides `/data/adb`, module mounts and SELinux log traces from apps). The Drive modules `pipa-dolby-speaker-eq-module` and `pipa-pen-always-on-module` are only for beta7.x; the EQ module refuses to install on newer builds.
