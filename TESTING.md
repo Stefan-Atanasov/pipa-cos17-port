@@ -175,7 +175,7 @@ Test each path on a tablet with a backup, or on a spare install:
 | "Keep data" with a second system in slot A | `boot_a` and `dtbo_a` are not changed (compare their md5 before and after). |
 | Update by OTA from the previous release (v10 and later: Pipa Helper > System > Updates; the payloads are in `latest.json`) | The delta installs into the other slot, the tablet restarts one time and boots the new slot, logcat shows `MergeCompleted`, Pipa Helper shows the new build. Also test the delta from each test build that testers run. |
 | Rollback to the previous release | The tablet boots, data stays. After an OTA merge the old slot does not boot: go back with a PC flash. |
-| `-noenc` package (experimental; the newest is `v9.3-noenc`, there is no `v10-noenc`; only with a clean flash) | `getprop ro.crypto.state` shows `unencrypted`. |
+| `-noenc` package (experimental; the newest is `v11-noenc`, there is no `v10-noenc`; only with a clean flash) | `getprop ro.crypto.state` shows `unencrypted`. |
 
 ### 8.4 After each boot
 
