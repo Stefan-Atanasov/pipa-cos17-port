@@ -107,6 +107,9 @@ final class LogsKeeper {
         PendingIntent issues = PendingIntent.getActivity(ctx, ID_LOGS + 100,
                 new Intent(Intent.ACTION_VIEW, Uri.parse(PageActivity.REPO_ISSUES)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent group = PendingIntent.getActivity(ctx, ID_LOGS + 101,
+                new Intent(Intent.ACTION_VIEW, Uri.parse(PageActivity.SUPPORT_GROUP)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(ctx, CH)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle(ctx.getString(R.string.logs_saved_title))
@@ -115,6 +118,7 @@ final class LogsKeeper {
                 .setContentIntent(share)
                 .addAction(new Notification.Action.Builder(null, ctx.getString(R.string.logs_share), share).build())
                 .addAction(new Notification.Action.Builder(null, ctx.getString(R.string.sys_bug), issues).build())
+                .addAction(new Notification.Action.Builder(null, ctx.getString(R.string.sys_support_short), group).build())
                 .setAutoCancel(true)
                 .build();
         nm.notify(ID_LOGS, n);

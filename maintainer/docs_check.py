@@ -45,6 +45,7 @@ STATUS = [
     r"Status: 20[0-9-]+, release \*{0,2}v([0-9.]+)",
     r"The tablet runs \*{0,2}pt[0-9]+[^(\n]*\(v([0-9.]+)",
     r"Updated 20[0-9-]+, after v([0-9.]+)",
+    r"^## Get v([0-9.]+)",                     # DOWNLOADS.md quick-download heading (2026-12-10)
 ]
 # bug numbers the release notes list as fixed: "BUGS NNN" / "BUGS NNN-MMM" in the "What is new" parts of the notes
 fixed = set()

@@ -22,6 +22,7 @@ import android.widget.Toast;
 public final class PageActivity extends Activity {
     static final String EXTRA_PAGE = "page";
     static final String REPO_ISSUES = "https://github.com/Stefan-Atanasov/pipa-cos17-port/issues";
+    static final String SUPPORT_GROUP = "https://t.me/cosforpipa";   // Telegram support group (user, 2026-12-10)
     /** 4.2 (user: "changelog somewhere permanent"): all versions; sync_port_repo.sh copies it with each release */
     static final String REPO_CHANGELOG = "https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/CHANGELOG.md";
 
@@ -888,6 +889,9 @@ public final class PageActivity extends Activity {
         Ui.divider(k);
         Ui.link(k, "✉", getString(R.string.sys_bug), getString(R.string.sys_bug_sum),
                 v -> go(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO_ISSUES))));
+        Ui.divider(k);
+        Ui.link(k, "✆", getString(R.string.sys_support), getString(R.string.sys_support_sum),
+                v -> go(new Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_GROUP))));
         Runnable logsSum = () -> {
             int st = Settings.Global.getInt(getContentResolver(), "pipa_logs", 0);
             if (st == 1 || st == 2) {

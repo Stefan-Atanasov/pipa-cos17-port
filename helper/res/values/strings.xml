@@ -134,11 +134,14 @@
     <string name="logs_share_last">Share last file</string>
     <string name="logs_channel">Bug reports</string>
     <string name="logs_saved_title">Logs saved in Download</string>
-    <string name="logs_saved_text">%1$s. Tap to share it, or attach it to a GitHub report.</string>
+    <string name="logs_saved_text">%1$s. Tap to share it, attach it to a GitHub report or send it in the Telegram group.</string>
     <string name="wifi_logged_title">Wi-Fi problem logged</string>
     <string name="wifi_logged_text">Wi-Fi did not start correctly. Tap to collect logs for a bug report.</string>
     <string name="sys_bug">Report a bug</string>
     <string name="sys_bug_sum">GitHub issues of the port</string>
+    <string name="sys_support">Support group</string>
+    <string name="sys_support_sum">Telegram t.me/cosforpipa: help, news, or send your logs there</string>
+    <string name="sys_support_short">Telegram</string>
     <string name="gid_h">Device identity per app</string>
     <string name="gid_custom">Custom…</string>
     <string name="gid_custom_sum">Custom: %1$s</string>
