@@ -52,6 +52,7 @@ final class GameOptService extends AidlService {
     private final Handler h;
     private IBinder legacyCallback;
     private final Map<String, IBinder> callbacks = new HashMap<>();
+    private final GamePerf perf;                                 // BUGS 300: performance mode floors
     private final AtomicInteger pending = new AtomicInteger();   // messages posted by binder calls, not yet run
     private boolean checkPending;                                // guarded by leases
     private final Runnable check = () -> guarded("check", this::checkLeases);
@@ -61,6 +62,7 @@ final class GameOptService extends AidlService {
         HandlerThread t = new HandlerThread("pipa.gameopt");
         t.start();
         h = new Handler(t.getLooper());
+        perf = new GamePerf(h);
         h.post(() -> guarded("replay", this::replayLeaseFile));
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             synchronized (leases) { for (Lease l : new ArrayList<>(leases.values())) reset(l); }
@@ -127,6 +129,9 @@ final class GameOptService extends AidlService {
                 if (status == 1) { if (pid > 0) reset(pid); else resetAll(); }        // background
                 else if (status == 3) { resetAll(); if (pid > 0) bindMain(lease(pid, true)); }   // new game to fg
                 else if ((status == 11 || status == 12) && pid > 0) bindMain(lease(pid, true));  // fg: renew
+                Log.w("gameopt", "game status " + status + " " + info.substring(0, Math.min(120, info.length())));
+                if (status == 1) perf.background();
+                else if (status == 3 || status == 11 || status == 12) perf.foreground(strField(info, "package"));
             } else if (type == 109) {                                                   // "<pid>_<tid>" GL thread
                 String[] p = info.trim().split("_");
                 if (p.length == 2) {
@@ -171,6 +176,12 @@ final class GameOptService extends AidlService {
                     }
             }
         } catch (JSONException | NumberFormatException e) { Log.w("gameopt", "key thread: " + e); }
+    }
+
+    /** "name":value (quoted or not) up to , or } (type 100 package names are unquoted) */
+    private static String strField(String s, String name) {
+        Matcher m = Pattern.compile("\"" + name + "\"\\s*:\\s*\"?([^,}\"]+)").matcher(s);
+        return m.find() ? m.group(1).trim() : null;
     }
 
     /** "name":<int> anywhere in the text (OPPO's type 100 info is not valid JSON) */

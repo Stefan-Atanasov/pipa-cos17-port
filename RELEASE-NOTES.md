@@ -1,10 +1,34 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.1
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.2
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Release date 2026-12-10. Build: ROM **pt228** (`port.sh` up to step dj; the first upload of the day was pt227), kernel **walt-hi20a**. Donor: OPPO OPD2515
+Release date 2026-12-10. Build: ROM **pt230** (`port.sh` up to step dk), kernel **walt-hi20b**. Donor: OPPO OPD2515
 `17.0.1.201(CN01)` (C.09, with the launcher hotfix Patch01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova
 3.0.0** (builtin; manager `com.sukisu.nova`).
+
+## v12.2 (2026-12-10, update over the air only)
+
+- **From v12.1, v12 or v11:** Pipa Helper > System > Updates > **System update** installs a small update (one restart,
+  apps and data stay). From older versions: the full update over the air, or the PC package v12 and then this update.
+- No new PC package: the PC package v12 stays current for a clean install.
+
+What is new:
+
+- **Scrolling in Chrome, Google and Instagram no longer turns into a tap** (kernel walt-hi20b, BUGS 299). When you
+  stopped scrolling and started again, the screen switched from 60 straight to 144 Hz, and a panel command in that
+  switch reset the touch chip: your finger was lifted for a quarter second and the start of the scroll became a tap.
+  Chrome may use 144 Hz in Auto and in the 120 Hz setting, so it hit every browser user. The switch now waits for
+  the point in the frame that Xiaomi's driver uses; the faster 60 -> 120 Hz switch from v12 stays.
+- **Game Assistant performance mode really boosts** (BUGS 300). With Pro gaming / High performance selected for a
+  game, the tablet now keeps higher minimum CPU and GPU clocks while that game is in front (the same moderate floors
+  as Battery > High performance mode; thermal limits stay), and stops when you leave the game. In PUBG at 120 fps
+  this cut the repeated frames from 7 to 1 in a test run. Before, the mode changed nothing.
+- **Battery > High performance mode** works right after a restart too (it only started after the screen had been off
+  once).
+- **Screen attention** (Display > Keeps your screen on when you are looking at it) works (BUGS 298).
+
+Known issues (v12.2): at Low, the boot logo is shifted and larger for a moment (OPPO's boot animation); Game Turbo's
+"High" resolution does not raise a game above Low (use High or Auto select in Settings).
 
 ## v12.1 (2026-12-10, update over the air only)
 

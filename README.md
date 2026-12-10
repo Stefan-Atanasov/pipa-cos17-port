@@ -13,14 +13,14 @@ build. The main build is one command, `maintainer/port/port.sh`.
 |---|---|
 | Device | Xiaomi Pad 6 (`pipa`), SM8250 / SD870. Tested on one 8 GB tablet. Other models are not supported. |
 | ROM | ColorOS 17 (Android 17) |
-| Current release | **v12.1** (2026-12-10), update over the air from v12 and v11 in Pipa Helper > System > Updates. Screen resolution Low (80 %), no app-open freeze (kernel `walt-hi20a`), High performance mode boosts, no echo in Bluetooth calls, Pipa Helper 4.5 (Install from file). ROM pt227. No new PC package: for a clean install flash v12, then update. Download: [SourceForge](https://sourceforge.net/projects/pipa-cos17-port/files/Releases/) and [DOWNLOADS.md](DOWNLOADS.md). Details: [RELEASE-NOTES.md](RELEASE-NOTES.md). |
+| Current release | **v12.2** (2026-12-10), update over the air from v12.1, v12 and v11 in Pipa Helper > System > Updates. Scrolling in Chrome/Google no longer turns into a tap (kernel `walt-hi20b`), Game Assistant performance mode boosts, Screen attention works. PC package: v12 (clean install), then this update. |
 | PC package | **v12** (2026-12-10, ROM pt220, kernel `walt-hi19x`): touch 180 reports per second at 90 Hz, smoother animations, fewer background crashes, Bluetooth call audio fixes. For clean installs, updates from v9.x, v10.x and v11, and Linux dual boot. |
 | Older releases | v11 (2026-12-03, pt204, `walt-hi18`, OPPO system C.09). Going back to v10.x after v11 or v12 needs a clean install. All older releases: see [CHANGELOG.md](CHANGELOG.md). |
 | Next | No build in progress. Ideas and open items: WebRTC noise suppression for calls, dock-drag and setup-wizard layout items (see [BUGS.md](BUGS.md)). |
 | Experimental | `v12-noenc` (2026-12-10): v12 without `/data` encryption, for Linux dual boot. Not booted by the maintainer. Clean flash only (`2`, then `ERASE`); no updates over the air. Links: [DOWNLOADS.md](DOWNLOADS.md). |
 | Donor (system side) | OPPO Pad Mini OPD2515 `17.0.1.201(CN01)` (C.09, security patch 2026-11-01) with the launcher hotfix Patch01; v10 to v10.4: `17.0.0.104(CN01)` (C.07, 2026-09-01) |
 | Device side | pipa `vendor`, `odm` and firmware from the original beta4 release |
-| Kernel | Own kernel (Linux 4.19.325), separate repository. Shipped: `walt-hi20a` (v12.1), `walt-hi19x` (v12). SukiSU Nova (builtin), susfs, OPPO memory (hybridswap), touch and display fixes. Details: [KERNEL.md](KERNEL.md). |
+| Kernel | Own kernel (Linux 4.19.325), separate repository. Shipped: `walt-hi20b` (v12.2), `walt-hi20a` (v12.1), `walt-hi19x` (v12). SukiSU Nova (builtin), susfs, OPPO memory (hybridswap), touch and display fixes. Details: [KERNEL.md](KERNEL.md). |
 | Original port | 梦归zzz (beta4) |
 | Maintainer | Stefan-Atanasov |
 
@@ -30,7 +30,7 @@ build. The main build is one command, `maintainer/port/port.sh`.
 
 - **All links in one page (to share):** [DOWNLOADS.md](DOWNLOADS.md)
 - **Builds (SourceForge, recommended):** https://sourceforge.net/projects/pipa-cos17-port/files/Releases/ (one folder per release, e.g. `v12/`)
-- **v12 PC package on Pixeldrain (fast):** https://pixeldrain.com/u/GzDBs7jc (v12.1 is an update over the air on top)
+- **v12 PC package on Pixeldrain (fast):** https://pixeldrain.com/u/GzDBs7jc (v12.2 is an update over the air on top)
 - **v12-noenc (experimental, no /data encryption, clean install only):** https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v12/ColorOS17-Port-pipa-v12-noenc-20261210.7z/download (Pixeldrain https://pixeldrain.com/u/mo32faVU)
 - **Builds (Google Drive mirror):** https://drive.google.com/drive/folders/1Kd7b5rWhc0WC5Io_fCQKGUZ7yncnyech?usp=sharing
 - **Modules: none needed.** The ROM has everything built in: root (SukiSU Nova), the Dolby speaker EQ, pen input always on for pens without Bluetooth (Pipa Helper > Pen) and all fixes. Do not install old pipa modules or performance modules (Uperf and similar): they fight the ColorOS settings, and we cannot help with bugs that they cause. **Optional:** `pipa-susfs-v1.0.zip` (in the package `extras/` and in the Drive folder `modules/`): root hiding with the kernel susfs (hides `/data/adb`, module mounts and SELinux log traces from apps). The Drive modules `pipa-dolby-speaker-eq-module` and `pipa-pen-always-on-module` are only for beta7.x; the EQ module refuses to install on newer builds.
@@ -71,7 +71,7 @@ Release paths that are tested and not tested: refer to [KNOWN-ISSUES.md](KNOWN-I
 
 ## Update
 
-- **From v11 or v12 to v12.1:** Pipa Helper > System > Updates (over the air). Pipa Helper 4.5 and later have System > Install from file.
+- **From v11, v12 or v12.1 to v12.2:** Pipa Helper > System > Updates (over the air). Pipa Helper 4.5 and later have System > Install from file.
 - **From older builds:** the same menu gives the full update (about 7.2 GB, Wi-Fi; the first start is long), or flash the PC package with `1` (keep data).
 - **Going back to v10.x after v11 or v12 needs a clean install** ([KNOWN-ISSUES.md](KNOWN-ISSUES.md), BUGS 249).
 - Older releases: see [CHANGELOG.md](CHANGELOG.md). Notes for the current release: [RELEASE-NOTES.md](RELEASE-NOTES.md).

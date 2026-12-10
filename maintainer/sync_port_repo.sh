@@ -41,8 +41,8 @@ cp "$COS/docs/latest.json" "$R/latest.json"   # helper 3.3 update check reads it
 cp "$COS/LICENSE" "$R/LICENSE"
 mkdir -p "$R/.github" && cp -r "$COS/maintainer/release/github/." "$R/.github/"   # issue forms (bug report)
 rm -rf "$R/skills" && mkdir -p "$R/skills" && cp -r "$COS/.claude/skills/." "$R/skills/"   # assistant skills (docs/MAINTAINER-WORKFLOW.md)
-cp "$COS/RELEASE-NOTES-v12.1.md" "$R/RELEASE-NOTES.md"   # the current release (change with each release)
-cp "$COS/CHANGELOG-beta7.1-to-v12.1.md" "$R/CHANGELOG.md"
+cp "$COS/RELEASE-NOTES-v12.2.md" "$R/RELEASE-NOTES.md"   # the current release (change with each release)
+cp "$COS/CHANGELOG-beta7.1-to-v12.2.md" "$R/CHANGELOG.md"
 # bug list for co-maintainers and their agents: the maintainer's BUGS-TODO.md, with a note on links to private docs
 { printf '%s\n\n' '> Public copy of the maintainer bug list (`BUGS-TODO.md`). Links to `MAINTAINER-STATUS.md`, `HISTORY.md`, `notes/` and `kernel/*.md` point to private maintainer notes that are not in this repository.'
   sed -e 's/ Capture: `scratchpad` b8.log 22:57//' "$COS/BUGS-TODO.md"; } > "$R/BUGS.md"

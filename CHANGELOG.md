@@ -1,4 +1,10 @@
-# Changelog: beta7.1 → v12.1 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v12.2 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v12.2 (2026-12-10: small update over the air from v12.1, v12 and v11, ROM pt230 + kernel walt-hi20b)
+- **Scrolling in Chrome / Google / Instagram no longer turns into a tap**: the 60 -> 144 Hz switch reset the touch chip (kernel walt-hi20b, BUGS 299).
+- **Game Assistant performance mode (Pro gaming / High) boosts**: CPU/GPU floors while that game is in front (BUGS 300).
+- **Battery > High performance mode** works right after a restart (BUGS 300).
+- **Screen attention** works (BUGS 298).
 
 ## v12.1 (2026-12-10: small update over the air from v12 and v11, ROM pt228 + kernel walt-hi20a; first upload pt227)
 - **Screen resolution Low (80 %, 2304x1440)** in Settings > Display > Screen resolution (High / Low / Auto select), with Low fixes for the back swipe edge, Smart Sidebar size, Game Turbo panel size and the app close icon (BUGS 196, 203, 206, 208, 296).

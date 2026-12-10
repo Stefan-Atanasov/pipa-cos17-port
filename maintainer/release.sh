@@ -67,8 +67,8 @@ payload)
     cd "$W/.."
     OTA_COMPRESS=zstd sh "$C/maintainer/ota/make_payload.sh" "$tag" "$boot"
     for old in "$@"; do
-        img=$PREV_IMG/$old/img; [ -d "$img" ] || img=/mnt/reference/pipa/port-work/$old/img
-        [ -d "$img" ] || die "no img of $old (keep img/ of every published build; never rebuild it)"
+        img=$PREV_IMG/$old/img; [ -f "$img/system.img" ] || img=/mnt/reference/pipa/port-work/$old/img
+        [ -f "$img/system.img" ] || die "no img of $old (keep img/ of every published build; never rebuild it)"
         FROM=$old OLD_IMG=$img OTA_COMPRESS=zstd sh "$C/maintainer/ota/make_payload.sh" "$tag" "$boot"
     done
     rm -f "$W"/ota/*/payload.bin

@@ -104,6 +104,13 @@ on property:sys.oplus.high.performance=*
 on property:debug.tracing.screen_state=* && property:sys.oplus.high.performance=1
     start pipa_hp
 
+# BUGS 300: Game Assistant performance mode (gameopt shim -> sys.pipa.game_perf)
+on property:sys.pipa.game_perf=*
+    start pipa_hp
+
+on property:debug.tracing.screen_state=* && property:sys.pipa.game_perf=1
+    start pipa_hp
+
 service pipa_hp /system/bin/sh /system_ext/pipa_port/hp.sh
     user root
     group root
