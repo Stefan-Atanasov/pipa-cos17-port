@@ -104,7 +104,7 @@ $R install pt230-from-pt228                # 5. dirty install on the tablet, as 
 $R device  pt230                           #    check again after the update
 $R upload  pt230 v12.2 pt228 pt220 pt204   # 6. SourceForge + Google Drive + Pixeldrain; compare the hashes
 $R latest  pt230 v12.2 2026-12-10 urls.txt # 7. docs/latest.json (latest_ota.py checks every mirror first)
-$R docs                                    # 8. docs_check.py: 0 errors
+$R docs                                    # 8. docs_check.py: 0 errors (also: every doc names this release as current, no fixed BUGS left in KNOWN-ISSUES)
 $R publish "v12.2"                         # 9. public GitHub sync: from now on Pipa Helper offers the update
 ```
 

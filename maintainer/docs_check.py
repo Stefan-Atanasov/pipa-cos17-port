@@ -3,7 +3,11 @@
 
 ERROR: a relative link that does not resolve, a docs/*.md file that the README doc map does not list, a private or
 retired link (Google bug doc, PixelOS URL), a secret file name, the old flash prompt wording (y / Enter / N).
-WARN:  an "Updated YYYY-MM-DD" date older than the current release, a doc that names an older release as current.
+      A doc that names an older release as the current state ("current/public release vX", "Testers use the release
+      vX", "Status: DATE, release vX", "The tablet runs ... (vX", "Updated DATE, after vX", "## Known issues in vX");
+      a known issue "(BUGS NNN)" in KNOWN-ISSUES.md whose number the release notes list as fixed (2026-12-10: after
+      v12.2 six docs still named v12.1 and two fixed bugs stayed in the known issues; publish only stops on ERRORs).
+WARN:  an "Updated YYYY-MM-DD" date older than the current release.
 usage: python3 maintainer/docs_check.py
 """
 import glob
@@ -34,6 +38,30 @@ BAD = [
     (r"keystore\.pass\s*[:=]|KSPASS=[^$\s]", "helper key password"),
     (r"answer `y`|\(\"y\"\)|press Enter in `FlashLinux|`N` in `FlashWindows", "old flash prompt (now 1 / 2 + ERASE)"),
 ]
+# phrases that state the current release; the captured version must be the current one
+STATUS = [
+    r"(?:current|last|public) release \*{0,2}v([0-9.]+)",
+    r"Testers use the release \*{0,2}v([0-9.]+)",
+    r"Status: 20[0-9-]+, release \*{0,2}v([0-9.]+)",
+    r"The tablet runs \*{0,2}pt[0-9]+[^(\n]*\(v([0-9.]+)",
+    r"Updated 20[0-9-]+, after v([0-9.]+)",
+]
+# bug numbers the release notes list as fixed: "BUGS NNN" / "BUGS NNN-MMM" in the "What is new" parts of the notes
+fixed = set()
+for part in re.split(r"\n## ", cur_text)[1:]:
+    new_part = part.split("Known issues")[0]
+    for a, b in re.findall(r"BUGS ([0-9]+)(?:-([0-9]+))?", new_part):
+        fixed.update(range(int(a), int(b or a) + 1))
+ki = os.path.join(DOCS, "KNOWN-ISSUES.md")
+if os.path.exists(ki):
+    sec = re.search(r"^## Known issues in v[0-9.]+\n(.*?)(?=^## |\Z)", open(ki, encoding="utf-8").read(), re.S | re.M)
+    for item in re.split(r"\n- ", sec.group(1)) if sec else []:
+        head = item.split("\n")[0]
+        for num in re.findall(r"BUGS ([0-9]+)\b", head):
+            if int(num) in fixed:
+                errors.append("KNOWN-ISSUES.md: BUGS %s is still a known issue, but RELEASE-NOTES-v%s.md lists it as fixed: %s"
+                              % (num, cur, head.strip()[:70]))
+
 for name in sorted(names):
     path = os.path.join(DOCS, name)
     text = open(path, encoding="utf-8").read()
@@ -53,9 +81,14 @@ for name in sorted(names):
     for d in re.findall(r"Updated (20[0-9]{2}-[0-9]{2}-[0-9]{2})", text)[:1]:
         if d < cur_date:
             warns.append("%s: 'Updated %s' is older than v%s (%s)" % (name, d, cur, cur_date))
-    for v in re.findall(r"(?:current|last|public) release \*{0,2}v([0-9.]+)", text, re.I):
-        if v.rstrip(".") != cur:
-            warns.append("%s: names v%s as the current release (now v%s)" % (name, v.rstrip("."), cur))
+    first = re.search(r"^## Known issues in v([0-9.]+)", text, re.M)   # only the first one: older sections are history
+    if first and first.group(1) != cur:
+        errors.append("%s: the first 'Known issues in' section is v%s (now v%s)" % (name, first.group(1), cur))
+    for rx in STATUS:
+        for n, line in enumerate(text.split("\n"), 1):
+            for v in re.findall(rx, line, re.I):
+                if v.rstrip(".") != cur:
+                    errors.append("%s:%d: names v%s as the current state (now v%s)" % (name, n, v.rstrip("."), cur))
 
 # helper 3.3 update check: docs/latest.json must name the current release, its date and its build (ptNNN in the notes)
 import json
