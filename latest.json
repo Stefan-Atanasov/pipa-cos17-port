@@ -1,30 +1,52 @@
 {
-  "version": "v12",
-  "build": 220,
+  "version": "v12.1",
+  "build": 228,
   "date": "2026-12-10",
   "notes": "https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/RELEASE-NOTES.md",
   "downloads": "https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/DOWNLOADS.md",
   "ota": {
     "payloads": [
       {
+        "from": "pt227",
+        "offset": 41,
+        "size": 96821893,
+        "headers": "FILE_HASH=24n2FFWoM6T6/e4FpnJbknvR9OVQ+sj6S567vQg2zK0=\nFILE_SIZE=96821893\nMETADATA_HASH=z9dDeFplyITU64xH/bkGy82SrgR2P+rsx3qG8gEp8K4=\nMETADATA_SIZE=303790",
+        "urls": [
+          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v12.1/ota-pt228-from-pt227.zip",
+          "https://drive.usercontent.google.com/download?id=1tGwSUAiCELHwp5H6xcHI-iIIJwKhqPjM&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/22CzdyjV"
+        ]
+      },
+      {
+        "from": "pt220",
+        "offset": 41,
+        "size": 102241591,
+        "headers": "FILE_HASH=BjUL/PeHmC6xJ93kE747RLaCRTlOIr2EWYfGcvbdpDQ=\nFILE_SIZE=102241591\nMETADATA_HASH=riAOX6vPftWKPdEJuy87ZvC3UDjohELo/BTnhjhi4ro=\nMETADATA_SIZE=1660123",
+        "urls": [
+          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v12.1/ota-pt228-from-pt220.zip",
+          "https://drive.usercontent.google.com/download?id=181fvV30qjdk1QEeYZw8OJXDV0iBoJgmF&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/huCbcFrc"
+        ]
+      },
+      {
         "from": "pt204",
         "offset": 41,
-        "size": 120163228,
-        "headers": "FILE_HASH=OECWsID0oHtGRZRd6mOJsogUqBFyl2JejbJcOJuOtCc=\nFILE_SIZE=120163228\nMETADATA_HASH=ySE2qmoC1AUvIOl/zevYDXh0wmbP5JNvTJTpFlWSy9g=\nMETADATA_SIZE=3091336",
+        "size": 101920497,
+        "headers": "FILE_HASH=3J3bDmJH4xJndWokSTfLJ3w99ywCpNVXCN7WgzNsSIU=\nFILE_SIZE=101920497\nMETADATA_HASH=+eOVtx9klhxw0ok4a6nkhLQRGxuF5CwmOR+ioRxNjJc=\nMETADATA_SIZE=3217083",
         "urls": [
-          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v12/ota-pt220-from-pt204.zip",
-          "https://pixeldrain.com/api/file/f5yPdysi",
-          "https://drive.usercontent.google.com/download?export=download&confirm=t&id=1LO7-ClG1cx3d0ko67LN3c7FgbXEvqJom"
+          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v12.1/ota-pt228-from-pt204.zip",
+          "https://drive.usercontent.google.com/download?id=1-lscIlbAsnPPpJE4iNYEhXLJcR01OTf5&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/UdvGX3n6"
         ]
       },
       {
         "offset": 61,
-        "size": 7740775041,
-        "headers": "FILE_HASH=GWtnMzh2Uy5slvCVaUd3XrzHbODve/LEFFBG1wsL6cg=\nFILE_SIZE=7740775041\nMETADATA_HASH=cFj1cotCZ1PFK/YHYIRMJwUblOAOGj+iJK+b42JsUvk=\nMETADATA_SIZE=214635",
+        "size": 6327345455,
+        "headers": "FILE_HASH=/3uwN1dMRKQQfSOjneuZVUd7+rg9ToULrc5JXxvl6xY=\nFILE_SIZE=6327345455\nMETADATA_HASH=pflr02r2Q5GunDuWWoyi18fwrZEjOT48g2vSjj3umvo=\nMETADATA_SIZE=210616",
         "urls": [
-          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v12/ota-pt220.zip",
-          "https://pixeldrain.com/api/file/DZbrxNTe",
-          "https://drive.usercontent.google.com/download?export=download&confirm=t&id=1WPuJsCJtYYvWzNjJNWzlD4DEux6dIK8b"
+          "https://downloads.sourceforge.net/project/pipa-cos17-port/OTA/v12.1/ota-pt228.zip",
+          "https://drive.usercontent.google.com/download?id=1ZFyh-SXzK0Udjm-L6BYJUVqWYvb36Nav&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/eALbxD86"
         ]
       }
     ]

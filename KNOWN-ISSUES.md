@@ -1,6 +1,6 @@
 # Known issues
 
-This document lists the known problems of the public release **v12.1** (2026-12-10, update over the air from v12 and v11; ROM pt227, kernel walt-hi20a, Pipa Helper 4.5) and of the PC package **v12** (2026-12-10, ROM pt220, kernel walt-hi19x).
+This document lists the known problems of the public release **v12.1** (2026-12-10, update over the air from v12 and v11; ROM pt228, kernel walt-hi20a, Pipa Helper 4.5) and of the PC package **v12** (2026-12-10, ROM pt220, kernel walt-hi19x).
 The known issues of older releases apply unless this list says they are fixed. Older releases: see [CHANGELOG.md](CHANGELOG.md). Full notes: [RELEASE-NOTES.md](RELEASE-NOTES.md).
 
 GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-10.
@@ -10,10 +10,10 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 
 ## Known issues in v12.1
 
-- **Do not change Screen resolution in Pipa Helper > Effects (BUGS 297).** That row skips OPPO's switch and can leave
-  the screen with the wrong size (everything small, apps not restarted). Use only Settings > Display > Screen
-  resolution. If it already happened: in Settings pick Low, then High (or the one you want). The next update removes
-  the row from Pipa Helper.
+- **Screen resolution from Pipa Helper (first v12.1 upload, pt227; BUGS 297).** That row skipped OPPO's switch and
+  could leave everything small. The corrected v12.1 (pt228, Pipa Helper 4.6) removes it: update again in Pipa Helper >
+  System > Updates. Use only Settings > Display > Screen resolution. If it already happened: in Settings pick Low,
+  then High (or the one you want).
 - **Screen resolution Low:** the boot logo is shifted and larger for a moment (OPPO's boot animation is made for the
   full panel size, BUGS 205). Game Turbo's "High" resolution does not raise a game above Low: use High or Auto select
   in Settings > Display > Screen resolution (BUGS 203, 296).

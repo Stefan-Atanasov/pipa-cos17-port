@@ -17,7 +17,7 @@ import sys, zipfile
 m = zipfile.ZipFile(sys.argv[1]).read("AndroidManifest.xml")
 # binary manifest: versionName is a UTF-16 or UTF-8 string in the pool
 # 4.4 or later (4.5 = step df, Install from file)
-v = [x for x in ("4.4", "4.5") if x.encode("utf-16-le") in m or x.encode() in m]
+v = [x for x in ("4.4", "4.5", "4.6") if x.encode("utf-16-le") in m or x.encode() in m]
 assert v, "PipaHelper.apk: not helper 4.4 or later"
 print("PipaHelper.apk: helper " + v[-1])
 PY

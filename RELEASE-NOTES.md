@@ -2,7 +2,7 @@
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Release date 2026-12-10. Build: ROM **pt227** (`port.sh` up to step dj), kernel **walt-hi20a**. Donor: OPPO OPD2515
+Release date 2026-12-10. Build: ROM **pt228** (`port.sh` up to step dj; the first upload of the day was pt227), kernel **walt-hi20a**. Donor: OPPO OPD2515
 `17.0.1.201(CN01)` (C.09, with the launcher hotfix Patch01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova
 3.0.0** (builtin; manager `com.sukisu.nova`).
 
@@ -25,7 +25,9 @@ What is new:
   the switch changed nothing). Thermal limits stay.
 - **Calls over Bluetooth (iPhone via O+ Connect): no more echo** for the other person. The tablet no longer tells the
   phone to switch off its own echo canceller.
-- **Pipa Helper 4.5: System > Install from file.** Install an update zip from the tablet storage (for example a file
+- **Pipa Helper 4.6.** Screen resolution is now only in Settings > Display > Screen resolution: the Pipa Helper row
+  (Effects) skipped OPPO's switch and could leave everything small (BUGS 297). Corrected build pt228 of the same day;
+  who installed the first v12.1 (pt227) gets a small update. **System > Install from file** (since 4.5): Install an update zip from the tablet storage (for example a file
   from the download page), without a PC. The helper checks the file, installs it to the other slot and asks for one
   restart.
 - The old "SukiSU Ultra" manager app (left over from earlier versions or app restores) is removed at each start; the

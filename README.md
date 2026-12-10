@@ -71,7 +71,7 @@ Release paths that are tested and not tested: refer to [KNOWN-ISSUES.md](KNOWN-I
 
 ## Update
 
-- **From v11 or v12 to v12.1:** Pipa Helper > System > Updates (over the air). Pipa Helper 4.5 has System > Install from file.
+- **From v11 or v12 to v12.1:** Pipa Helper > System > Updates (over the air). Pipa Helper 4.5 and later have System > Install from file.
 - **From older builds:** the same menu gives the full update (about 7.2 GB, Wi-Fi; the first start is long), or flash the PC package with `1` (keep data).
 - **Going back to v10.x after v11 or v12 needs a clean install** ([KNOWN-ISSUES.md](KNOWN-ISSUES.md), BUGS 249).
 - Older releases: see [CHANGELOG.md](CHANGELOG.md). Notes for the current release: [RELEASE-NOTES.md](RELEASE-NOTES.md).

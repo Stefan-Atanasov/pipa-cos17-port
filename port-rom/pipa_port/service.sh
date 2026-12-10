@@ -353,6 +353,20 @@ if [ -z "$(getprop ro.oplus.resolution.low)" ] && [ "$(sget secure oplus_customi
     settings put secure oplus_customize_screen_resolution_backup 3 </dev/null >/dev/null 2>&1
     log "screen resolution Low removed: size reset, density $LD -> ${HD:-unchanged}"
 fi
+# BUGS 297 (2026-12-10): Pipa Helper 4.5 and older wrote oplus_customize_screen_resolution_adjust directly. That skipped
+# OPPO's switch: the size went back to High but the Low density stayed in display_density_forced (and in
+# /data/system/display_settings.xml), so everything was small after each restart. The Low list (fdh 272,296,328) and the
+# High list (340,370,410) do not overlap: a Low density while the setting is not Low (2) is always this state. Put the
+# same Display size of the High list back (370 = Standard = no override). Once; nothing to do on a correct tablet.
+if [ -n "$(getprop ro.oplus.resolution.low)" ] && [ "$(sget secure oplus_customize_screen_resolution_adjust)" != 2 ]; then
+    LD=$(sget secure display_density_forced)
+    case "$LD" in 272) HD=340 ;; 296) HD=370 ;; 328) HD=410 ;; *) HD= ;; esac
+    if [ -n "$HD" ]; then
+        if [ "$HD" = 370 ]; then wm density reset </dev/null >/dev/null 2>&1
+        else wm density "$HD" </dev/null >/dev/null 2>&1; fi
+        log "screen resolution: Low density $LD without Low (BUGS 297) -> ${HD}"
+    fi
+fi
 # 7m (BUGS 93): Settings > Display size checks the radio from Settings.System display_density_index_manual, an index
 # into ro.density.screenzoom. Older builds had other lists (pt82-pt112: 310..450, Standard = index 2; before: the AOSP
 # list), so after a dirty flash the saved index can name another size (2 = Large on 340,370,410). Make the index follow

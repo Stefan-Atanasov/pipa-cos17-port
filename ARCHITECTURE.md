@@ -3,7 +3,7 @@
 This document tells how the port is put together. It is a reference: each section gives the source files in this
 repository. For the build procedure, refer to [BUILD.md](BUILD.md).
 
-State: public release **v12.1** (2026-12-10, over the air; PC package v12) = `port.sh` default run on donor C.09 (last active step dj, build pt227, kernel walt-hi20a). Previous: v12 (da, pt220, walt-hi19x). Older: [CHANGELOG.md](CHANGELOG.md).
+State: public release **v12.1** (2026-12-10, over the air; PC package v12) = `port.sh` default run on donor C.09 (last active step dj, build pt228 (first upload pt227), kernel walt-hi20a). Previous: v12 (da, pt220, walt-hi19x). Older: [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Partitions
 
@@ -53,7 +53,7 @@ to [REBASE.md](REBASE.md).
 | 3k | `PORT_ODM_C06=1` | The OPPO interconnect stack in `odm` from C.06. Built, not tested. Refer to `maintainer/port/NOTES-3k-odm-c06.md`. |
 | 3x | `PORT_NOENCRYPT=1` | `/data` without encryption, for Linux dual boot (`beta6-noenc`). Experimental. |
 
-- Thus the last step that changes the default build is dj (v12.1, pt227; v12 = da, pt220; v11 = b8, pt204; v10.4 = a9, pt195; v10.3 = a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
+- Thus the last step that changes the default build is dj (v12.1, pt228; v12 = da, pt220; v11 = b8, pt204; v10.4 = a9, pt195; v10.3 = a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
   section 2.3 ends at 7x. For the later steps, read the header comment of each file in `maintainer/port/steps/`. Since pt28 (2026-11-03) the donor was C.07 (17.0.0.104); since pt196 (2026-12-02, v11) it is C.09 (17.0.1.201), see [REBASE.md](REBASE.md).
 - `--until <step>` stops after that step. Example: `--until 3h` gives the 3h content.
 - The property `ro.pipa.port.layer` (in `system_ext/etc/build.prop`) gives the last step that called `set_layer`.

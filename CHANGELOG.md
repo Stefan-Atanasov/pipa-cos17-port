@@ -1,11 +1,11 @@
 # Changelog: beta7.1 → v12.1 (Xiaomi Pad 6, ColorOS 17 port)
 
-## v12.1 (2026-12-10: small update over the air from v12 and v11, ROM pt227 + kernel walt-hi20a)
+## v12.1 (2026-12-10: small update over the air from v12 and v11, ROM pt228 + kernel walt-hi20a; first upload pt227)
 - **Screen resolution Low (80 %, 2304x1440)** in Settings > Display > Screen resolution (High / Low / Auto select), with Low fixes for the back swipe edge, Smart Sidebar size, Game Turbo panel size and the app close icon (BUGS 196, 203, 206, 208, 296).
 - **No app-open freeze of up to 1 s**: per-process memory reclaim gives the app's memory lock back when it is needed (kernel walt-hi20a, BUGS 295).
 - **High performance mode boosts** (CPU/GPU floors while the screen is on, BUGS 291).
 - **Bluetooth calls (iPhone via O+ Connect): no echo** for the other person (the phone keeps its echo canceller, BUGS 294).
-- **Pipa Helper 4.5: Install from file** (update zip from the tablet storage, BUGS 289). SukiSU Ultra leftover removed at each start (BUGS 292).
+- **Pipa Helper 4.6:** Screen resolution row removed, use Settings (BUGS 297). **Install from file** (since 4.5: update zip from the tablet storage, BUGS 289). SukiSU Ultra leftover removed at each start (BUGS 292).
 - Kernel: input boost timer set up at boot (BUGS 291).
 
 ## v12 (2026-12-10: small update from v11 and PC package, ROM pt220 + kernel walt-hi19x)

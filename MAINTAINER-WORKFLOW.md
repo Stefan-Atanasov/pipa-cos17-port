@@ -20,7 +20,7 @@ kernel tree ─> build_walt.sh ─> mkboot.sh ─> add_snapuserd.sh ─> boot.im
 - Host: Linux, about 150 GB free for a build and its payloads. Inputs and paths: [BUILD.md](BUILD.md).
 - Layout: `COS17/` (scripts, docs, steps), `port-work/<tag>/` (build output), `port-work/ota/` (payloads),
   `port-work/kernel/` (kernel trees, boot images).
-- A build has a tag `ptNN` (pt227 = v12.1). The newest step is written to `ro.pipa.port.layer` (pt227 = `dj`).
+- A build has a tag `ptNN` (pt228 = v12.1). The newest step is written to `ro.pipa.port.layer` (pt228 = `dj`).
 - [ARCHITECTURE.md](ARCHITECTURE.md) has one row per step: what it changes and why.
 
 ## 2. Skills
