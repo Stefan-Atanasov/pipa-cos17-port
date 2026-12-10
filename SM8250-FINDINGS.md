@@ -132,6 +132,41 @@ size - 4096 with its inverse after it; tell CSOT and Tianma apart by byte simila
 ihex in the same layout (16-byte records, type 02 segment records every 64 KiB). The panel type comes from the lockdown
 info (0x42 = CSOT, 0x36 = Tianma). `dmesg | grep nvt_get_fw_info` shows `fw_ver=0x19` with v25.
 
+**Why 180 at 90 Hz and not more at 120 or 144 (firmware analysis, BUGS 287).** The touch MCU is an Andes NDS32
+(AndeStar V3). binutils leaves about 2300 of its 16-bit EX9/IFC instructions undecoded, so we wrote our own decoder
+(100 % coverage) and matched 818 of 819 functions between v18 and v25. Tools: `maintainer/touchfw/`.
+
+- The kernel tells the firmware the refresh rate with a code (`dsi_panel_match_fps_pen_setting`, DCS page 0x10):
+  60 and 120 Hz = code 0 ("pen family"), 144 Hz = code 1, 90 Hz family = code 2.
+- **The whole 90 Hz difference is one word.** For code 2 the firmware writes a sub-frame skip mask: v18 `0xfffffaaa`
+  (drops every second touch sub-frame: 90/s), v25 `0xffffffc0` (keeps them: 180/s). v25.bin 0x151ec, v18.bin 0x14e48.
+- At 60/120/144 the mask is off and the display timing gives one touch frame per 120/144 Hz frame. A 120 Hz frame
+  has 5 scan slots: the finger frame needs 3, the pen beacon about 2. Two finger frames would need 6, so
+  **240 touch reports per second at 120 Hz is not possible in the firmware**, and 144 Hz gives 144/s.
+- Tried and failed (test kernels, RAM boot only): sending the 90 Hz code at 120 Hz (`tp_code_120=90`) tears the
+  picture on touch and touch stays 120/s; an added 100 Hz mode with the 90 Hz code makes the panel ESD check fire
+  (screen off/on loop). Not tried: finger-only scan records at 60/120 Hz (`maintainer/touchfw/patch_E1_nopen_cfg.txt`):
+  the pen would stop working there and the gain would be an uneven ~200/s at most.
+
+Result: 180 reports/s at 90 Hz is the maximum of this panel; at 120 and 144 Hz touch runs at the refresh rate.
+
+## 6c. Touch IC reset on 60 -> 144 Hz switches (Pad 6, BUGS 299)
+
+Symptom: in apps that run at 144 Hz (OPPO's rule for Chrome and Google, also in Auto and the 120 mode), the first
+touch after a short idle acts like a tap and a scroll does not start. `dmesg` shows `Recover for fw reset, FD` from
+the NT36532 driver: the touch firmware watchdog released all fingers and loaded the firmware again (~230 ms).
+
+Cause: on a switch from 60 Hz to anything other than 120, Xiaomi's display driver sends `DSI_CMD_SET_DISP_PEN_CLEAR`
+(DCS `B2 80`) in `sde_encoder_kickoff`, after waiting for a "safe" scan line (`sde_encoder_vid_wait_for_active`).
+Xiaomi's window ends at 3/4 of the visible lines. Our kernel hi19t/hi19u widened it to the front porch (up to 1/32
+frame before vsync) to make 60 -> 120 switches one frame faster (BUGS 266). On the PEN_CLEAR path that let the command
+land right before vsync, and the touch IC reset every time (6 of 6 in a test; firmware v18 the same, so not v25).
+
+Fix (`walt-hi20b`): the PEN_CLEAR path (60 -> non-120, both waits) uses Xiaomi's stock window again; 60 -> 120 has no
+PEN_CLEAR and keeps the fast window. Test, 144 Hz mode, scroll start after 4 s idle: hi20a 6/6 resets, hi18 0/7,
+hi20b 0/7. Lesson for SM8250 ports with a Xiaomi panel driver: do not change the wait window on paths that send
+panel commands the touch IC listens to.
+
 ## 7. What did not help (so you do not repeat it)
 
 - SkiaGL for the launcher, RenderEngine `skiavkthreaded` vs `skiaglthreaded`, Pixel-style ADPF config, core_ctl "all

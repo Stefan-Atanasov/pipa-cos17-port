@@ -1,0 +1,10 @@
+# E1 (EXPERIMENT, untested, low confidence of a rate gain): run the finger-only scan configs
+# (descriptors e19/e20, used at 90/144 Hz) also in the 60/120 Hz family (0x113fe2==0).
+# Effect expected: no pen beacon/pen units at 60/120 Hz (pen stops working there);
+# touch frame 6 units/3 slots instead of 10 units/5 slots. Finger rate gain only if the HW
+# sequencer free-runs frames across vsync (then ~200/s at 120 Hz); never 240/s.
+ilm:165c8:80c0c81a:84c1d51a   # f_165c2: r6=1 + always take no-pen branch (cfg ptrs + sub-tables)
+ilm:153dc:cc12:d512           # f_152a6 (boot): always no-pen cfg pointers
+ilm:161f6:c818:d518           # f_161f0: class/mask tables of e19 set
+ilm:161a2:c814:d514           # f_1619c: e19 buffer set
+ilm:16420:c634:9200           # f_1640a: never take the pen-config descriptor tweak

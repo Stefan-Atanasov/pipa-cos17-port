@@ -19,7 +19,8 @@ if [ "${1:-}" = --save ]; then
 	# sukisu-430 = the flashed kernel since walt-r8 (worktree walt-oppo); it was not saved before 2026-11-02
 	# audit-healthinfo = the release kernels walt-hi10.. (worktree wt-healthinfo; v10 = hi17), pub/oppo = the public
 	# GitHub branch oppo (hi17 + README); both were missing here until 2026-11-27
-	git -C "$T" bundle create "$B.new" own oppo ksu sukisu-430 audit-healthinfo hi18 pub/oppo ^lineage/lineage-24.0 ^liyafe/android15-lineage22-mod
+	# hi19t = the release kernels walt-hi19t..hi20b (worktree wt-hi18; v12 = hi19x, v12.1 = hi20a, v12.2 = hi20b), missing until 2026-12-10
+	git -C "$T" bundle create "$B.new" own oppo ksu sukisu-430 audit-healthinfo hi18 hi19t pub/oppo ^lineage/lineage-24.0 ^liyafe/android15-lineage22-mod
 	git bundle verify "$B.new" >/dev/null 2>&1 || git -C "$T" bundle verify "$B.new"
 	mv "$B.new" "$B"; ls -la "$B"; exit 0
 fi
