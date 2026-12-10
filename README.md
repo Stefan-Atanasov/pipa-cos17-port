@@ -5,7 +5,9 @@ This repository contains the build scripts, sources and documents for the ColorO
 build. The main build is one command, `maintainer/port/port.sh`.
 
 > Most of the maintainer work (builds, fixes, documents) was done with an AI assistant (Claude) and tested on one
-> tablet. Back up first, and report problems in the group.
+> tablet. Back up first, and report problems in the [group](https://t.me/cosforpipa).
+
+**Support and news: Telegram [t.me/cosforpipa](https://t.me/cosforpipa)** · [Downloads](DOWNLOADS.md) · [Bug reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues)
 
 ## Overview
 
