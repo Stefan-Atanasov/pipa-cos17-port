@@ -113,6 +113,8 @@ canceller.
 
 ## 6b. Touch firmware (Xiaomi Pad 6 / pipa, BUGS 287)
 
+Full research with addresses, file format, experiments and open ideas: [TOUCH-RESEARCH.md](TOUCH-RESEARCH.md).
+
 Xiaomi's published pipa kernel source has the Novatek NT36532 touch firmware **v18**
 (`firmware/novatek_nt36532_m82_fw_csot.bin.ihex` and `_tm`). The stock HyperOS kernels (OS1.0.15 global, Dec 2024, and
 OS2.0.20 CN, Apr 2026; identical in both) have **v25**. Every custom pipa kernel we checked (PixelOS, iqraOS, older

@@ -107,6 +107,7 @@ For developers and co-maintainers:
 | [TESTING.md](TESTING.md) | Check a build: regression check, smoothness test, kernel check, release checklist. |
 | [GOTCHAS.md](GOTCHAS.md) | Traps found during the work and how to avoid them. |
 | [SMOOTHNESS-FIXES.md](SMOOTHNESS-FIXES.md) | All UI smoothness fixes of this port in one place (how to measure, SurfaceFlinger, CPU, GPU, perf HAL, refresh rate, animations). |
+| [TOUCH-RESEARCH.md](TOUCH-RESEARCH.md) | Pad 6 touch (NT36532): firmware format, disassembly, report-rate limits, touch reset on 144 Hz switches, experiments and open ideas, for anyone who wants to continue |
 | [SM8250-FINDINGS.md](SM8250-FINDINGS.md) | Findings for other Snapdragon 865/870 ports (Pad 6, POCO F3, Mi 10/11): smoothness, perf HAL, Bluetooth calls, Pad 6 touch firmware. |
 | [PORTING-GUIDE.md](PORTING-GUIDE.md) | Port ColorOS to another device: model, tools, pipeline, order of work. |
 | [REBASE.md](REBASE.md) | Move the port to a new OPPO donor build. |
