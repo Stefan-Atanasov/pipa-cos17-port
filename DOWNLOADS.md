@@ -1,10 +1,22 @@
 # Downloads
 
-> **Support, news and help with flashing: Telegram [t.me/cosforpipa](https://t.me/cosforpipa)**. Ask there first if something is unclear.
+> **Support, news and help with flashing: Telegram [t.me/cosforpipa](https://t.me/cosforpipa)**
+
+## Get the newest version: v12.2
+
+| You have | Do this |
+|---|---|
+| The port, v11 or newer | **Update in Pipa Helper > System > Updates** (small update, about 100 MB). Without the in-app download: [update files on SourceForge](https://sourceforge.net/projects/pipa-cos17-port/files/OTA/v12.2/), then Pipa Helper > System > Install from file |
+| The port, v9.x or v10.x | Pipa Helper > System > Updates too (full update, about 6.3 GB, use Wi-Fi), or the PC package below with `1` (keep data) |
+| Clean install or another ROM | **PC package v12:** [SourceForge](https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v12/ColorOS17-Port-pipa-v12-20261210.7z/download) · [Google Drive](https://drive.google.com/file/d/1d0kbCaYEqJFdkHCcQzCyyx8ApKio-zau/view) · [Pixeldrain](https://pixeldrain.com/u/GzDBs7jc) (md5 `d7bc60467c3d6fd4eee140dadddad76a`). Flash it, then update to v12.2 in Pipa Helper |
+
+How to install: [README](README.md#download-and-install). Problems: [known issues](KNOWN-ISSUES.md) or the Telegram group.
+
+## Details
 
 All current links in one place. Updated 2026-12-10. Current release: **v12.2** (2026-12-10): update over the air (Pipa Helper > System > Updates): from v12.1, v12 or v11 a small update, from older builds the full update (about 6.3 GB). The update files are also on [SourceForge OTA/v12.2](https://sourceforge.net/projects/pipa-cos17-port/files/OTA/v12.2/) for Pipa Helper > System > Install from file (take `ota-pt230-from-<your build>.zip`, or `ota-pt230.zip` for the full update). For a clean install: PC package **v12**, then the update. Going back to v10.x after v11 or v12 needs a clean install.
 
-## ROM
+## All ROM packages
 
 | Build | SourceForge (recommended) | Google Drive | Pixeldrain / Gofile (fast) | md5 of the .7z |
 |---|---|---|---|---|
