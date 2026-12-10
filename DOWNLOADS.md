@@ -2,15 +2,12 @@
 
 > **Support, news and help with flashing: Telegram [t.me/cosforpipa](https://t.me/cosforpipa)**
 
-## Get the newest version: v12.2
+## Get v12.2
 
-| You have | Do this |
-|---|---|
-| The port, v11 or newer | **Update in Pipa Helper > System > Updates** (small update, about 100 MB). Without the in-app download: [update files on SourceForge](https://sourceforge.net/projects/pipa-cos17-port/files/OTA/v12.2/), then Pipa Helper > System > Install from file |
-| The port, v9.x or v10.x | Pipa Helper > System > Updates too (full update, about 6.3 GB, use Wi-Fi), or the PC package below with `1` (keep data) |
-| Clean install or another ROM | **PC package v12:** [SourceForge](https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v12/ColorOS17-Port-pipa-v12-20261210.7z/download) · [Google Drive](https://drive.google.com/file/d/1d0kbCaYEqJFdkHCcQzCyyx8ApKio-zau/view) · [Pixeldrain](https://pixeldrain.com/u/GzDBs7jc) (md5 `d7bc60467c3d6fd4eee140dadddad76a`). Flash it, then update to v12.2 in Pipa Helper |
+- **Already on the port:** Pipa Helper > System > Updates.
+- **New install:** flash the PC package v12 ([SourceForge](https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v12/ColorOS17-Port-pipa-v12-20261210.7z/download) · [Drive](https://drive.google.com/file/d/1d0kbCaYEqJFdkHCcQzCyyx8ApKio-zau/view) · [Pixeldrain](https://pixeldrain.com/u/GzDBs7jc)), then update in Pipa Helper.
 
-How to install: [README](README.md#download-and-install). Problems: [known issues](KNOWN-ISSUES.md) or the Telegram group.
+How to flash: [README](README.md#download-and-install).
 
 ## Details
 
