@@ -1,5 +1,7 @@
 # Downloads
 
+> **Support, news and help with flashing: Telegram [t.me/cosforpipa](https://t.me/cosforpipa)**. Ask there first if something is unclear.
+
 All current links in one place. Updated 2026-12-10. Current release: **v12.2** (2026-12-10): update over the air (Pipa Helper > System > Updates): from v12.1, v12 or v11 a small update, from older builds the full update (about 6.3 GB). The update files are also on [SourceForge OTA/v12.2](https://sourceforge.net/projects/pipa-cos17-port/files/OTA/v12.2/) for Pipa Helper > System > Install from file (take `ota-pt230-from-<your build>.zip`, or `ota-pt230.zip` for the full update). For a clean install: PC package **v12**, then the update. Going back to v10.x after v11 or v12 needs a clean install.
 
 ## ROM
