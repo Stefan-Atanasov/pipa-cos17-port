@@ -101,6 +101,16 @@ canceller.
   `oat/` folder next to the APK and fails; on a read-only one it compiles to dalvik-cache. Back up the stock
   odex/vdex (filter `speed` for SystemUI) and restore them afterwards.
 
+## 6a. App opens freeze behind memory reclaim (kernel hi20a, BUGS 295)
+
+- Symptom: an app open sometimes takes up to 1 s; the trace shows `startActivity` in D state on the mm lock while
+  the window manager lock is held (all touches wait).
+- Cause: OPPO Osense idle compression (`compactProcessProcfs`) writes `/proc/<pid>/reclaim`. The QCOM 4.19
+  `fs/proc/task_mmu.c` reclaim walk holds `mmap_read_lock` over the whole address space (962 ms measured).
+- Fix (any SM8250 4.19 kernel with QCOM per-process reclaim, alioth too): in the pte walk callback return `-EAGAIN`
+  when `mmap_lock_is_contended(walk->mm)`, and `break` out of the vma loops when `walk_page_range` returns non-zero.
+  Result: compression stops after 32-212 ms, app opens 99-214 ms.
+
 ## 6b. Touch firmware (Xiaomi Pad 6 / pipa, BUGS 287)
 
 Xiaomi's published pipa kernel source has the Novatek NT36532 touch firmware **v18**

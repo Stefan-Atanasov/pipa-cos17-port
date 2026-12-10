@@ -5,7 +5,8 @@ fastboot shell for typed commands; its author says basic commands work but are n
 `FlashLinux.sh` if you can. Report your result in the tester group.
 
 NOTE: Already on v10? You do not need a PC or a second phone for the next updates: Pipa Helper > System > Updates
-installs them.
+installs them. Since v12.1 (Pipa Helper 4.5) you can also install a downloaded update zip: Pipa Helper > System >
+**Install from file** (the zip from the download page, for example `ota-pt227.zip`; apps and data stay).
 
 ## What you need
 

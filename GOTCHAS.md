@@ -342,3 +342,27 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
   without compiled code (slow, unfair test). Back up the stock odex/vdex from dalvik-cache first and restore them,
   with their label and owner, after the test.
 
+### Boot image for a flash or OTA needs the first-stage snapuserd (2026-12-10)
+- A boot image made from the backup ramdisk has no first-stage `snapuserd`. A test boot (`fastboot boot`) works, but
+  the first start after a Virtual A/B update cannot map the snapshots and the tablet falls back to the old slot
+  (kernel hi19y). Run `maintainer/kernel/add_snapuserd.sh` on every flash or OTA image.
+
+### Patched jar or app: the prebuilt odex must go (2026-12-10)
+- A patched `services.jar` or system APK next to its prebuilt `oat/` (odex/vdex) runs the old compiled code, or ART
+  rejects the odex at boot. Every patch step deletes the `oat/` of what it patches; steps dc/dj stop when one is left.
+  Live check: `/proc/<pid>/maps` of the process maps the jar's code from dalvik-cache, not from `/system/.../oat/`.
+
+### Screen resolution Low: switch only in Settings (2026-12-10, BUGS 196)
+- OPPO's switch (oplus-services OplusResolutionSwitchImpl) sets the forced size and density and restarts the listed
+  apps. A raw `wm size`/`wm density` change leaves the launcher and other apps with stale values (wrong icon sizes).
+  Apps that use `IWindowManager.getInitialDisplayDensity` (Game Turbo, Smart Sidebar) see the panel density, not the
+  Low one: step dj scales it for app callers (BUGS 296).
+
+### The OTA service installs only while the screen is on (2026-12-10)
+- `pipa_ota=1` is picked up by the port service when the screen is on (battery friendly, no polling). An
+  `install_local.sh` with the screen off waits; wake the tablet (`svc power stayon usb` during tests).
+
+### /proc/<pid>/reclaim holds the app's mmap lock (2026-12-10, BUGS 295)
+- OPPO Osense idle compression writes `/proc/<pid>/reclaim`. The QCOM 4.19 walk held `mmap_read_lock` for the whole
+  process; an app open waiting for the lock froze up to 962 ms (D state, with the WM lock held). Kernel hi20a stops
+  the walk when `mmap_lock_is_contended()`. See [SM8250-FINDINGS.md](SM8250-FINDINGS.md).
