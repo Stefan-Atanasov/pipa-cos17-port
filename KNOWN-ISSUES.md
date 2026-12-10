@@ -10,6 +10,8 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 
 ## Known issues in v12.1
 
+- **Display > Screen attention turns itself off (BUGS 298).** The attention service was not set up (lost with an
+  OPPO system update after it worked in November). Fixed for the next update.
 - **Screen resolution from Pipa Helper (first v12.1 upload, pt227; BUGS 297).** That row skipped OPPO's switch and
   could leave everything small. The corrected v12.1 (pt228, Pipa Helper 4.6) removes it: update again in Pipa Helper >
   System > Updates. Use only Settings > Display > Screen resolution. If it already happened: in Settings pick Low,

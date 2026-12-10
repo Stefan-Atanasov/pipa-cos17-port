@@ -4,4 +4,10 @@
          switch events (SW_HEADPHONE_INSERT, SW_MICROPHONE_INSERT). Without this value WiredAccessoryManager waits for
          the old "h2w" switch uevent, which the 4.19 kernel does not have. Stock HyperOS: vendor/overlay/FrameworksResTarget. -->
     <bool name="config_useDevInputEventForAudioJack">true</bool>
+    <!-- BUGS 298: Display > Screen attention. AOSP starts AttentionManagerService only when this names a service
+         (SystemServer: "AttentionService is not configured on this device"); empty in OPPO's framework-res (C.07, C.09)
+         and in all pipa overlays, so the switch fell back to off. OPPO's AON app provides it (step 4i: libaiboost, CPU
+         mode). Stock OPPO devices with screen attention set both values in their device overlay. -->
+    <string name="config_defaultAttentionService" translatable="false">com.aiunit.aon/com.aiunit.aon.AONAttentionService</string>
+    <bool name="config_adaptive_sleep_available">true</bool>
 </resources>

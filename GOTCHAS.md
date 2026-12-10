@@ -368,3 +368,9 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
 - OPPO Osense idle compression writes `/proc/<pid>/reclaim`. The QCOM 4.19 walk held `mmap_read_lock` for the whole
   process; an app open waiting for the lock froze up to 962 ms (D state, with the WM lock held). Kernel hi20a stops
   the walk when `mmap_lock_is_contended()`. See [SM8250-FINDINGS.md](SM8250-FINDINGS.md).
+
+### Screen attention needs config_defaultAttentionService (2026-12-10, BUGS 298)
+- AOSP SystemServer starts AttentionManagerService only when `config_defaultAttentionService` names a service. OPPO's
+  framework-res leaves it empty, so Settings saves `adaptive_sleep=1` and still shows the switch off. The port sets it
+  (OPPO AON `com.aiunit.aon/.AONAttentionService`) in PipaFrameworkOverlay, step dk. A donor update can drop values
+  like this: check `service list | grep attention` after every donor change (device_check does).

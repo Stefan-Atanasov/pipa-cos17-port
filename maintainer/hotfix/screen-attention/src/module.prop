@@ -1,0 +1,6 @@
+id=pipa_screen_attention
+name=pipa v12.1 hotfix: Screen attention
+version=1
+versionCode=1
+author=pipa port
+description=Fixes Display > Screen attention turning itself off (BUGS 298). Only for v12.1; does nothing after the next update - remove it then.

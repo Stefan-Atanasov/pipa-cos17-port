@@ -303,6 +303,7 @@ anr=$(find /data/anr -type f -mmin -$((up / 60 + 1)) 2>/dev/null)
 op=$(pm list packages </dev/null 2>/dev/null | grep -E '^package:com\.oplus\.ota$')
 [ -z "$op" ]; chk "OTA updater package removed" $? "${op:+still installed: }$(echo "$op" | tr '\n' ' ')"
 [ -e /system/framework/oat/arm64/oplus-services.odex ]; [ $? != 0 ]; chk "no prebuilt oplus-services.odex" $?
+echo "$SL" | grep -q "attention: \[android.attention.IAttentionManager\]"; chk "attention service up (Screen attention, BUGS 298 / step dk)" $?
 
 echo "== root (SukiSU)"
 info "ksud" "$(/data/adb/ksud --version 2>/dev/null || echo 'not found')"

@@ -302,6 +302,7 @@ repository as history and as a test path for one fix. New fixes are step files o
 | dg | `OplusLauncher.apk` | No 1px icon path: app close icon no longer square at Low (BUGS 208). |
 | dh | `Bluetooth.apk` | The tablet never sends AT+NREC=0: the phone keeps its echo canceller, no echo for iPhone callers (BUGS 294). |
 | dj | `services.jar` | `getInitialDisplayDensity` scaled by base/initial size for app callers at Low: Game Turbo panel size (BUGS 296). No step di. |
+| dk | `PipaFrameworkOverlay` (6i) | Screen attention: `config_defaultAttentionService` = OPPO AON (`com.aiunit.aon`) + `config_adaptive_sleep_available`; without them Android never started the attention service and the switch fell back to off (BUGS 298). |
 | (4o/4r) | `halshims.jar` | IOplusTouch node 26 (Game Space "Touch sampling rate"): COSA writes the rate in hex (`78` = Standard, `f0` = Ultra touch). pipa's panel has no rate control, so a rate above 120 Hz turns on the Xiaomi touch game mode (mode 0); the pen is off in that mode. |
 
 ### 2.4 Where properties go
