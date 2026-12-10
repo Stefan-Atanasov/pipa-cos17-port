@@ -127,6 +127,9 @@
     <string name="logs_last">Last file: %1$s</string>
     <string name="logs_confirm">Do this right after the problem happened.\n\nThe file contains the system log, the kernel log, the port logs and Wi-Fi failure logs. Email addresses, account and device names, phone numbers, Wi-Fi names and passwords, MAC addresses and locations are removed. It takes about 30 seconds; a notification shows when the file is in Download.\n\nFor a problem that is hard to catch: turn on Detailed system logs first, make the problem happen, then collect.</string>
     <string name="logs_do">Collect</string>
+    <string name="job_stuck">If this does not end, tap Reset and try again. A restart of the tablet also resets it.</string>
+    <string name="job_wait">Wait</string>
+    <string name="job_reset">Reset</string>
     <string name="logs_share">Share logs</string>
     <string name="logs_share_last">Share last file</string>
     <string name="logs_channel">Bug reports</string>

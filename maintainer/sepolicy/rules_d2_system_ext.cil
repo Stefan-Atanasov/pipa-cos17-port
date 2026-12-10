@@ -1,0 +1,2 @@
+; pipa port d2 (BUGS 276): sf_big.sh sets the CPU mask of the SurfaceFlinger main and RenderEngine threads (sched_setaffinity)
+(allow pipa_port surfaceflinger (process (getsched setsched)))

@@ -83,6 +83,14 @@ SYSTEM_UX=1
 # Keep kswapd (memory reclaim, zram compression) off the prime core (cpu7), so the UI gets it.
 KSWAPD_NO_PRIME=1
 
+# Keep the display composer HAL on the big cores (CPUs 4-6): its per-frame validate starts late-frame runs on the
+# little cores (BUGS 273). Applied each time the composer starts (composer_big.sh).
+COMPOSER_BIG_CORES=1
+
+# Keep SurfaceFlinger's main thread and RenderEngine on the big cores (CPUs 4-7): on the little cores its commit
+# takes 5-7 ms and late frames follow in fast app switching (BUGS 276). Applied each time SF starts (sf_big.sh).
+SF_BIG_CORES=1
+
 # Launcher animation tier (persist.sys.oplus.anim_level): 3 = smoothest with parallel animations (default),
 # 2 = all parallel-animation paths, 1 = ColorOS default, 4 = light animations. Since helper 1.9 there is no tile:
 # change ANIM_LEVEL in /data/misc/pipa_port/config.prop (testing). The ROM default 3 is also in system_ext build.prop (7q).

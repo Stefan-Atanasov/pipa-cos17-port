@@ -16,6 +16,16 @@ log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"
 }
 
+# b9 (BUGS 254): binder tools only with a time limit. One hung call (a busy system_server, a Wi-Fi drop) blocked the
+# main loop, and with it Collect logs, OPPO app updates and the other helper requests, until a restart. These
+# functions replace the tools in this script and its children: toybox timeout sends TERM after the limit and KILL 5 s
+# later; the caller sees a failure (exit 124) and goes on. cmd directly (the /system/bin wrappers are `cmd <service>`
+# scripts: no extra shell left behind when a call is stopped). Long jobs (dexopt, logs) set their own limit.
+settings() { timeout -k 5 "${BINDER_T:-30}" /system/bin/cmd settings "$@"; }
+am() { timeout -k 5 "${BINDER_T:-30}" /system/bin/cmd activity "$@"; }
+pm() { timeout -k 10 "${PM_T:-600}" /system/bin/cmd package "$@"; }
+cmd() { timeout -k 10 "${PM_T:-600}" /system/bin/cmd "$@"; }
+
 # Read a setting: sget system|secure|global <key> (prints the value or "null"; fails if the read fails). `settings get`
 # cannot write to a pipe of the pipa_port domain ("Failed transaction"), so `$(settings get ...)` returned the error
 # text from 2e to 2r (the colour state file got it, and its "1" turned Bedtime on at each boot). A file in
@@ -413,6 +423,27 @@ if [ "${BLUR_TIER_ONCE:-1}" = 1 ] && [ ! -e "$STATE/blur_tier_71_set" ]; then
             log "beta7.1 once: animations Fast (tier 3), visual blur + contour glow on (was: $old); SystemUI + launcher restarted" ;;
     esac
 fi
+# d9 (user 2026-12-09, after the smoothness work BUGS 265-286): new default = Rich animations (tier 2) + live shade blur,
+# the setup the maintainer uses daily (0 extra dropped frames in launcher/app transitions on pt217). Once per install,
+# also on an OTA from older builds (after the beta7.1 block above, which still sets tier 3 first on a new install). The
+# user can change both again (Pipa Helper > Effects). Props set here so the restart below already uses them.
+if [ ! -e "$STATE/rich_liveblur_d9_set" ]; then
+    old="$(sget global pipa_anim_level) $(sget global pipa_live_blur)"
+    {
+        settings put global pipa_anim_level 2
+        settings put global pipa_live_blur 1
+    } </dev/null >/dev/null 2>&1
+    setprop persist.sys.oplus.anim_level 2
+    setprop persist.sys.oplus.systemui.dynamic_blur true
+    touch "$STATE/rich_liveblur_d9_set"
+    case "$old" in
+        "2 1") log "d9 once: Rich + live blur already set" ;;
+        *)  kill -9 $(pidof com.android.systemui) 2>/dev/null
+            am force-stop com.android.launcher </dev/null >/dev/null 2>&1
+            am start -a android.intent.action.MAIN -c android.intent.category.HOME </dev/null >/dev/null 2>&1
+            log "d9 once: animations Rich (tier 2) + live blur on (was: $old); SystemUI + launcher restarted" ;;
+    esac
+fi
 # 4g Circle to Search (BUGS-TODO 49): the gesture-bar long press starts the default assistant; the pipa helper's
 # ACTION_ASSIST activity starts Circle to Search through the contextual_search service. Once per install, and only when
 # the Google app is installed (else there is no Circle to Search); the user can choose another assistant later.
@@ -706,8 +737,8 @@ anim_check() {
     # helper 2.5 (Pipa Helper > Effects > Animation style): global pipa_anim_level 2/3/4; else the config (3)
     want=$(sget global pipa_anim_level) || return   # a failed read: try again next time
     : > "$ANIM_STAMP"
-    case $want in 2|3) ;; *) want=${ANIM_LEVEL:-3} ;; esac   # helper 2.8: Rich 2 / Smooth 3 (a stored Light 4 -> the default)
-    case $want in 1|2|3|4) ;; *) want=3 ;; esac
+    case $want in 2|3) ;; *) want=${ANIM_LEVEL:-2} ;; esac   # helper 2.8: Rich 2 / Smooth 3 (a stored Light 4 -> the default; d9: default Rich)
+    case $want in 1|2|3|4) ;; *) want=2 ;; esac
     first=$ANIM_FIRST; ANIM_FIRST=0
     [ "$(getprop persist.sys.oplus.anim_level)" = "$want" ] && return
     setprop persist.sys.oplus.anim_level "$want"
@@ -737,7 +768,7 @@ log_check() {
     log "log level -> ${want:-default (verbose)}"
 }
 # 7x (user 2026-11-18): live or static shade/Quick Settings blur. The helper tile "Live blur" writes global
-# pipa_live_blur (0/1, default 0); SystemUI uses its live MOTION_60 blur only with
+# pipa_live_blur (0/1, default 1 since d9); SystemUI uses its live MOTION_60 blur only with
 # persist.sys.oplus.systemui.dynamic_blur=true (else STATIC: a playing video freezes behind the panel). SystemUI reads it
 # once at its start: the change applies after a reboot. Measured: SystemUI janky frames 20 % live vs 4 % static.
 BLUR_STAMP=/data/misc/pipa_port/blur.stamp
@@ -745,7 +776,7 @@ blur_check() {
     [ -e "$BLUR_STAMP" ] && ! [ "$GLOBAL_XML" -nt "$BLUR_STAMP" ] && return
     v=$(sget global pipa_live_blur) || return   # a failed read: try again next time
     : > "$BLUR_STAMP"
-    case $v in 1) want=true ;; *) want=false ;; esac
+    case $v in 0) want=false ;; *) want=true ;; esac   # d9: unset = live (new default)
     [ "$(getprop persist.sys.oplus.systemui.dynamic_blur)" = "$want" ] && return
     setprop persist.sys.oplus.systemui.dynamic_blur "$want"
     log "live blur -> $want (SystemUI uses it after a reboot)"
@@ -872,7 +903,7 @@ dexopt_check() {
     log "optimise apps: background dexopt job started (helper)"
     (
         t0=$(date +%s)
-        pm bg-dexopt-job </dev/null >/dev/null 2>&1; r=$?
+        timeout -k 30 "${DEXOPT_T:-3600}" /system/bin/cmd package bg-dexopt-job </dev/null >/dev/null 2>&1; r=$?   # b9: 1 h limit
         t1=$(date +%s)
         settings put global pipa_dexopt_last "$t1" </dev/null >/dev/null 2>&1
         rm -f "$DEXOPT_RUN"
@@ -897,7 +928,7 @@ logs_check() {
     settings put global pipa_logs 2 </dev/null >/dev/null 2>&1
     log "collect logs: started (helper)"
     (
-        f=$(sh "$MODDIR/collect_logs.sh" </dev/null 2>/dev/null)
+        f=$(timeout -k 10 "${LOGS_T:-300}" sh "$MODDIR/collect_logs.sh" </dev/null 2>/dev/null)   # b9: 5 min limit
         [ -n "$f" ] && settings put global pipa_logs_file "$f" </dev/null >/dev/null 2>&1
         rm -f "$LOGS_RUN"
         settings put global pipa_logs 0 </dev/null >/dev/null 2>&1
@@ -1430,6 +1461,18 @@ chg_hold() {
 
 [ "${PEN_WATCH:-1}" = 1 ] && pen_lock 0   # left over from a reboot with the pen out
 
+# b9 (BUGS 254): a helper job whose run file is older than its limit (+ 2 min) is stuck: remove the run file and
+# set its global to 0, so the next request runs and the helper stops showing "running". Only builtins while no job
+# runs; stat + date only while a run file exists.
+job_stale() {   # $1 = run file, $2 = limit in s, $3 = global key
+    [ -e "$1" ] || return 0
+    local a=; a=$(stat -c %Y "$1" 2>/dev/null) || return 0
+    [ $(($(date +%s) - a)) -gt $(($2 + 120)) ] || return 0
+    rm -f "$1"
+    settings put global "$3" 0 </dev/null >/dev/null 2>&1
+    log "$3: job ran past $2 s, reset (b9)"
+}
+
 # ------------------------------------------------------------------ main loop
 # 1 s, also while the screen is off: "pen on" goes out at most ~1 s after screen-on (5 s before 3n). The check is
 # one builtin read; in suspend the timer does not run, so the shorter sleep costs no wakeups.
@@ -1477,6 +1520,11 @@ while true; do
     [ "${OTA_BUTTON:-1}" = 1 ] && ota_check
     [ "${SAU_BUTTON:-1}" = 1 ] && sau_check
     sota_ver_check
+    if [ $((ctick % 30)) = 10 ]; then
+        job_stale "$LOGS_RUN" "${LOGS_T:-300}" pipa_logs
+        job_stale "$SAU_RUN" 120 pipa_sau
+        job_stale "$DEXOPT_RUN" "${DEXOPT_T:-3600}" pipa_dexopt
+    fi
     if [ "${PEN_WATCH:-1}" = 1 ]; then
         if pen_connected; then c=1; else c=0; fi
         # At boot ColorOS's pen manager is not ready at once (an early message was sometimes ignored and

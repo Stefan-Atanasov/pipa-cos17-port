@@ -223,6 +223,7 @@ they changed (for example 3a to 3c built `system` again without a change).
 | 96 | 5q | none (new) | system_ext |
 | 97 | 5r | none (new) | system |
 | 98 | 5s (optional, `PORT_MAINTAINER_ADB=1`) | none (new) | product |
+| 99 | 5t onwards (`99-<step>-*.sh`, run in name order, newest c4 perf HAL + c5 Dolphin, 2026-12-08) | none (new) | see each step's header and `docs/ARCHITECTURE.md` section 2.3 |
 
 The order of `build_port.sh` is the order of the numbers.
 

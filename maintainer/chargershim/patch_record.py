@@ -17,7 +17,11 @@ Bypass charging (step 4p, notes/cloud/CHARGER-HAL.md section E): setChgConfig(25
 chg_cfg25 like every type and returns 1 (the Battery app arms its 180 s re-send watchdog only for a non-zero return).
 getChgConfig(24) answers "1" when the last chg_cfg25 is "1+switch=1", else "0" (system_server parses it with
 Integer.parseInt; never "5", which makes the Battery app send the request again). getChgConfig(31, "24"|"25") (support
-probe) answers "1". Every other getChgConfig call goes to the original method (renamed getChgConfigOrig).
+probe) answers "1". getChgConfig(<any>, "Update") (OplusBatteryService.getDataFromHalByUpdate, ~1/s) answers
+{"Update":{}} (step d7, BUGS 283): the original answered "0" for every type, so system_server threw and logged
+"getBroadcastDataFromHal err: Value 0 ... cannot be converted to JSONObject" each time; an empty object = no extras
+to update, as before, without the exception. Every other getChgConfig call goes to the original method (renamed
+getChgConfigOrig).
 The telemetry getters read /sys/class/power_supply/battery (charge_full*: bms as fallback):
   getPsyBatteryLevel %, getPsyBatteryTemp 0.1 degC, getPsyBatteryRm / Fcc mAh, getPsyBatteryCurrentNow mA,
   getBatteryVoltageNow mV, getUIsohValue = health % = charge_full / charge_full_design (100 without data, the app's default).
@@ -259,6 +263,13 @@ s += f"""
     const-string v0, "1"
     return-object v0
     :orig
+    const-string v0, "Update"
+    invoke-virtual {{v0, p2}}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :orig2
+    const-string v0, "{{\\"Update\\":{{}}}}"
+    return-object v0
+    :orig2
     invoke-virtual {{p0, p1, p2, p3}}, {cls}->getChgConfigOrig(ILjava/lang/String;I)Ljava/lang/String;
     move-result-object v0
     return-object v0

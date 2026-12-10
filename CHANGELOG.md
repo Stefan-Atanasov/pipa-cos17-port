@@ -1,4 +1,11 @@
-# Changelog: beta7.1 → v11 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v12 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v12 (2026-12-10: small update from v11 and PC package, ROM pt220 + kernel walt-hi19x)
+- **Smoothness release** (BUGS 251-281): stock OPPO SurfaceFlinger time budget at 120/144 Hz and SurfaceFlinger + display composer on the big cores, prime core available with the screen on, Vulkan for all apps, no frame latch before the app's GPU work ends, correct present time after idle, QTI perf service set up as on stock Xiaomi (and its boosts reach the thermal service), refresh-rate switch timing in kernel walt-hi19w, no video stutter in Opera/Chrome at 120/144 Hz.
+- **New default look: Rich animations + live blur** (set once, also after the update; Pipa Helper 4.4 > Effects to change).
+- **Calls over Bluetooth have sound** on the tablet speaker and microphone (O+ Connect with an iPhone, any phone using the tablet as hands-free; BUGS 285, issue #2). Volume keys in such a call and echo cancelling: not yet.
+- **Touch: 180 reports per second at 90 Hz** (was 90): stock HyperOS touch firmware v25 in the kernel instead of v18 from Xiaomi's source (BUGS 287).
+- Fewer background errors (charger service, performance service). No Contacts crash at boot, no OPPO subsys crash at midnight (BUGS 288).
 
 ## v11 (2026-12-03: PC package and full update over the air, ROM pt204 + kernel walt-hi18)
 - **OPPO system 17.0.1.201** (C.09, was 17.0.0.104 / C.07) with OPPO's launcher hotfix Patch01. Full update only (about 6.3 GB) from v10 to v10.4; PC package v11 for clean installs, v9.x and Linux dual boot.

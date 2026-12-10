@@ -309,3 +309,36 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
   then fail to link (`undefined symbol: ENGINE_load_builtin_engines`).
 - `build_walt.sh` adds `-I/usr/include/openssl-3` and `-L/usr/lib/openssl-3` (package `openssl-3`) to HOSTCFLAGS and
   HOSTLDFLAGS when that folder exists. If the package goes away, install `openssl-3` again.
+
+### Perf HAL: live restart writes stale defaults (2026-12-08)
+- The QTI perf HAL saves each node's value at start to `/data/vendor/perfd/default_values` and restores it after a
+  boost. Stock deletes the file at every boot (c4). A live `stop/start perf-hal-2-2` during a boost saves boosted values
+  as "defaults": `rm /data/vendor/perfd/default_values` before every live restart, or reboot instead.
+
+### Root HAL gets EACCES on a node chowned to system (2026-12-08)
+- Root with all capabilities is still "other" on a `system:system 0664` node when its SELinux domain lacks
+  `capability dac_override` (the denial is not logged). Seen with `/dev/cpu_dma_latency` (perf HAL, BUGS 263).
+  Find such errno values with a raw_syscalls ftrace instance (`/sys/kernel/tracing/instances/<name>`, filter
+  `common_pid`, `id == 56` = openat); this kernel has no kprobe events and root cannot read another domain's /proc/<pid>/mem with toybox dd (busybox dd with block-size skips works).
+
+### libdolphin talks to the HIDL perf HAL (2026-12-08)
+- Its PerfProxy dlopens `ro.vendor.extension_library` (vendor `libqti-perfd-client.so`), not the AIDL perf2 HAL.
+  "perf-hal not ready (rc=-1)" = the HAL has no config for probe hint 0x109E (c5), not a missing service.
+
+### OPLUS SurfaceFlinger latches unsignaled buffers (2026-12-08, BUGS 265)
+- The OPLUS switch is `oplus.debug.sf.latch_unsignaled`. The AOSP props `debug.sf.latch_unsignaled` and
+  `debug.sf.auto_latch_unsignaled` do not stop it. Symptom: SF GPU composition waits on an app fence (kgsl sync wait)
+  and misses the refresh. Step c6 turns it off.
+
+### HFP client audio on kona needs three fixes (2026-12-09, BUGS 285)
+- Xiaomi's 32-bit `libhfp.so` reads `struct audio_device` with offsets 8 bytes too small, the platform XML points the
+  HFP PCMs at one-way devices (5, 39), and `hfp-sco` mixer paths are empty. Details and the working ids:
+  `SM8250-FINDINGS.md` section 1. The Bluetooth chip's SLIMbus interface comes up only in a real call (btfm -6
+  without one), so test with a phone.
+
+### A/B test a patched priv-app without a reflash (2026-12-09)
+- Bind a patched APK over `/system_ext/priv-app/<app>/<app>.apk` only from a read-only file system (tmpfs, then
+  `mount -o remount,ro`). From a writable one ART tries to create `oat/` next to the APK, fails and runs the app
+  without compiled code (slow, unfair test). Back up the stock odex/vdex from dalvik-cache first and restore them,
+  with their label and owner, after the test.
+

@@ -1,0 +1,3 @@
+; pipa port d6: the QTI perf HAL sends launch/scroll boosts to Xiaomi mi_thermald via /sys/class/thermal/thermal_message/boost
+; ("boost:1 cpu0:1804800 cpu4:2419200 cpu7:2457600 cpumask:ff" / "boost:0"); was denied ~1200x per session
+(allow vendor_hal_perf_default sysfs_thermal (file (open write getattr)))

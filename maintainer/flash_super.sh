@@ -200,6 +200,13 @@ case ${1:?usage: flash_super.sh [-y] <name> (names: the case list below, e.g. be
     pt202) IMG=$P/port-work/pt202/img/super.img; MD5=26c77e4ac09a5f28737b85a9d748bdda ;; # = pt201 + helper release name "v11 (ptNNN)"; v11 release candidate
     pt203) IMG=$P/port-work/pt203/img/super.img; MD5=9c83e8286ef6fcc2f53264289cb51888 ;; # = pt202 + b7 (my_product anim_level 3: home gesture after a clean install, BUGS 248); v11 release candidate
     pt204) IMG=$P/port-work/pt204/img/super.img; MD5=db8edf886535f8909c5ec642470f74c1 ;; # = pt203 + b8 (security_patch = donor 2026-11-01)
+    pt205) IMG=$P/port-work/pt205/img/super.img; MD5=32c7ce64b6de486c38efa31ebab46cae ;; # = pt204 + b9 (BUGS 254: helper job time limits, logs 26 s, helper 4.3 Reset); test build
+    pt206) IMG=$P/port-work/pt206/img/super.img; MD5=b606da1c8e83648433c98650e74a71e0 ;; # = pt205 + c1 (BUGS 251: oplus_vrr ignore_emitevent false, browser video at full fps); test build
+    pt207) IMG=$P/port-work/pt207/img/super.img; MD5=ec240395a2d14f22a76963f7d89c57e4 ;; # = pt206 + c2 (BUGS 258: SF offsets -2.5 ms everywhere; BUGS 257: cpuctl extension); test build
+    pt208) IMG=$P/port-work/pt208/img/super.img; MD5=2fa3b5f21c3be3c6398bb5c22e1359d1 ;; # = pt207 + c3 (BUGS 259: OTI content_gap_ms 800 -> 2000); test build
+    pt209) IMG=$P/port-work/pt209/img/super.img; MD5=5f8c06a0c52e70acc98dbebdb253f068 ;; # = pt208 + c4 (BUGS 263: perf HAL as stock: perfd dir, PM QoS owner root, LM AdaptLaunch/AppClassifier, UFS [11,4] off); test build
+    pt210) IMG=$P/port-work/pt210/img/super.img; MD5=7e20a8b396c738b76233fcf615d60b38 ;; # = pt209 + c5 (BUGS 262: perfboostsconfig hint 0x109E -> libdolphin on); test build
+    pt211) IMG=$P/port-work/pt211/img/super.img; MD5=58ebf6de214a824ce2ab073038869d76 ;; # = pt210 + c6 (BUGS 265: oplus.debug.sf.latch_unsignaled=0, no SF sync waits on unfinished app frames); test build
     pt175) IMG=$P/port-work/pt175/img/super.img; MD5=5ffafe3447a04b978b2ac0682f650544 ;; # tester build: pt174 + 9r Auto refresh 120 like the Pad Mini (config + peak_check); use with boot-walt-hi16-su.img
     pt174) IMG=$P/port-work/pt174/img/super.img; MD5=f58b3381ef302333cc1c8c885183eaa2 ;; # tester build: pt173 + 9q clears OPPO density leftovers of Low, 9n/9p to drafts (like v9.3); use with boot-walt-hi16-su.img
     pt173) IMG=$P/port-work/pt173/img/super.img; MD5=509e51e18dcf95b39d81e6c8e8f65ce0 ;; # tester build: pt172 - 9g Low resolution (9q: back to High once) + err.log filter; use with boot-walt-hi16-su.img

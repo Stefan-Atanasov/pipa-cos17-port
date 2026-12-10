@@ -3,7 +3,7 @@
 This document gives the procedures to build, flash and roll back the ROM and the kernel. It also gives the
 procedure to make a release package. For the parts of the ROM, refer to [ARCHITECTURE.md](ARCHITECTURE.md).
 
-The public release **v11** (2026-12-03, PC package and over the air) is a `port.sh` run with the default options on the donor C.09 (last active
+The public release **v12** (2026-12-10, PC package and over the air) is a `port.sh` run with the default options on the donor C.09 (last active
 step b8, build pt204; v10.4 ended at a9, pt195 (donor C.07); v10.3 ended at a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v) and kernel `walt-hi18`. The PC package v10.3 (2026-11-30) is the same build (pt192 + `walt-hi18`). The PC package v10 was the same run up to step 9u (pt180). v9.3 was the same run up to step 8u (pt151, `walt-hi15`); v9.2 was the same run up to step 8s (pt150, `walt-hi13`); v9.1 was the same run up to step 8c (pt132, `walt-hi9`); v9 up to step 7x (pt128).
 
 NOTE: The scripts were made and tested on one PC (the maintainer's). Section 1.4 tells how they find their folders.
@@ -189,7 +189,7 @@ Options:
 | `PORT_NOENCRYPT=1` | Also apply step 3x (`/data` without encryption, `v9.2-noenc`, `beta7.1-noenc`). Experimental. Clean flash only. |
 | `PORT_MAINTAINER_ADB=1` | Also apply step 5s (the build host's adb key, USB debugging on at the first boot) for unattended clean-flash tests on your own tablet. Never publish such a build: `build_release.sh` refuses it. |
 
-Without options, steps 2u, 3k, 3x and 5s do nothing. Thus the default build ends at b8 (v11 = pt204, donor C.09; v10.4 = pt195 ended at a9; v10.3 = pt192 ended at a4; v10.2 = pt189 ended at 9y; v10.1 = pt183 ended at 9w; the first v10.1 build pt181 ended at 9v; v10 ended at 9u; v9.3 ended at 8u; v9.2 ended at 8s; v9.1 ended at 8c; v9 ended at 7x; beta7.2 ended at 5x; beta7.1 ended at 5v; beta7 ended at 5r; beta6 ended at 3w). Give the variables
+Without options, steps 2u, 3k, 3x and 5s do nothing. Thus the default build ends at da (v12 = pt220; v11 = pt204 ended at b8, donor C.09; v10.4 = pt195 ended at a9; v10.3 = pt192 ended at a4; v10.2 = pt189 ended at 9y; v10.1 = pt183 ended at 9w; the first v10.1 build pt181 ended at 9v; v10 ended at 9u; v9.3 ended at 8u; v9.2 ended at 8s; v9.1 ended at 8c; v9 ended at 7x; beta7.2 ended at 5x; beta7.1 ended at 5v; beta7 ended at 5r; beta6 ended at 3w). Give the variables
 through `sudo env`, for example `sudo env PORT_NOENCRYPT=1 sh COS17/maintainer/port/port.sh ...`.
 
 The output is in `port-work/<tag>/`:
@@ -260,7 +260,7 @@ sh maintainer/flash_super.sh -y port-work/<tag>/img/super.img <md5>
    flashes the original beta4 `super`. The other names in the script are the maintainer's images.
 
 - `-y` answers the confirmation question. It is necessary when there is no terminal.
-- `flash_super.sh` cannot change the encryption of `/data`. For `v11-noenc` (step 3x), use the release package and
+- `flash_super.sh` cannot change the encryption of `/data`. For `v12-noenc` (step 3x), use the release package and
   a clean flash (section 5).
 - The kernel must agree with the ROM. Refer to [KERNEL.md](KERNEL.md), section 4.
 
@@ -351,7 +351,7 @@ bash maintainer/build_release.sh pt180 --boot $B --pkg v10 --name "v10 (pt180)" 
 Then copy the changelog into the package, write `SHA256SUMS` again and make the `.7z` (`7z a -mx=5`): the script does not add
 `CHANGELOG.md`.
 
-`pt180` is the default build (v10). There is no `noenc` package for v10.x, v9 or v9.1: the newest is `v11-noenc` (`sudo env PORT_NOENCRYPT=1 sh port.sh pt204-noenc <C.09 img>`, then `build_release.sh pt204-noenc --pkg v11-noenc --boot <walt-hi18> --name "v11-noenc (pt204-noenc)" --7z`); before it `v9.3-noenc`. For v9.2, the same script made `pt150-noenc` with `PORT_NOENCRYPT=1` (step 3x): `sudo env PORT_NOENCRYPT=1 sh port.sh pt150-noenc <donor-img>`, then `build_release.sh pt150-noenc --pkg v9.2-noenc --boot $B --name "v9.2-noenc (pt150-noenc + walt-hi13)" --7z`. For beta7.1 it made `pt63-noenc`. v9.3-noenc (`pt151-noenc`) was made later, after the tree had new steps: `vendor.img` of pt151 extracted, the step 3x edit applied, `mkfs.erofs -zlz4hc -C65536 -T0`, `lpmake` with the port.sh arguments and the other pt151 images; the package is the v9.3 package with this `super.img`, `RELEASE-NOTES-v9.3-noenc.md` and the version banner.
+`pt180` is the default build (v10). There is no `noenc` package for v10.x, v9 or v9.1: the newest is `v12-noenc` (`sudo env PORT_NOENCRYPT=1 sh port.sh pt220-noenc <C.09 img>`, then `build_release.sh pt204-noenc --pkg v11-noenc --boot <walt-hi18> --name "v11-noenc (pt204-noenc)" --7z`); before it `v9.3-noenc`. For v9.2, the same script made `pt150-noenc` with `PORT_NOENCRYPT=1` (step 3x): `sudo env PORT_NOENCRYPT=1 sh port.sh pt150-noenc <donor-img>`, then `build_release.sh pt150-noenc --pkg v9.2-noenc --boot $B --name "v9.2-noenc (pt150-noenc + walt-hi13)" --7z`. For beta7.1 it made `pt63-noenc`. v9.3-noenc (`pt151-noenc`) was made later, after the tree had new steps: `vendor.img` of pt151 extracted, the step 3x edit applied, `mkfs.erofs -zlz4hc -C65536 -T0`, `lpmake` with the port.sh arguments and the other pt151 images; the package is the v9.3 package with this `super.img`, `RELEASE-NOTES-v9.3-noenc.md` and the version banner.
 
 The script needs the extracted beta4 release in `COS17/` (section 1.3), the SukiSU manager APK (`KSU_APK`; for walt-hi9 and later set it to the Nova APK. `build_release.sh` now puts the Nova APK in `extras/`) and `COS17/pipa-susfs-v1.0.zip`. `--7z` needs `7z`.
 

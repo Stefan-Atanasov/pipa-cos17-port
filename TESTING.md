@@ -103,6 +103,21 @@ ADB="adb -s <serial>" sh maintainer/perfetto/traced_heavy.sh <label>
 - `maintainer/perfetto/analyse.py <trace> <process>` shows why the frames of a process are late.
 - The script sets `persist.traced.enable` back to 0 at the end.
 
+### 5.0 Animation hitch tests (2026-12-08)
+
+What the eye sees: a hitch = two SurfaceFlinger presents more than 1.5 refresh periods apart inside an animation.
+Unlock and landscape first (`bash maintainer/tab.sh unlock`, `ready`, `land`), home screen, Smooth tier.
+
+- `bash maintainer/perfetto/open_close_run.sh LABEL calc 20`: 20 real icon taps + home gestures (warm-up first), trace
+  `port-work/traces/oc-LABEL.pftrace`; prints SF janky frames per OPEN/CLOSE (`open_close_ana.py`) and hitches per
+  action, motion delay and animation length (`open_close_gaps.py`).
+- `bash maintainer/perfetto/ui_run.sh LABEL SCEN [N]` (SCEN = shade, cc, recents, scroll, qsset): real kernel touch via
+  `kgest` (120 moves/s; `KGEST_RATE_HZ=144` in 144 mode), `PAUSE=1.5`; hitches from `ui_gaps.py` (`WIN_MS=700`).
+- `maintainer/perfetto/oc_diag.cfg`: short diagnosis config (SF layer composition types, `power/gpu_frequency`,
+  kgsl pwrlevel). Perf HAL hint markers: `setprop vendor.debug.trace.perf 1` + perf HAL restart (see GOTCHAS).
+- Noise: one run of 20 varies by about +-0.2 hitches per action. Compare builds only after a fresh boot + 3 min, at
+  least 2 runs each, and never run other adb commands on the tablet during a run (one memory dump made a run 5x worse).
+
 ### 5.1 Reference values
 
 These values come from the beta5 test builds (2026-10-24). They were not measured again on beta6.

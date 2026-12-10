@@ -3,6 +3,10 @@
 # (maintainer/sepolicy/pipa_port_rules.cil; 3g and 3w added rules).
 on post-fs-data
     mkdir /data/misc/pipa_port 0770 root root
+    # c2 (BUGS 257): OPPO cpu-group extension. Stock oplus_system_debug reads the OPPO reserve1 partition and turns it
+    # on by default; pipa has no reserve1, so the prop stayed unset: no SystemUI/display/mem cpuctl groups. Set here,
+    # before system_server reads it (OplusSchedGroupManager) and before init.oplus.addcgroup.rc fills the groups.
+    setprop sys.oplus.cpuctl_extension true
     # 8q: bug report logs; type pipa_logs_file from system_ext_file_contexts (the helper may read only this folder)
     mkdir /data/misc/pipa_logs 0755 root root
     restorecon_recursive /data/misc/pipa_logs
@@ -46,6 +50,47 @@ service pipa_subsys0 /odm/bin/hw/subsys_daemon -l /odm/lib64/libqti-radio-servic
     oneshot
 
 service pipa_subsys1 /odm/bin/hw/subsys_daemon -l /odm/lib64/libqti-radio-service.so -i 1
+    user root
+    group root
+    seclabel u:r:pipa_port:s0
+    disabled
+    oneshot
+
+# c8 (BUGS 271): prime core (cpu7) not parked by core_ctl while the screen is on. The vendor post_boot sets its
+# min_cpus to 0 and nothing in the ColorOS userspace ever raises it, so during app open/close the prime core stayed
+# parked ~89 % of the time and the launcher UI/RenderThread ran on the A55s. Screen on -> 1, off/doze -> 0 (event, no poll).
+on property:vendor.post_boot.parsed=1 && property:debug.tracing.screen_state=2
+    write /sys/devices/system/cpu/cpu7/core_ctl/min_cpus 1
+
+# screen_state is set only on the first screen change after boot; the screen is on at boot (pt213 test 2026-12-09)
+on property:sys.boot_completed=1 && property:vendor.post_boot.parsed=1
+    write /sys/devices/system/cpu/cpu7/core_ctl/min_cpus 1
+
+on property:debug.tracing.screen_state=1
+    write /sys/devices/system/cpu/cpu7/core_ctl/min_cpus 0
+
+on property:debug.tracing.screen_state=3
+    write /sys/devices/system/cpu/cpu7/core_ctl/min_cpus 0
+
+on property:debug.tracing.screen_state=4
+    write /sys/devices/system/cpu/cpu7/core_ctl/min_cpus 0
+
+# c7 (BUGS 273): display composer HAL on the big cores, each time it starts (boot and restarts; composer_big.sh)
+on property:init.svc.vendor.qti.hardware.display.composer=running
+    start pipa_composer_big
+
+service pipa_composer_big /system/bin/sh /system_ext/pipa_port/composer_big.sh
+    user root
+    group root
+    seclabel u:r:pipa_port:s0
+    disabled
+    oneshot
+
+# d2 (BUGS 276): SurfaceFlinger main thread + RenderEngine on the big cores, each time it starts (sf_big.sh)
+on property:init.svc.surfaceflinger=running
+    start pipa_sf_big
+
+service pipa_sf_big /system/bin/sh /system_ext/pipa_port/sf_big.sh
     user root
     group root
     seclabel u:r:pipa_port:s0

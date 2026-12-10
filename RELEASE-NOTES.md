@@ -1,10 +1,51 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v11
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Release date 2026-12-03. Build: ROM **pt204** (`port.sh` up to step b8), kernel **walt-hi18**. Donor: OPPO OPD2515 `17.0.1.201(CN01)` (C.09,
-published 2026-12-01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager
-`com.sukisu.nova`).
+Release date 2026-12-10. Build: ROM **pt220** (`port.sh` up to step da), kernel **walt-hi19x**. Donor: OPPO OPD2515
+`17.0.1.201(CN01)` (C.09, still OPPO's newest on 2026-12-09, with the launcher hotfix Patch01); pipa vendor/odm/firmware
+from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager `com.sukisu.nova`).
+
+## v12 (2026-12-10, smoothness release and Bluetooth calls)
+
+- **From v11:** Pipa Helper > System > Updates > **System update** installs a small update (one restart, apps and data
+  stay). From older versions: the full update or the PC package, as for v11.
+- **PC package v12:** for a clean install or with a Linux dual boot. "1) Update" keeps your apps and data.
+
+What is new:
+
+- **Smoother animations everywhere** (BUGS 251-281). App open and close, Recents, the notification shade, scrolling
+  and the refresh-rate switches had dropped frames. v12 gives the system the same timing and CPU placement as a stock
+  OPPO device:
+  - SurfaceFlinger (the screen compositor) has OPPO's stock time budget at 120/144 Hz and runs on the big CPU cores.
+  - The display composer runs on the big cores, and the fastest core (prime) is available while the screen is on.
+  - Apps draw with Vulkan, as on stock OPPO devices.
+  - The compositor no longer starts a frame before the app has finished drawing it, and device-composited frames are
+    shown at the right time after idle.
+  - The QTI performance service runs as on the stock Xiaomi firmware (it was half set up), and its launch/scroll
+    boosts now reach the thermal service.
+  - Kernel walt-hi19w: the switch between refresh rates waits for the correct point in the frame (no skipped frame
+    when you touch the screen after a pause).
+  - Video in Opera and Chrome no longer stutters at 120/144 Hz and Auto.
+- **Fewer background crashes:** Contacts no longer crashes in the background at every start, and an OPPO system
+  service no longer crashes at midnight (BUGS 288).
+- **Touch at 90 Hz: 180 touch reports per second, as on HyperOS** (was 90). The kernel now loads the touch firmware
+  of the stock Xiaomi firmware (v25) instead of the older one in Xiaomi's kernel source (v18). Tip for games at
+  90 fps: set the screen to 90 Hz (60 Hz = 120 touch reports, 90 Hz = 180, 120 Hz = 120).
+- **New default look: Rich animations + live blur.** With the smoothness work, the full OPPO animations and the moving
+  blur behind Quick Settings and the notification shade run smoothly. v12 turns both on once (also after the update).
+  You can go back in Pipa Helper > Effects (Animation style: Smooth; Live blur off). **Pipa Helper 4.4.**
+- **Calls over Bluetooth** (BUGS 285, GitHub issue #2). When the tablet answers a phone's call over Bluetooth (for
+  example O+ Connect with an iPhone, or any phone that uses the tablet as a hands-free device), the call now has sound
+  on the tablet speaker and uses the tablet microphone. Before, there was no sound at all. Xiaomi never set up this
+  audio path on the Pad 6 (other Pad 6 ROMs have the same gap). Known limits: the volume keys do not change the call
+  volume yet, and the other person may hear a slight echo. OPPO phones with O+ Connect still use the Wi-Fi call relay,
+  as before.
+- Fewer errors in the background: the charger service and the performance service no longer log errors every second.
+- The automatic dark mode at sunrise/sunset works as on stock ColorOS (BUGS 279: no port change needed).
+
+Known issues (also see v11 below): the lock-screen clock that flies to the home-screen clock widget at unlock can drop
+frames (OPPO's animation is too heavy for the GPU; without the big clock widget on the home screen, unlock is smooth).
 
 ## v11 (2026-12-03, PC package and update over the air)
 

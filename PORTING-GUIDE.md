@@ -192,6 +192,7 @@ What made the AI-assisted work reliable on pipa:
 | Kernel | `KERNEL.md` (and the kernel repository) |
 | Tests | `TESTING.md` |
 | All gotchas with evidence | `GOTCHAS.md` |
+| Findings for other Snapdragon 865/870 ports (smoothness, perf HAL, Bluetooth calls) | `SM8250-FINDINGS.md` |
 | Rules for agents in this repo | `AGENTS.md` |
 | Bugs and their analyses | `BUGS.md`, `maintainer/bugs/` |
 | Why the ROM code is as it is | `ROM-BACKGROUND.md` |

@@ -394,7 +394,7 @@ public final class PageActivity extends Activity {
         Ui.divider(k);
         fxToggle(k, "◌", R.string.fx_glow, R.string.fx_glow_sum, true, "system_material_stroke_enable", 1, 1, true);
         Ui.divider(k);
-        fxToggle(k, "✦", R.string.fx_blur, R.string.fx_blur_sum, false, "pipa_live_blur", 1, 0, true);
+        fxToggle(k, "✦", R.string.fx_blur, R.string.fx_blur_sum, false, "pipa_live_blur", 1, 1, true);
         Ui.divider(k);
         fxToggle(k, "▤", R.string.fx_window_blur, R.string.fx_window_blur_sum, false, "disable_window_blurs", 0, 1, false);
         Ui.divider(k);
@@ -407,7 +407,7 @@ public final class PageActivity extends Activity {
         Ui.enter(col);
 
         fxRefresh.add(() -> {
-            int t = Settings.Global.getInt(getContentResolver(), "pipa_anim_level", 3);
+            int t = Settings.Global.getInt(getContentResolver(), "pipa_anim_level", 2);
             Ui.setSummary(tier, label(t, TIERS, TIER_LABELS));
             float sc = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
             int best = 3;
@@ -425,7 +425,7 @@ public final class PageActivity extends Activity {
     }
 
     private void chooseTier() {
-        int cur = Settings.Global.getInt(getContentResolver(), "pipa_anim_level", 3), sel = 1;
+        int cur = Settings.Global.getInt(getContentResolver(), "pipa_anim_level", 2), sel = 1;
         String[] items = new String[TIERS.length];
         for (int i = 0; i < TIERS.length; i++) { items[i] = getString(TIER_LABELS[i]); if (TIERS[i] == cur) sel = i; }
         new AlertDialog.Builder(this).setTitle(R.string.fx_tier)
@@ -500,8 +500,8 @@ public final class PageActivity extends Activity {
 
     private void logsRow() {
         int st = Settings.Global.getInt(getContentResolver(), "pipa_logs", 0);
-        if (st == 2) {
-            Toast.makeText(this, R.string.logs_running, Toast.LENGTH_SHORT).show();
+        if (st == 1 || st == 2) {   // 4.3 (BUGS 254): stuck request or run -> offer a reset
+            jobBusy("pipa_logs", R.string.logs_running);
             return;
         }
         String[] saved = savedLog();
@@ -519,8 +519,8 @@ public final class PageActivity extends Activity {
 
     private void optimiseApps() {
         int st = Settings.Global.getInt(getContentResolver(), "pipa_dexopt", 0);
-        if (st == 2) {   // 1 = request not taken yet (service busy or off): asking again is harmless
-            Toast.makeText(this, R.string.sys_opt_running, Toast.LENGTH_SHORT).show();
+        if (st == 1 || st == 2) {   // 4.3 (BUGS 254): stuck request or run -> offer a reset
+            jobBusy("pipa_dexopt", R.string.sys_opt_running);
             return;
         }
         new AlertDialog.Builder(this).setTitle(R.string.sys_opt).setMessage(R.string.sys_opt_confirm)
@@ -529,6 +529,21 @@ public final class PageActivity extends Activity {
                         Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    /**
+     * 4.3 (BUGS 254): a pipa_port job (global key 1 = request, 2 = running) that does not end. The service limits each
+     * job (logs 5 min, SAU 2 min, dexopt 1 h) and clears a stuck one, but a service that does not run cannot: Reset
+     * sets the key to 0, so the row is free and a new request can go.
+     */
+    private void jobBusy(String key, int running) {
+        new AlertDialog.Builder(this).setMessage(getString(running) + "\n\n" + getString(R.string.job_stuck))
+                .setPositiveButton(R.string.job_wait, null)
+                .setNeutralButton(R.string.job_reset, (d, w) -> {
+                    if (!Status.putGlobal(this, key, 0))
+                        Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+                })
+                .show();
     }
 
     private void reboot() {
@@ -546,16 +561,16 @@ public final class PageActivity extends Activity {
         }
     }
 
-    /** the values the port ships with (service.sh first-boot defaults, 5t / beta7.1) */
+    /** the values the port ships with (service.sh first-boot defaults, 5t / beta7.1; d9: Rich + live blur) */
     private void resetFx() {
         new AlertDialog.Builder(this).setTitle(R.string.fx_reset).setMessage(R.string.fx_reset_confirm)
                 .setPositiveButton(R.string.fx_reset_do, (d, w) -> {
-                    Status.putGlobal(this, "pipa_anim_level", 3);
+                    Status.putGlobal(this, "pipa_anim_level", 2);
                     setScales(1f);
                     putSys("system_material_blur_enable", 1);
                     putSys("system_material_stroke_enable", 1);
                     putSys("animationBlurrySwitch", 0);
-                    Status.putGlobal(this, "pipa_live_blur", 0);
+                    Status.putGlobal(this, "pipa_live_blur", 1);
                     Status.putGlobal(this, "disable_window_blurs", 1);
                     for (Runnable r : fxRefresh) r.run();
                     // 8s (user): no automatic restart; Apply (status bar + home screen) or Reboot (everywhere)
@@ -1082,7 +1097,11 @@ public final class PageActivity extends Activity {
     private void sotaTap() {
         if (!sotaBusy && sotaApps != null && !sotaApps.isEmpty()) { sotaAsk(sotaApps); return; }
         int sau = Settings.Global.getInt(getContentResolver(), "pipa_sau", 0);
-        if (sotaBusy || sau == 1 || sau == 2) {
+        if (!sotaBusy && (sau == 1 || sau == 2)) {   // 4.3 (BUGS 254): only the service part runs -> offer a reset
+            jobBusy("pipa_sau", R.string.sau_running);
+            return;
+        }
+        if (sotaBusy) {
             Toast.makeText(this, sotaLive == null ? getString(R.string.sau_running) : sotaLive, Toast.LENGTH_SHORT).show();
             return;
         }

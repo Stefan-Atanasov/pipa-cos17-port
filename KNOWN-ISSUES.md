@@ -1,23 +1,36 @@
 # Known issues
 
-This document lists the known problems of the public release **v11** (2026-12-03, PC package and full update over the air; ROM pt204 = steps b1-b8 on OPPO C.09 17.0.1.201: OPPO app updates, Recents fix, home gesture after a clean install, security update November 2026, Pipa Helper 4.2; kernel walt-hi18), **v10.4** (2026-12-02, over-the-air update of v10 to v10.3; ROM pt195 = steps a5-a9: root modules paused over the update, Theme Store fixes, Pipa Helper 4.1; kernel walt-hi18), **v10.3** (2026-11-29, over the air, and PC package of 2026-11-30; ROM
+This document lists the known problems of the public release **v12** (2026-12-10, PC package and update over the air; ROM pt220 = steps b9-da on OPPO C.09: touch 180 per second at 90 Hz, smoothness work, fewer background crashes; kernel walt-hi19x), **v11** (2026-12-03, PC package and full update over the air; ROM pt204 = steps b1-b8 on OPPO C.09 17.0.1.201: OPPO app updates, Recents fix, home gesture after a clean install, security update November 2026, Pipa Helper 4.2; kernel walt-hi18), **v10.4** (2026-12-02, over-the-air update of v10 to v10.3; ROM pt195 = steps a5-a9: root modules paused over the update, Theme Store fixes, Pipa Helper 4.1; kernel walt-hi18), **v10.3** (2026-11-29, over the air, and PC package of 2026-11-30; ROM
 pt192 = steps 9z-a4: Theme Store with any account, Mi Canvas, volume panel right, Pipa Helper 4.0; kernel walt-hi18: touchpad of the keyboard cover), **v10.2** (2026-11-28; pt189 = step 9y: Theme Store and Music, Pipa Helper 3.9), **v10.1** (2026-11-27; pt183 = steps 9v + 9w) and **v10** (ROM `port.sh` up to
 step 9u = pt180 + kernel walt-hi17, donor C.07; v9.3 = step 8u, pt151 + walt-hi15; v9.2 = step 8s, pt150 + walt-hi13; v9.1 = step 8c, pt132 + walt-hi9; v9 = first stable, step 7x = pt128). The known issues of v9 to v9.3 apply to v10 unless this list says they are fixed. What changed since beta7.1: [CHANGELOG.md](CHANGELOG.md); full notes:
 [RELEASE-NOTES.md](RELEASE-NOTES.md).
-GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-03.
+GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-10.
 
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
 
-## Known issues in v11
+## Known issues in v12
 
-- **Going back after v11 needs a clean install (BUGS 249).** v11 raises the Android security patch level
+- **Bluetooth calls (BUGS 285):** the call sound works now, but the volume keys do not change the call volume, and
+  the other person may hear a slight echo (no echo canceller on this audio path yet). OPPO phones with O+ Connect use
+  the Wi-Fi call relay, as before.
+- **Unlock with the big home-screen clock can stutter (BUGS 286).** OPPO's unlock animation moves the lock-screen
+  clock into the big clock widget on the home screen; the GPU is fully busy for about 0.6 s. Without that widget,
+  unlock runs at full speed.
+- **Rich animations + live blur are on after the update to v12** (new default, once). If you prefer the lighter look:
+  Pipa Helper > Effects > Animation style: Smooth, and Live blur off, then Apply.
+
+## Known issues in v12 (and v11)
+
+- **Going back to v10.x after v11 or v12 needs a clean install (BUGS 249).** v11 raises the Android security patch level
   (November 1, 2026). The key store of the tablet follows it, so v10.x cannot open the data after a v11 start. If you
   flash v10.x with "keep data", the tablet stays at the Mi logo for some minutes and then starts TWRP. Fix: flash v11
   again with "keep data" (the data is still there; if TWRP starts once more, choose Reboot > System), or flash v10.x
   with a clean install (`2`, then `ERASE`).
-- **The update to v11 is a full update (about 6.3 GB).** v11 has a new OPPO system, so there is no small update. Use
-  Wi-Fi. The first start after the update is long.
+- **Update size.** From v11 to v12 the update is small (about 115 MB). From v10.x it is the full update (about 7.2 GB,
+  new OPPO system): use Wi-Fi. The first start after a full update is long.
+- **Touch at 120 Hz and 144 Hz stays at 120 and 144 reports per second.** Only the 90 Hz mode has room for two touch
+  scans per frame (180 per second). Tested and analysed in the touch firmware: more is not possible on this panel (BUGS 287).
 - **SOTA version in Settings appears after the first OPPO app update check.** Pipa Helper > System > Updates > OPPO
   app updates. When all OPPO apps are at the server level (or after Install), Settings > About device > Version shows
   the row.

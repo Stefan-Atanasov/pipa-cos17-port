@@ -1,0 +1,2 @@
+; pipa port c8 (BUGS 271): pipa_port.rc writes cpu7 core_ctl/min_cpus (screen on 1, off 0); init was denied write
+(allow init sysfs_devices_system_cpu (file (open write)))

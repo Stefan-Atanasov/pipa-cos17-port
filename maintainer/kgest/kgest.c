@@ -1,7 +1,8 @@
 /* kgest: finger-like taps and swipes through the touchscreen's kernel input device, so the kernel's input handlers
  * and InputReader see a real touch (unlike `input swipe`, which is injected above the kernel).
  *   kgest tap X Y                    (display pixels, landscape rotation 90, like ktap.sh)
- *   kgest swipe X1 Y1 X2 Y2 MS       (moves every 4 ms ~ 240 Hz touch report rate, ease-out like a fling)
+ *   kgest swipe X1 Y1 X2 Y2 MS       (ease-out like a fling; one move per touch report: KGEST_RATE_HZ, default 120 =
+ *                                     pipa finger rate in 60/120 Hz mode, 144 in 144 mode; 240 only with the pen)
  *   kgest pinch N CX CY R1 R2 MS     (N fingers 2-5 on a circle around CX CY, radius R1 -> R2: R2 < R1 = squeeze;
  *                                     all down in one frame, rest KGEST_HOLD_MS (80) like a hand, then move)
  * Device: $KTAP_DEV, else the event node named NVTCapacitiveTouchScreen (panel 1800x2880 px, 10 units/px). The event
@@ -79,11 +80,13 @@ int main(int argc, char **argv)
 	}
 	if (argc == 7 && !strcmp(argv[1], "swipe")) {
 		int x1 = atoi(argv[2]), y1 = atoi(argv[3]), x2 = atoi(argv[4]), y2 = atoi(argv[5]);
-		int ms = atoi(argv[6]), n = ms / 4 > 1 ? ms / 4 : 1;
+		int hz = getenv("KGEST_RATE_HZ") ? atoi(getenv("KGEST_RATE_HZ")) : 120;
+		long step = 1000000L / (hz > 0 ? hz : 120);
+		int ms = atoi(argv[6]), n = ms * 1000L / step > 1 ? (int)(ms * 1000L / step) : 1;
 		down(x1, y1);
 		for (int i = 1; i <= n; i++) {
 			double t = (double)i / n, f = 1 - (1 - t) * (1 - t);	/* ease-out */
-			sleep_us(4000);
+			sleep_us(step);
 			pos(x1 + (int)((x2 - x1) * f), y1 + (int)((y2 - y1) * f));
 			ev(EV_SYN, SYN_REPORT, 0);
 		}
