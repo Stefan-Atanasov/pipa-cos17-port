@@ -120,8 +120,8 @@ correct.
 | Check | Expected result |
 |---|---|
 | SELinux | `getenforce` shows `Enforcing`. |
-| Subsystem HALs | `service list | grep -i subsys` shows `ISubsys/default` and `ISubsysRadio/slot1`. |
-| Face HAL | `service list | grep IFace` shows the HAL. |
+| Subsystem HALs | `service list \| grep -i subsys` shows `ISubsys/default` and `ISubsysRadio/slot1`. |
+| Face HAL | `service list \| grep IFace` shows the HAL. |
 | Keyboard daemon | `pgrep xiaomi-keyboard` is empty without the keyboard case. |
 | Colours and brightness | Natural and Vivid are different. Minimum brightness is about 1 nit. Auto-brightness changes. |
 | Audio | Left and right are correct in rotation 270. USB DAC volume has steps. |

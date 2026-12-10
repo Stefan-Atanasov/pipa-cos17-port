@@ -3,8 +3,7 @@
 This document gives the procedures to build, flash and roll back the ROM and the kernel. It also gives the
 procedure to make a release package. For the parts of the ROM, refer to [ARCHITECTURE.md](ARCHITECTURE.md).
 
-The public release **v12.1** (2026-12-10, over the air; PC package v12) is a `port.sh` run with the default options on the donor C.09 (last active
-step dj, build pt227, kernel `walt-hi20a`; v12 ended at da, pt220, `walt-hi19x`; v11 ended at b8, pt204; v10.4 ended at a9, pt195 (donor C.07); v10.3 ended at a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v) and kernel `walt-hi18`. The PC package v10.3 (2026-11-30) is the same build (pt192 + `walt-hi18`). The PC package v10 was the same run up to step 9u (pt180). v9.3 was the same run up to step 8u (pt151, `walt-hi15`); v9.2 was the same run up to step 8s (pt150, `walt-hi13`); v9.1 was the same run up to step 8c (pt132, `walt-hi9`); v9 up to step 7x (pt128).
+The public release **v12.1** (2026-12-10, over the air; PC package v12) is a `port.sh` run with the default options on the donor C.09 (last active step dj, build pt227, kernel `walt-hi20a`). The previous release v12 ended at step da (pt220, `walt-hi19x`). Older releases: see [CHANGELOG.md](CHANGELOG.md).
 
 NOTE: The scripts were made and tested on one PC (the maintainer's). Section 1.4 tells how they find their folders.
 

@@ -1,9 +1,8 @@
 # Known issues
 
-This document lists the known problems of the public release **v12.1** (2026-12-10, update over the air from v12 and v11; ROM pt227 = steps db-dj: Screen resolution Low, no app-open freeze, High performance mode, Bluetooth call echo fix, Pipa Helper 4.5; kernel walt-hi20a), **v12** (2026-12-10, PC package and update over the air; ROM pt220 = steps b9-da on OPPO C.09: touch 180 per second at 90 Hz, smoothness work, fewer background crashes; kernel walt-hi19x), **v11** (2026-12-03, PC package and full update over the air; ROM pt204 = steps b1-b8 on OPPO C.09 17.0.1.201: OPPO app updates, Recents fix, home gesture after a clean install, security update November 2026, Pipa Helper 4.2; kernel walt-hi18), **v10.4** (2026-12-02, over-the-air update of v10 to v10.3; ROM pt195 = steps a5-a9: root modules paused over the update, Theme Store fixes, Pipa Helper 4.1; kernel walt-hi18), **v10.3** (2026-11-29, over the air, and PC package of 2026-11-30; ROM
-pt192 = steps 9z-a4: Theme Store with any account, Mi Canvas, volume panel right, Pipa Helper 4.0; kernel walt-hi18: touchpad of the keyboard cover), **v10.2** (2026-11-28; pt189 = step 9y: Theme Store and Music, Pipa Helper 3.9), **v10.1** (2026-11-27; pt183 = steps 9v + 9w) and **v10** (ROM `port.sh` up to
-step 9u = pt180 + kernel walt-hi17, donor C.07; v9.3 = step 8u, pt151 + walt-hi15; v9.2 = step 8s, pt150 + walt-hi13; v9.1 = step 8c, pt132 + walt-hi9; v9 = first stable, step 7x = pt128). The known issues of v9 to v9.3 apply to v10 unless this list says they are fixed. What changed since beta7.1: [CHANGELOG.md](CHANGELOG.md); full notes:
-[RELEASE-NOTES.md](RELEASE-NOTES.md).
+This document lists the known problems of the public release **v12.1** (2026-12-10, update over the air from v12 and v11; ROM pt227, kernel walt-hi20a, Pipa Helper 4.5) and of the PC package **v12** (2026-12-10, ROM pt220, kernel walt-hi19x).
+The known issues of older releases apply unless this list says they are fixed. Older releases: see [CHANGELOG.md](CHANGELOG.md). Full notes: [RELEASE-NOTES.md](RELEASE-NOTES.md).
+
 GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-10.
 
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
@@ -41,7 +40,7 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
   app updates. When all OPPO apps are at the server level (or after Install), Settings > About device > Version shows
   the row.
 
-## Known issues in v10
+## Known issues in v10 and older
 
 - **Theme Store says "region mismatch" and shows "No Data" (v10.2, BUGS 232): fixed in v10.3.** On v10.2: sign out of
   the OPPO account, or install v10.3. On v10.3 a Theme Store update from the App Market brings the problem back:
@@ -105,7 +104,7 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
   into the kernel. A kernel without root is planned for a later release.
 - **Time zone after a clean install:** the tablet starts on China time (UTC+8). The automatic time zone needs a SIM
   card, so set it once: Settings > search "Date & time" > turn off the automatic time zone > choose your region.
-- **Cast to TV (Miracast):** fixed on Windows; please test with a TV and report.
+- **Cast to TV (Miracast):** fixed on Windows; please test with a TV and report. A tester saw coloured noise on the TV (Settings > Device connection > TV); screen recording works. A log of a cast is needed.
 - **Location:** one tester reported that location did not work in any app on beta8. v9 fixes the provider choice
   (see above). If location still fails, send a log.
 - **RAM in heavy games:** in BGMI and Racing Master with less than 1 GB free, frames drop and sound can cut. Tested on
@@ -122,10 +121,10 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 - **Wi-Fi:** it sometimes does not turn on. Reboot the tablet. If the notification "Wi-Fi problem logged" shows, tap it and collect the logs (Pipa Helper > System > Collect logs).
 - **Smart charging:** the 80 % hold needs ColorOS's sleep prediction, which trains only after several nights without
   a reboot. The fixed charging limit works.
-- **Navigation bar:** some apps draw content behind it.
+- **Navigation bar:** some apps draw content behind it. Device dumps from an affected app are necessary.
 - **HeyTap:** this CN ROM and global OPPO/OnePlus phones use separate account servers.
-- **Play Integrity:** only BASIC integrity. No keybox is included.
-- **Find My Device** (it cannot be switched on) and **cloud password sync** are not available.
+- **Play Integrity:** only BASIC integrity (unlocked bootloader). Apps that need DEVICE integrity do not work. No keybox is included. Public keyboxes were rejected in a test on 2026-10-30.
+- **Find My Device** (it cannot be switched on) and **cloud password sync** are not available. They need OPPO secure storage (RPMB/TEE) that the Xiaomi hardware does not have. Find My Device stays in the ROM because the setup wizard needs it.
 - **USB-C monitor:** colours on the monitor are a bit warm.
 - Open reports that could not be reproduced: silent microphone recordings, recorder stutter, striped picture in screen sharing.
 - Public list: https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/KNOWN-ISSUES.md
@@ -172,7 +171,28 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
   on a back swipe with the keyboard open (BUGS 157); no sound in video recording of third-party camera apps
   (BUGS 159); "Device environment not secure" at HeyTap sign-in (BUGS 160); no app updates for built-in OPPO apps (BUGS 161).
 
-## For users
+## Older problems, still open
+
+| Problem | Symptom | Workaround | Status |
+|---|---|---|---|
+| Screen lock after a clean flash | You cannot set a PIN, pattern or password: "Screen lock was already changed. Try again with the new screen lock." Face unlock then also does not work. Probably when the tablet came from another ROM with a screen lock. | `adb reboot bootloader`, `fastboot erase frp`, `fastboot reboot`. Your data stays. | Cause: `frp` keeps the screen lock of the old ROM. Fixed: the beta6 package from 2026-10-30, 17:00 erases `frp` in a clean flash. The first beta6 download does not: use the `beta6-frpfix` zip or the workaround. The workaround worked on beta4 (maintainer); a beta6 user report (2026-10-30) waits for a result. |
+| Video apps | Some video apps show a black picture after you leave and open them again. | Restart the app. | Open. Not reproduced on the development build. Steps to reproduce are necessary. |
+| Microphone | Some recordings have no audio ("sometimes"). | None. | Open. Not reproduced. Steps to reproduce are necessary. |
+| Keyboard case as touchpad | A tester reports that the keyboard case shows as a touchpad. | - | Open: `dumpsys input` with the keyboard attached is needed. |
+| Pen page | Settings → Stylus (OPPO pen page) shows the Xiaomi pen as "disconnected". | None necessary: the pen works. | By design (OPPO pen protocol). |
+| Keyboard case | Attach, detach and the auto-off when you fold the keyboard behind the tablet are not tested on beta6. | None. | Not tested (no tester). |
+| Dual boot with Linux | Linux cannot read the internal storage (it is encrypted). Pipa Helper does not install updates when `boot_a` holds Linux or UEFI ("boot slot a holds another system"): the update would overwrite it. | Use a shared drive or the network, or the experimental `v9.3-noenc` package. Update with the PC package v11 and answer `1` (keep data): it writes boot and dtbo only to slot B. | See [DUALBOOT-LINUX.md](DUALBOOT-LINUX.md). `beta7.1-noenc`: clean flash only (it erases all data); not tested by a user yet. Do not update between `beta7.1` and `beta7.1-noenc` with "keep data". Data on the tablet has no encryption. |
+| Pen back button | It no longer takes a screenshot. | None necessary: it is the standard second stylus button now (apps decide what it does). | Changed on purpose in beta6. |
+| Network sharing with a phone | The tablet does not use the phone's network while Wi-Fi is connected. | Turn Wi-Fi off. After a reboot, if the phone's SIM does not show, turn the sharing off and on in the phone link once. | Normal Android behaviour (mobile data only without Wi-Fi). Works: tested 2026-10-30. |
+| Game Assistant latency | Game Assistant shows about 200 ms network latency. | None necessary. | It measures to a server in China; the network is not slow. |
+| OPPO earbuds | No pop-up when you open the earbuds case. | Install the OPPO wireless earbuds app from the OPPO store and keep it. | Workaround from a user (2026-11-02). |
+| Sounds while charging | At a low battery level (1-20 %), while gaming and charging, some sounds play. | None. | Open, cause not confirmed. Step 4w removes one candidate (bypass cap/charge switching at 14/15 %). Also seen: a wall charger connects two times in 0.6 s at plug-in. Please send the time, the battery level, a screen recording with sound and a bug report. |
+| Screen share | A striped picture during screen sharing (seen twice). | Stop and start the share. | Open, not reproduced. |
+| Monitor sound | No sound on a monitor without speakers. | Use the tablet speakers or headphones. | Android sends the sound to the USB-C monitor. |
+| KernelSU modules | A module that replaces system files does nothing. | Script modules and `system.prop` work. | SukiSU 4.3 needs a metamodule for file overlays; none is included. `sepolicy.rule` modules are not tested. |
+| Flash script stops: "Failed to set slot B" | The bootloader sometimes reports no slots. | `fastboot reboot bootloader`, then start the script again. Nothing was written. | Seen two times on the maintainer's tablet. |
+
+## Fixed in older releases (history)
 
 ### Fixed after beta7.2 (the beta8 tester zip had these; they are in v9)
 
@@ -253,39 +273,6 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 | The pen is ready only up to 5 s after screen-on. | 3n: about 1 s. |
 | Netflix plays only in SD (Widevine L3). | 3o: Netflix sees a Pixel 6 and gets Widevine L1 (probe). HD playback is not confirmed yet. If Netflix was installed before, clear its app data one time. |
 | Google Photos has no free original-quality backup. | 3o + 3p: Google Photos sees an original Pixel XL (free unlimited original quality). |
-
-### Open
-
-| Problem | Symptom | Workaround | Status |
-|---|---|---|---|
-| Screen lock after a clean flash | You cannot set a PIN, pattern or password: "Screen lock was already changed. Try again with the new screen lock." Face unlock then also does not work. Probably when the tablet came from another ROM with a screen lock. | `adb reboot bootloader`, `fastboot erase frp`, `fastboot reboot`. Your data stays. | Cause: `frp` keeps the screen lock of the old ROM. Fixed: the beta6 package from 2026-10-30, 17:00 erases `frp` in a clean flash. The first beta6 download does not: use the `beta6-frpfix` zip or the workaround. The workaround worked on beta4 (maintainer); a beta6 user report (2026-10-30) waits for a result. |
-| Wi-Fi start | Wi-Fi sometimes does not turn on. | Reboot the tablet. | Open. No recovery path in the driver configuration. |
-| Navigation bar | Some apps draw a part of the screen behind the navigation bar. | None. | Open. Device dumps from an affected app are necessary. |
-| Video apps | Some video apps show a black picture after you leave and open them again. | Restart the app. | Open. Not reproduced on the development build. Steps to reproduce are necessary. |
-| Microphone | Some recordings have no audio ("sometimes"). | None. | Open. Not reproduced. Steps to reproduce are necessary. |
-| Call sharing echo | Fixed in beta7.2 (5w). In the first seconds of a call some echo can remain. | - | Fixed. |
-| Cast to TV (Miracast) | A tester sees coloured noise on the TV (Settings > Device connection > TV). Screen recording works. | - | Open: a log of a cast is needed. |
-| Keyboard case as touchpad | A tester reports that the keyboard case shows as a touchpad. | - | Open: `dumpsys input` with the keyboard attached is needed. |
-| Pen page | Settings → Stylus (OPPO pen page) shows the Xiaomi pen as "disconnected". | None necessary: the pen works. | By design (OPPO pen protocol). |
-| Keyboard case | Attach, detach and the auto-off when you fold the keyboard behind the tablet are not tested on beta6. | None. | Not tested (no tester). |
-| Play Integrity | Only BASIC integrity (unlocked bootloader). Apps that need DEVICE integrity do not work. | None. DEVICE needs a keybox that Google accepts; public keyboxes were rejected in a test on 2026-10-30. | By design. |
-| Dual boot with Linux | Linux cannot read the internal storage (it is encrypted). Pipa Helper does not install updates when `boot_a` holds Linux or UEFI ("boot slot a holds another system"): the update would overwrite it. | Use a shared drive or the network, or the experimental `v9.3-noenc` package. Update with the PC package v11 and answer `1` (keep data): it writes boot and dtbo only to slot B. | See [DUALBOOT-LINUX.md](DUALBOOT-LINUX.md). `beta7.1-noenc`: clean flash only (it erases all data); not tested by a user yet. Do not update between `beta7.1` and `beta7.1-noenc` with "keep data". Data on the tablet has no encryption. |
-| Pen back button | It no longer takes a screenshot. | None necessary: it is the standard second stylus button now (apps decide what it does). | Changed on purpose in beta6. |
-| Network sharing with a phone | The tablet does not use the phone's network while Wi-Fi is connected. | Turn Wi-Fi off. After a reboot, if the phone's SIM does not show, turn the sharing off and on in the phone link once. | Normal Android behaviour (mobile data only without Wi-Fi). Works: tested 2026-10-30. |
-| Game Assistant latency | Game Assistant shows about 200 ms network latency. | None necessary. | It measures to a server in China; the network is not slow. |
-| HeyTap account login | Before v9.2: "Device environment not secure" at sign-in or sign-up. | Update to v9.2 or later (MSP 2.3.0 in the ROM). Use the phone number of your existing account: it logs in. | Fixed in v9.2 (BUGS 160). |
-| HeyTap account | A ColorOS CN tablet and a global OPPO/OnePlus phone show as two different accounts. | None. | By design: CN and global HeyTap are separate servers. |
-| OPPO earbuds | No pop-up when you open the earbuds case. | Install the OPPO wireless earbuds app from the OPPO store and keep it. | Workaround from a user (2026-11-02). |
-| Sounds while charging | At a low battery level (1-20 %), while gaming and charging, some sounds play. | None. | Open, cause not confirmed. Step 4w removes one candidate (bypass cap/charge switching at 14/15 %). Also seen: a wall charger connects two times in 0.6 s at plug-in. Please send the time, the battery level, a screen recording with sound and a bug report. |
-
-| Refresh rate | The panel stayed at 120 Hz on a static screen once. | Reboot. | Open, cause unknown (seen once). |
-| Smart charging | The 80 % hold does not start. | Use the fixed charging limit. | ColorOS needs several nights without a reboot to train its sleep prediction (DeepThinker). |
-| Screen share | A striped picture during screen sharing (seen twice). | Stop and start the share. | Open, not reproduced. |
-| USB-C monitor colours | The monitor looks a bit warm. | None. | By design: the tablet's colour correction applies to all screens. |
-| Monitor sound | No sound on a monitor without speakers. | Use the tablet speakers or headphones. | Android sends the sound to the USB-C monitor. |
-| Find My Device, cloud password sync | Not available. | None. | They need OPPO secure storage (RPMB/TEE) that the Xiaomi hardware does not have. Find My Device stays in the ROM because the setup wizard needs it, but it cannot be switched on. |
-| KernelSU modules | A module that replaces system files does nothing. | Script modules and `system.prop` work. | SukiSU 4.3 needs a metamodule for file overlays; none is included. `sepolicy.rule` modules are not tested. |
-| Flash script stops: "Failed to set slot B" | The bootloader sometimes reports no slots. | `fastboot reboot bootloader`, then start the script again. Nothing was written. | Seen two times on the maintainer's tablet. |
 
 ## For maintainers
 

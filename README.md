@@ -13,13 +13,14 @@ build. The main build is one command, `maintainer/port/port.sh`.
 |---|---|
 | Device | Xiaomi Pad 6 (`pipa`), SM8250 / SD870. Tested on one 8 GB tablet. Other models are not supported. |
 | ROM | ColorOS 17 (Android 17) |
-| Current release | **v12.1** (2026-12-10, over the air from v12 and v11 in Pipa Helper > System > Updates: Screen resolution Low (80 %) with its fixes, no app-open freeze (kernel `walt-hi20a`), High performance mode boosts, no echo in Bluetooth calls, Pipa Helper 4.5 Install from file; ROM pt227, steps db-dj; no new PC package: clean installs flash v12, then update). **v12** (2026-12-10: touch 180 reports per second at 90 Hz (touch firmware v25 from stock HyperOS), smoother animations (SurfaceFlinger timing, early present, big cores; default look Rich animations + live blur), fewer background crashes, Bluetooth call audio fixes; ROM pt220, steps b9-da, kernel `walt-hi19x`. Update over the air in Pipa Helper > System > Updates: from v11 about 115 MB, from v10.x the full update (about 7.2 GB); or PC package v12). **v11** (2026-12-03: OPPO system 17.0.1.201 (C.09) with the launcher hotfix, Android security update November 1, 2026, OPPO app updates in Pipa Helper 4.2 and the SOTA version in Settings, floating windows in Recents fixed, home gesture right after a clean install; ROM pt204, steps b1-b8. Full update over the air from v10 to v10.4 (about 6.3 GB) in Pipa Helper > System > Updates, or PC package v11. Going back to v10.x after v11 or v12 needs a clean install). **v10.4** (2026-12-02, over the air from v10 to v10.3 in Pipa Helper > System > Updates: root modules no longer freeze the first start after an update (turned off until the update is finished, then on again), Theme Store fixes (phone mobile-data sharing, "Install" loop), clearer update dialog and custom device identity per app in Pipa Helper 4.1, longer logs; ROM pt195, steps a5-a9; PC package stays v10.3). **v10.3** (2026-11-29, over the air from v10, v10.1 and v10.2 in Pipa Helper > System > Updates: Theme Store with any OPPO account, Mi Canvas included, volume panel on the right, USB-C monitor Extend / Mirror setting in Pipa Helper 4.0, no OPPO usage statistics and no ad services; ROM pt192, steps 9z-a4; PC package v10.3 (2026-11-30) for clean installs, updates from v9.x and Linux dual boot). **v10.2** (2026-11-28, over the air from v10 and v10.1 in Pipa Helper > System > Updates: Theme Store and OPPO Music back, "Check OPPO app updates" and update notifications in Pipa Helper 3.9; ROM pt189, step 9y; no new PC package: clean installs flash v10, then update). **v10.1** (2026-11-27, over the air from v10 in Pipa Helper > System > Updates: full OPPO tablet multi-window, up to 4 floating windows (5 with a smaller Display size) and the four-finger gestures, Recents with floating windows fixed, update check from Settings > About device; ROM pt183, steps 9v + 9w, Pipa Helper 3.8; no new PC package: clean installs flash v10, then update). **v10** (2026-11-27: updates without a PC in Pipa Helper, smoother unlock and wake, up to 4 floating windows, no more warm tablet with a second user, pen buttons in Notein and StarNote, hotspot 5 GHz and dual Wi-Fi; update from v9, v9.1, v9.2 or v9.3 with "keep data". v10 is the base for the over-the-air updates): `port.sh` default build (last step 9u, pt180) + kernel `walt-hi17` (SukiSU Nova 3.0.0), Pipa Helper 3.7. Download: https://sourceforge.net/projects/pipa-cos17-port/files/Releases/ (also Google Drive, Pixeldrain and Gofile: [DOWNLOADS.md](DOWNLOADS.md)). Notes: [RELEASE-NOTES.md](RELEASE-NOTES.md), changelog since beta7.1: [CHANGELOG.md](CHANGELOG.md). |
+| Current release | **v12.1** (2026-12-10), update over the air from v12 and v11 in Pipa Helper > System > Updates. Screen resolution Low (80 %), no app-open freeze (kernel `walt-hi20a`), High performance mode boosts, no echo in Bluetooth calls, Pipa Helper 4.5 (Install from file). ROM pt227. No new PC package: for a clean install flash v12, then update. Download: [SourceForge](https://sourceforge.net/projects/pipa-cos17-port/files/Releases/) and [DOWNLOADS.md](DOWNLOADS.md). Details: [RELEASE-NOTES.md](RELEASE-NOTES.md). |
+| PC package | **v12** (2026-12-10, ROM pt220, kernel `walt-hi19x`): touch 180 reports per second at 90 Hz, smoother animations, fewer background crashes, Bluetooth call audio fixes. For clean installs, updates from v9.x, v10.x and v11, and Linux dual boot. |
+| Older releases | v11 (2026-12-03, pt204, `walt-hi18`, OPPO system C.09). Going back to v10.x after v11 or v12 needs a clean install. All older releases: see [CHANGELOG.md](CHANGELOG.md). |
 | Next | No build in progress. Ideas and open items: WebRTC noise suppression for calls, dock-drag and setup-wizard layout items (see [BUGS.md](BUGS.md)). |
-| Experimental | `v12-noenc` (2026-12-10, based on v12; older: v11-noenc, v9.3-noenc; there is no v10-noenc): v12 without `/data` encryption, for Linux dual boot (step 3x). Not booted by the maintainer. Clean flash only (`2`, then `ERASE`); no updates over the air. Links: [DOWNLOADS.md](DOWNLOADS.md). |
-| Previous releases | v9.3 (2026-11-21, pt151 + `walt-hi15`, pen buttons in StarNotes, 32-bit apps), v9.2 (2026-11-21, pt150 + `walt-hi13`), v9.1 (2026-11-19, pt132 + `walt-hi9`, audio hotfix), v9 (2026-11-18, pt128 + `walt-hi9`, first stable), beta7.2 (2026-11-06, pt68 + `walt-r17`, root SukiSU-Ultra v4.3.0-r1), beta7.1 (2026-11-05), beta6 (2026-10-30). beta7 was withdrawn (grey screen after a clean flash). beta 8 was a tester zip only (pt81 + r17), never a release. |
+| Experimental | `v12-noenc` (2026-12-10): v12 without `/data` encryption, for Linux dual boot. Not booted by the maintainer. Clean flash only (`2`, then `ERASE`); no updates over the air. Links: [DOWNLOADS.md](DOWNLOADS.md). |
 | Donor (system side) | OPPO Pad Mini OPD2515 `17.0.1.201(CN01)` (C.09, security patch 2026-11-01) with the launcher hotfix Patch01; v10 to v10.4: `17.0.0.104(CN01)` (C.07, 2026-09-01) |
 | Device side | pipa `vendor`, `odm` and firmware from the original beta4 release |
-| Kernel | Own kernel (Linux 4.19.325), separate repository. `walt-hi20a` (v12.1; hi19z: input boost timer set up at boot; hi20a: per-process memory reclaim gives the app memory lock back at once, no app-open freeze of up to 1 s), `walt-hi19x` (v12; hi19x: touch firmware v25 = 180 touch reports per second at 90 Hz, faster refresh rate switches) and `walt-hi18` (v10.3, v10.4 and v11; hi18: touchpad of the keyboard cover): SukiSU Nova 3.0.0 (builtin), susfs, OPPO memory (hybridswap), touch and display fixes (hi10: display clock for every refresh rate change, no white flash; hi11: keyboard Caps Lock LED; hi14/hi15: pen buttons in StarNotes and drawing apps; hi16: pen buttons in Notein and StarNote as on HyperOS; hi17: no short stutter after a wake). |
+| Kernel | Own kernel (Linux 4.19.325), separate repository. Shipped: `walt-hi20a` (v12.1), `walt-hi19x` (v12). SukiSU Nova (builtin), susfs, OPPO memory (hybridswap), touch and display fixes. Details: [KERNEL.md](KERNEL.md). |
 | Original port | 梦归zzz (beta4) |
 | Maintainer | Stefan-Atanasov |
 
@@ -29,10 +30,10 @@ build. The main build is one command, `maintainer/port/port.sh`.
 
 - **All links in one page (to share):** [DOWNLOADS.md](DOWNLOADS.md)
 - **Builds (SourceForge, recommended):** https://sourceforge.net/projects/pipa-cos17-port/files/Releases/ (one folder per release, e.g. `v12/`)
-- **v12 PC package on Pixeldrain (fast):** https://pixeldrain.com/u/GzDBs7jc (v12.1 is an update over the air on top: Pipa Helper > System > Updates)
+- **v12 PC package on Pixeldrain (fast):** https://pixeldrain.com/u/GzDBs7jc (v12.1 is an update over the air on top)
 - **v12-noenc (experimental, no /data encryption, clean install only):** https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v12/ColorOS17-Port-pipa-v12-noenc-20261210.7z/download (Pixeldrain https://pixeldrain.com/u/mo32faVU)
 - **Builds (Google Drive mirror):** https://drive.google.com/drive/folders/1Kd7b5rWhc0WC5Io_fCQKGUZ7yncnyech?usp=sharing
-- **Modules: none needed.** v10 has everything built in: root (SukiSU Nova), the Dolby speaker EQ, pen input always on for pens without Bluetooth (Pipa Helper > Pen) and all fixes. Do not install old pipa modules or performance modules (Uperf and similar): they fight the ColorOS settings, and we cannot help with bugs that they cause. **Optional:** `pipa-susfs-v1.0.zip` (in the package `extras/` and in the Drive folder `modules/`): root hiding with the kernel susfs (hides `/data/adb`, module mounts and SELinux log traces from apps). The Drive modules `pipa-dolby-speaker-eq-module` and `pipa-pen-always-on-module` are only for beta7.x; the EQ module refuses to install on newer builds.
+- **Modules: none needed.** The ROM has everything built in: root (SukiSU Nova), the Dolby speaker EQ, pen input always on for pens without Bluetooth (Pipa Helper > Pen) and all fixes. Do not install old pipa modules or performance modules (Uperf and similar): they fight the ColorOS settings, and we cannot help with bugs that they cause. **Optional:** `pipa-susfs-v1.0.zip` (in the package `extras/` and in the Drive folder `modules/`): root hiding with the kernel susfs (hides `/data/adb`, module mounts and SELinux log traces from apps). The Drive modules `pipa-dolby-speaker-eq-module` and `pipa-pen-always-on-module` are only for beta7.x; the EQ module refuses to install on newer builds.
 - **Support group:** https://t.me/cosforpipa
 
 Screenshots of the ROM and Pipa Helper (v9.2): https://drive.google.com/drive/folders/1StUhuz_dL07ydvdHJ1SriYAR-_zObTJ5
@@ -40,8 +41,8 @@ Screenshots of the ROM and Pipa Helper (v9.2): https://drive.google.com/drive/fo
 The package `ColorOS17-Port-pipa-v12-20261210.7z` has `FlashLinux.sh`, `FlashWindows.bat` and `FlashMac.sh` (macOS; a user flashed with it successfully, 2026-11-20), and `extras/pipa-susfs-v1.0.zip`. Read `RELEASE-NOTES.md` and `README-FLASH.txt` in the package
 first. The flash script asks one question:
 
-- `1` (Update): keep your apps and data. Use it for an update from an older version of this port (v9.x, beta7.2,
-  beta7.1, beta7, beta6).
+- `1` (Update): keep your apps and data. Use it for an update from an older version of this port (v12, v11, v10.x,
+  v9.x, beta7.x, beta6).
 - `2` (Clean install): **all data on the tablet is erased** (the script asks you to type `ERASE`). Use it for the first
   install and when you come from a different ROM (HyperOS, crDroid, LineageOS, other ports). You do not need to flash
   HyperOS first: the package has the full HyperOS 2 firmware for pipa.
@@ -66,8 +67,14 @@ write the firmware (bootloader, modem, `vbmeta`) in a dirty flash.
 
 WARNING: The first boot takes about 1 minute longer than usual. Do not reboot during this time.
 
-Release paths that are tested for v10 (clean install, update in Pipa Helper) and the paths that are not tested: refer to
-[KNOWN-ISSUES.md](KNOWN-ISSUES.md), "For maintainers".
+Release paths that are tested and not tested: refer to [KNOWN-ISSUES.md](KNOWN-ISSUES.md), "For maintainers".
+
+## Update
+
+- **From v11 or v12 to v12.1:** Pipa Helper > System > Updates (over the air). Pipa Helper 4.5 has System > Install from file.
+- **From older builds:** the same menu gives the full update (about 7.2 GB, Wi-Fi; the first start is long), or flash the PC package with `1` (keep data).
+- **Going back to v10.x after v11 or v12 needs a clean install** ([KNOWN-ISSUES.md](KNOWN-ISSUES.md), BUGS 249).
+- Older releases: see [CHANGELOG.md](CHANGELOG.md). Notes for the current release: [RELEASE-NOTES.md](RELEASE-NOTES.md).
 
 ## Known issues and bug reports
 
@@ -84,12 +91,11 @@ For users:
 |---|---|
 | [DOWNLOADS.md](DOWNLOADS.md) | All download links in one page: ROM builds, md5, extras, help. |
 | [RELEASE-NOTES.md](RELEASE-NOTES.md) | What the current release changes, how to install it, the tests. |
-| [TEST-NOTES.md](TEST-NOTES.md) | Notes for testers: test builds (none at the moment), updates in Pipa Helper, how to report a problem. |
-| [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Open problems, workarounds and status. |
 | [CHANGELOG.md](CHANGELOG.md) | All changes since beta7.1, in short. |
+| [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Open problems, workarounds and status. |
 | [FLASH-WITHOUT-PC.md](FLASH-WITHOUT-PC.md) | Flash from a second Android phone (Bugjaeger) instead of a PC. Not tested by the maintainer. |
 | [DUALBOOT-LINUX.md](DUALBOOT-LINUX.md) | Dual boot with Linux: partitions, encryption, what the flash scripts write. |
-| [CREDITS.md](CREDITS.md) | Where each part and each tweak of the port comes from; people and projects. |
+| [TEST-NOTES.md](TEST-NOTES.md) | Notes for testers: test builds (none at the moment), updates in Pipa Helper, how to report a problem. |
 
 For developers and co-maintainers:
 
@@ -97,23 +103,29 @@ For developers and co-maintainers:
 |---|---|
 | [BUILD.md](BUILD.md) | Host, inputs, build, flash and roll back the ROM and the kernel. Make a release package. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the port is put together: partitions, build steps, `pipa_port` service, helper app, SELinux, kernel. |
-| [ROM-BACKGROUND.md](ROM-BACKGROUND.md) | Why the ROM code does what it does. |
 | [KERNEL.md](KERNEL.md) | The kernel: parts, branches, settings, build. |
 | [TESTING.md](TESTING.md) | Check a build: regression check, smoothness test, kernel check, release checklist. |
-| [REBASE.md](REBASE.md) | Move the port to a new OPPO donor build. |
 | [GOTCHAS.md](GOTCHAS.md) | Traps found during the work and how to avoid them. |
-| [MAINTAINER-WORKFLOW.md](MAINTAINER-WORKFLOW.md) | The assistant skills (build, kernel, OTA, docs, tablet, bug reports), the rules for each change and the release checklist (patched apps and odex check). |
-| [SMOOTHNESS-FIXES.md](SMOOTHNESS-FIXES.md) | All UI smoothness fixes of this port in one place (how to measure, SurfaceFlinger, CPU, GPU, perf HAL, refresh rate, animations), with notes for other SM8250 ports such as the POCO F3. |
+| [SMOOTHNESS-FIXES.md](SMOOTHNESS-FIXES.md) | All UI smoothness fixes of this port in one place (how to measure, SurfaceFlinger, CPU, GPU, perf HAL, refresh rate, animations). |
 | [SM8250-FINDINGS.md](SM8250-FINDINGS.md) | Findings for other Snapdragon 865/870 ports (Pad 6, POCO F3, Mi 10/11): smoothness, perf HAL, Bluetooth calls, Pad 6 touch firmware. |
+| [PORTING-GUIDE.md](PORTING-GUIDE.md) | Port ColorOS to another device: model, tools, pipeline, order of work. |
+| [REBASE.md](REBASE.md) | Move the port to a new OPPO donor build. |
+| [MAINTAINER-WORKFLOW.md](MAINTAINER-WORKFLOW.md) | The assistant skills (in the `skills/` folder), the rules for each change and the release checklist (patched apps and odex check). |
+| [HANDOFF-FROM-ZERO.md](HANDOFF-FROM-ZERO.md) | Rebuild the whole setup on a new PC, step by step. |
 | [BUGS.md](BUGS.md) | The maintainer bug list: cause, evidence and next step for each bug. |
 | [BLOBS.md](BLOBS.md) | Files that are not in this repository and where to get them. |
-| [PORTING-GUIDE.md](PORTING-GUIDE.md) | Port ColorOS to another device: model, tools, pipeline, order of work. |
-| [HANDOFF-FROM-ZERO.md](HANDOFF-FROM-ZERO.md) | Rebuild the whole setup on a new PC, step by step. |
-| [AGENTS.md](AGENTS.md) | Instructions for AI coding agents (`CLAUDE.md` imports it; more in [CLAUDE-REFERENCE.md](CLAUDE-REFERENCE.md)). |
 | `maintainer/port/README.md` | Full description of `port.sh`, the step list and how to add a step. |
 | `maintainer/port/NOTES-3k-odm-c06.md` | The optional step 3k. |
 | `maintainer/bugs/` | Old offline analyses of bugs (historical). |
 | `module/README.md` | The old module and the tools that the build still uses (historical). |
+
+Background and credits:
+
+| Document | Contents |
+|---|---|
+| [ROM-BACKGROUND.md](ROM-BACKGROUND.md) | Why the ROM code does what it does. |
+| [CREDITS.md](CREDITS.md) | Where each part and each tweak of the port comes from; people and projects. |
+| [AGENTS.md](AGENTS.md), `CLAUDE.md`, [CLAUDE-REFERENCE.md](CLAUDE-REFERENCE.md) | Instructions for AI coding agents. |
 
 ## Repository contents
 

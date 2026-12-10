@@ -30,8 +30,11 @@ Changes since `walt-r26`: hi1 healthinfo-lite; hi3 `gpu_comp_static=1`; hi5 the 
 
 | Branch | Contents |
 |---|---|
-| `oppo` | The kernel that the port uses (with OPPO UI First). |
+| `oppo` (default) | The kernel that the port uses and ships (with OPPO UI First). |
+| `lineage-24.0` | The LineageOS 24.0 base branch of the repository. |
 | `own` (archived) | Tag `archive/own-20261024` (the branch is deleted): an older base (walt-r7 level, SukiSU 4.2.1) without the OPPO code (UI First, Hans), frozen on 2026-10-24, not maintained. Use `oppo`. |
+| `cloud/dp-test` (archived) | Tag `archive/dp-test-20261103` (the branch is deleted). |
+| `hi11-test` (archived) | Tag `archive/hi11-test-20261120` (the branch is deleted). |
 
 ## 3. Settings
 
