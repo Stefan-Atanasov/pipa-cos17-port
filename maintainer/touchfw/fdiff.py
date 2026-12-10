@@ -2,7 +2,7 @@
 """Show / diff functions.  fdiff.py show v25 0xc5ca   |  fdiff.py diff 0xc54a 0xc5ca
 Reads out/<v>.full.dis (annotated) and out/<v>.full.dis.json"""
 import sys, os, re, json, difflib
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out')
+OUT = os.path.join(os.environ.get('TOUCHFW_WORK', os.getcwd()), 'out')  # work dir: v18/v25 .bin/.ilm/.dlm + out/
 
 
 def load(v):

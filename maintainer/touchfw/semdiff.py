@@ -4,7 +4,7 @@ prints only functions with residual differences, with the differing lines."""
 import sys, os, re, json, difflib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import funcs, nds32dis as N
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out')
+OUT = os.path.join(os.environ.get('TOUCHFW_WORK', os.getcwd()), 'out')  # work dir: v18/v25 .bin/.ilm/.dlm + out/
 def lines(v):
     ba = {}
     for l in open(os.path.join(OUT, v + '.full.dis')):

@@ -2,8 +2,9 @@
 """scancfg.py [bank A|B] - dump the 21 scan-config descriptors (0xa4 bytes) of v25 DLM.
 Index table at DLM 0x100040 (bank A, used when 0x114a8f==1) or 0x109440 (bank B).
 Prints one row per word offset, one column per descriptor."""
-import struct, sys
-d = open(__file__.rsplit('/tools/', 1)[0] + '/v25.dlm', 'rb').read()
+import os, struct, sys
+WORK = os.environ.get('TOUCHFW_WORK', os.getcwd())  # work dir with v25.ilm / v25.dlm
+d = open(os.path.join(WORK, 'v25.dlm'), 'rb').read()
 bank = sys.argv[1] if len(sys.argv) > 1 else 'A'
 base = 0x40 if bank == 'A' else 0x9440
 ptrs = [0x100000 + 4 * struct.unpack_from('<H', d, base + 4 * i)[0] for i in range(21)]
@@ -18,7 +19,7 @@ for o in range(0, SZ, 4):
 # ---- per-unit decode (f_16074: 6-bit unit type at +0x04.. (5/word), class via jtab @0x160b8;
 #      nibble N24 at +0x24.. (8/word, f_15dae; N24 in 2..5,10..12 -> unit bit set in report mask);
 #      nibble N34 at +0x34.. (8/word, meaning unknown)
-JT = open(__file__.rsplit('/tools/', 1)[0] + '/v25.ilm', 'rb').read()[0x160b8:0x160b8 + 39]
+JT = open(os.path.join(WORK, 'v25.ilm'), 'rb').read()[0x160b8:0x160b8 + 39]
 CLS = {40: 1, 96: 0, 146: 10, 104: 5, 110: 2, 116: 7, 122: 8, 128: 3, 134: 4, 90: 6, 84: 1, 140: 9}
 def w(p, o): return struct.unpack_from('<I', d, p - 0x100000 + o)[0]
 NAMES = {0: 'e0 m1A', 9: 'e9 m1B', 3: 'e3 m2A', 11: 'e11 m2B', 5: 'e5 m5A', 13: 'e13 m5B', 6: 'e6 m6A', 14: 'e14 m6B',

@@ -3,7 +3,7 @@
 import sys, os, re
 v, a = sys.argv[1], int(sys.argv[2], 16)
 n = int(sys.argv[3]) if len(sys.argv) > 3 else 40
-p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out', v + '.full.dis')
+p = os.path.join(os.environ.get('TOUCHFW_WORK', os.getcwd()), 'out', v + '.full.dis')
 on = False
 for l in open(p):
     m = re.match(r'^\s*([0-9a-f]+):', l)

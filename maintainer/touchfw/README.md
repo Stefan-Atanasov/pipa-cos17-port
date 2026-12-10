@@ -14,6 +14,11 @@ Tools from the touch firmware analysis (BUGS 287, 2026-12-10). The full write-up
 | `fwpatch.py` | Patch a firmware bin at an ILM/DLM address and fix every section CRC (CRC-32/MPEG-2) that the driver checks |
 | `patch_E1_nopen_cfg.txt` | The experiment that was NOT done (finger-only scan records at 60/120 Hz; the pen would stop working) |
 
+Run the tools from a work folder (or set `TOUCHFW_WORK=<folder>`) that holds `v18.bin/.ilm/.dlm` and
+`v25.bin/.ilm/.dlm`; the analysis files go to `out/` in it. Needs `nds32le-elf-objdump` (Arch: `nds32le-elf-binutils`)
+for `nds32dis.py`. Order: split (below), `nds32dis.py` for v18 and v25, `funcs.py v18.ilm v25.ilm out`, then
+`semdiff.py`, `mmiodiff.py`, `fdiff.py`, `show.py`, `scancfg.py` as needed.
+
 Layout of a bin: a partition table at offset 0 (per part: bin offset, SRAM address, size; little endian). Code (ILM) at
 bin 0x200 -> SRAM 0, data (DLM) at bin 0x22000 -> SRAM 0x100000. Split before disassembling:
 

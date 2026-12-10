@@ -3,7 +3,7 @@
 import sys, os, re, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import funcs
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out')
+OUT = os.path.join(os.environ.get('TOUCHFW_WORK', os.getcwd()), 'out')  # work dir: v18/v25 .bin/.ilm/.dlm + out/
 def acc(v):
     d, fs, gp = funcs.build(os.path.join(OUT, '..', v + '.ilm'))
     ba = {}
