@@ -386,13 +386,7 @@ public final class PageActivity extends Activity {
         View tier = Ui.link(k, "≋", getString(R.string.fx_tier), "", v -> chooseTier());
         Ui.divider(k);
         View speed = Ui.link(k, "»", getString(R.string.fx_speed), "", v -> chooseSpeed());
-        // 9g (BUGS 196): the stock ColorOS screen resolution switch (Settings > Display > Screen resolution)
-        View res = null;
-        if (!Status.prop("ro.oplus.resolution.low").isEmpty()) {
-            Ui.divider(k);
-            res = Ui.link(k, "▦", getString(R.string.fx_res), "", v -> chooseResolution());
-        }
-        final View resRow = res;
+        // BUGS 297: no Screen resolution row here; only Settings > Display > Screen resolution runs OPPO's whole switch
 
         Ui.header(col, getString(R.string.fx_h_blur));
         k = Ui.card(col);
@@ -419,7 +413,6 @@ public final class PageActivity extends Activity {
             int best = 3;
             for (int i = 0; i < SCALES.length; i++) if (Math.abs(SCALES[i] - sc) < Math.abs(SCALES[best] - sc)) best = i;
             Ui.setSummary(speed, getString(SCALE_LABELS[best]));
-            if (resRow != null) Ui.setSummary(resRow, getString(resolution() == RES_LOW ? R.string.fx_res_low : R.string.fx_res_high));
         });
         watch(() -> { for (Runnable r : fxRefresh) r.run(); }, "pipa_anim_level", Settings.Global.ANIMATOR_DURATION_SCALE,
                 "pipa_live_blur", "disable_window_blurs");
@@ -443,32 +436,6 @@ public final class PageActivity extends Activity {
                         rebootRow.setVisibility(View.VISIBLE);   // system_server, apps and SystemUI read it at start
                     }
                     d.dismiss();
-                })
-                .setNegativeButton(android.R.string.cancel, null).show();
-    }
-
-    /** secure oplus_customize_screen_resolution_adjust (OplusResolutionSwitchImpl): 2 = low, 3 = high (1 = smart) */
-    private static final String RES_KEY = "oplus_customize_screen_resolution_adjust";
-    private static final int RES_LOW = 2, RES_HIGH = 3;
-
-    private int resolution() {
-        return Settings.Secure.getInt(getContentResolver(), RES_KEY, RES_HIGH) == RES_LOW ? RES_LOW : RES_HIGH;
-    }
-
-    private void chooseResolution() {
-        int cur = resolution();
-        String[] items = { getString(R.string.fx_res_high), getString(R.string.fx_res_low) };
-        new AlertDialog.Builder(this).setTitle(R.string.fx_res)
-                .setSingleChoiceItems(items, cur == RES_LOW ? 1 : 0, (d, w) -> {
-                    int v = w == 1 ? RES_LOW : RES_HIGH;
-                    d.dismiss();
-                    if (v == cur) return;
-                    try {
-                        // ColorOS switches at once (own animation; it restarts the launcher and some apps)
-                        Settings.Secure.putInt(getContentResolver(), RES_KEY, v);
-                    } catch (SecurityException e) {
-                        Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
-                    }
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
     }

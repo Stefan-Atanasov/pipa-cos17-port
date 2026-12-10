@@ -10,6 +10,10 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 
 ## Known issues in v12.1
 
+- **Do not change Screen resolution in Pipa Helper > Effects (BUGS 297).** That row skips OPPO's switch and can leave
+  the screen with the wrong size (everything small, apps not restarted). Use only Settings > Display > Screen
+  resolution. If it already happened: in Settings pick Low, then High (or the one you want). The next update removes
+  the row from Pipa Helper.
 - **Screen resolution Low:** the boot logo is shifted and larger for a moment (OPPO's boot animation is made for the
   full panel size, BUGS 205). Game Turbo's "High" resolution does not raise a game above Low: use High or Auto select
   in Settings > Display > Screen resolution (BUGS 203, 296).
