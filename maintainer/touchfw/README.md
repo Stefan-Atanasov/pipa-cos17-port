@@ -1,7 +1,7 @@
 # Touch firmware tools (Xiaomi Pad 6, Novatek NT36532)
 
 Tools from the touch firmware analysis (BUGS 287, 2026-12-10). The full write-up is `docs/TOUCH-RESEARCH.md`; short version in `docs/SM8250-FINDINGS.md`, sections
-6b and 6c. No firmware files are included here: the v18 files are in Xiaomi's pipa kernel source
+6b and 6c. Firmware files and all analysis outputs: [touchfw-re-20261210.7z](https://drive.usercontent.google.com/download?id=1QGEcwJzNBZ5XCldzyO9veTDEIyPTdphf&export=download&confirm=t) (Google Drive, 1.2 MB, md5 `8f54f9ee`; unpack it and use it as the work folder). No firmware files are in the repository itself: the v18 files are in Xiaomi's pipa kernel source
 (`firmware/novatek_nt36532_m82_fw_{csot,tm}.bin.ihex`), v25 is in the port kernel (branch `oppo`, since `walt-hi19x`).
 
 | Tool | What it does |

@@ -15,6 +15,8 @@ Results in one line each:
 - A panel command sent at the wrong moment of the frame (PEN_CLEAR) **resets the touch IC**: the scroll you started
   turns into a tap. Fixed in kernel `walt-hi20b` (BUGS 299).
 
+**Research package** (firmware files, analysis outputs, tools): [touchfw-re-20261210.7z](https://drive.usercontent.google.com/download?id=1QGEcwJzNBZ5XCldzyO9veTDEIyPTdphf&export=download&confirm=t) (1.2 MB, md5 `8f54f9ee1d97b202a07ac7b887315081`): v18 and v25 firmware for both panels (bin and the driver's ihex), the code/data parts, the full disassembly, function match, diffs, MMIO and scan-config dumps, and the untested E1 firmware. Unpack it and run the tools inside it.
+
 Statements marked *(guess)* are our reading of the code, not confirmed by a test.
 
 ## 1. Hardware and software stack
