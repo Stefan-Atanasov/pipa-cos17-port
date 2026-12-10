@@ -5,7 +5,7 @@ Linux PC: tools, inputs, kernel, ROM build, the first flash of a tablet, tests, 
 for a local AI model with a small context window. `PORTING-GUIDE.md` explains *why* the port is made this way; this
 file tells *what to do, in which order, and how to check each result*.
 
-Status: 2026-12-10, release v12.1 (OTA; ROM build pt228 (pt227 + helper 4.6) = `port.sh` up to step dj on donor C.09 17.0.1.201, kernel `walt-hi20a`; PC package v12 = pt220, up to step da, kernel `walt-hi19x`; v11 = pt204, up to step b8, kernel `walt-hi18`; v10.4 = pt195, up to step a9 on C.07; v10.3 = pt192, up to step a4; v10.2 = pt189, up to step 9y; v10.1 = pt183, up to step 9w); PC package v10 before it (ROM build pt180 = `port.sh` up to step 9u; v9.3 = pt151, up to step 8u; v9.2 = pt150, up to step 8s; v9.1 = pt132, up to step 8c; v9 = pt128, up to step 7x).
+Status: 2026-12-10, release v12.2 (OTA; ROM build pt230 = `port.sh` up to step dk on donor C.09 17.0.1.201, kernel `walt-hi20b`; v12.1 = pt228, up to step dj, kernel `walt-hi20a`; PC package v12 = pt220, up to step da, kernel `walt-hi19x`; v11 = pt204, up to step b8, kernel `walt-hi18`; v10.4 = pt195, up to step a9 on C.07; v10.3 = pt192, up to step a4; v10.2 = pt189, up to step 9y; v10.1 = pt183, up to step 9w); PC package v10 before it (ROM build pt180 = `port.sh` up to step 9u; v9.3 = pt151, up to step 8u; v9.2 = pt150, up to step 8s; v9.1 = pt132, up to step 8c; v9 = pt128, up to step 7x).
 
 - **Part A** rebuilds the current port from its pinned inputs (the normal case).
 - **Part B** tells how to make the base that Part A starts from (beta4) when you do not have it, or for another

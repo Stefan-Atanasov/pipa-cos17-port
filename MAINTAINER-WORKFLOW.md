@@ -1,6 +1,6 @@
 # Maintainer workflow
 
-How the port is built, fixed, tested and released, start to end. Updated 2026-12-10, after v12.1. Written so that
+How the port is built, fixed, tested and released, start to end. Updated 2026-12-10, after v12.2. Written so that
 another maintainer (for example of an SM8250 port such as alioth) can follow the same flow.
 
 The work is done with an AI assistant (Claude Code). Repeated tasks are written down as **skills**: short instruction
@@ -20,7 +20,7 @@ kernel tree ─> build_walt.sh ─> mkboot.sh ─> add_snapuserd.sh ─> boot.im
 - Host: Linux, about 150 GB free for a build and its payloads. Inputs and paths: [BUILD.md](BUILD.md).
 - Layout: `COS17/` (scripts, docs, steps), `port-work/<tag>/` (build output), `port-work/ota/` (payloads),
   `port-work/kernel/` (kernel trees, boot images).
-- A build has a tag `ptNN` (pt228 = v12.1). The newest step is written to `ro.pipa.port.layer` (pt228 = `dj`).
+- A build has a tag `ptNN` (pt230 = v12.2). The newest step is written to `ro.pipa.port.layer` (pt230 = `dk`).
 - [ARCHITECTURE.md](ARCHITECTURE.md) has one row per step: what it changes and why.
 
 ## 2. Skills
@@ -97,15 +97,15 @@ call them.
 ```sh
 R="bash maintainer/release.sh"
 $R check                                   # 1. patched apps (SOTA/opex) check
-$R build   pt227 <donor img dir>           # 2. ROM build (+ odex check of the tree)
-$R device  pt227                           # 3. device_check on the tablet (0 FAIL) + odex check live
-$R payload pt227 <boot.img> pt220 pt204    # 4. full payload + deltas from the published builds users run
-$R install pt227                           # 5. dirty install on the tablet, as a user does it, then reboot
-$R device  pt227                           #    check again after the update
-$R upload  pt227 v12.1 pt220 pt204         # 6. SourceForge + Google Drive + Pixeldrain; compare the hashes
-$R latest  pt227 v12.1 2026-12-10 urls.txt # 7. docs/latest.json (latest_ota.py checks every mirror first)
+$R build   pt230 <donor img dir>           # 2. ROM build (+ odex check of the tree)
+$R device  pt230                           # 3. device_check on the tablet (0 FAIL) + odex check live
+$R payload pt230 <boot.img> pt228 pt220 pt204  # 4. full payload + deltas from the published builds users run
+$R install pt230-from-pt228                # 5. dirty install on the tablet, as a user does it, then reboot
+$R device  pt230                           #    check again after the update
+$R upload  pt230 v12.2 pt228 pt220 pt204   # 6. SourceForge + Google Drive + Pixeldrain; compare the hashes
+$R latest  pt230 v12.2 2026-12-10 urls.txt # 7. docs/latest.json (latest_ota.py checks every mirror first)
 $R docs                                    # 8. docs_check.py: 0 errors
-$R publish "v12.1"                         # 9. public GitHub sync: from now on Pipa Helper offers the update
+$R publish "v12.2"                         # 9. public GitHub sync: from now on Pipa Helper offers the update
 ```
 
 Details per part:

@@ -10,12 +10,6 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 
 ## Known issues in v12.2
 
-- **Display > Screen attention turns itself off (BUGS 298).** The attention service was not set up (lost with an
-  OPPO system update after it worked in November). Fixed for the next update.
-- **Screen resolution from Pipa Helper (first v12.1 upload, pt227; BUGS 297).** That row skipped OPPO's switch and
-  could leave everything small. The corrected v12.1 (pt228, Pipa Helper 4.6) removes it: update again in Pipa Helper >
-  System > Updates. Use only Settings > Display > Screen resolution. If it already happened: in Settings pick Low,
-  then High (or the one you want).
 - **Screen resolution Low:** the boot logo is shifted and larger for a moment (OPPO's boot animation is made for the
   full panel size, BUGS 205). Game Turbo's "High" resolution does not raise a game above Low: use High or Auto select
   in Settings > Display > Screen resolution (BUGS 203, 296).
