@@ -23,14 +23,21 @@ Read in this order:
 6. [PORTING-GUIDE.md](PORTING-GUIDE.md): how the port is made, as a handoff for a port to another device.
    [HANDOFF-FROM-ZERO.md](HANDOFF-FROM-ZERO.md): the step-by-step runbook to rebuild the setup on a new PC (Part A)
    and to make the beta4 base from stock sources (Part B).
+7. [MAINTAINER-WORKFLOW.md](MAINTAINER-WORKFLOW.md): the release flow (`maintainer/release.sh`), the patching and odex
+   rules, and the maintainer's assistant skills in [skills/](skills/) (one `SKILL.md` per task: ROM build, kernel,
+   OTA, public docs, tablet, tester bugs). Follow the matching skill for a task. [GOTCHAS.md](GOTCHAS.md) lists traps.
 
 | Path | Content |
 |---|---|
 | `maintainer/` | Flash, release, test and analysis scripts. The old layer scripts (`build_beta5*.sh`, `build_port.sh`) are history and the test path |
 | `maintainer/port/` | The main ROM build: `port.sh` and `steps/NN-<step>-<name>.sh` |
-| `maintainer/kernel/` | Kernel tree setup, build, boot image packing, flash |
+| `maintainer/kernel/` | Kernel tree setup, build, boot image packing (`mkboot.sh`, `add_snapuserd.sh`), flash |
+| `maintainer/ota/` | OTA payloads (`make_payload.sh`), local install (`install_local.sh`), `latest_ota.py`. Never publish `keys/` |
+| `maintainer/services/`, `maintainer/*fix/` | smali / same-size dex patch scripts for framework jars and system apps that the steps call |
+| `maintainer/release.sh` | The whole release in parts: check, build, device, payload, install, upload, latest, docs, publish |
+| `skills/` | The maintainer's AI assistant skills (task procedures). They name the maintainer's device serial and paths |
 | `port-rom/` | The `pipa_port` service as ROM files (`/system_ext/pipa_port/`, init rc) |
-| `helper/` | Source of the pipa helper app (persistent priv-app: Dolby, pen pill, lock with cover) |
+| `helper/` | Source of Pipa Helper (persistent priv-app: updates over the air and Install from file, OPPO app updates, Collect logs, Effects, Dolby, pen, display and monitor settings) |
 | `module/` | Tools of the old module. `module/tools/` makes the patched display, audio and framework files that the build uses |
 
 Proprietary binaries, images, donor files and the helper signing key are not in this repository
@@ -51,6 +58,10 @@ Proprietary binaries, images, donor files and the helper signing key are not in 
 - Before a large investigation, say in one line why it matters for the user. If it becomes a side task, record it
   in `BUGS.md` and ask before you continue.
 - When you change a fact, change the docs in the same work. Write them in STE100.
+- **A patched system app or jar must lose its prebuilt `oat/`** (odex/vdex) in the same step, or the old compiled
+  code runs. Before each release, `maintainer/sota_check.sh` checks whether OPPO has a newer version of a patched app
+  (then patch the new APK again and bundle it).
+- Fixes follow stock OPPO behaviour (event-driven, no polling loops) and go into the ROM as a step, not into a module.
 
 ## Paths and tools
 
