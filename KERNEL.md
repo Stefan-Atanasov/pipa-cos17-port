@@ -31,7 +31,7 @@ Changes since `walt-r26`: hi1 healthinfo-lite; hi3 `gpu_comp_static=1`; hi5 the 
 | Branch | Contents |
 |---|---|
 | `oppo` | The kernel that the port uses (with OPPO UI First). |
-| `own` | An older base (walt-r7 level, SukiSU 4.2.1) without the OPPO code (UI First, Hans), without `ovnet` and without SukiSU 4.3.0 and KPM. Not for beta6. |
+| `own` (archived) | Tag `archive/own-20261024` (the branch is deleted): an older base (walt-r7 level, SukiSU 4.2.1) without the OPPO code (UI First, Hans), frozen on 2026-10-24, not maintained. Use `oppo`. |
 
 ## 3. Settings
 
