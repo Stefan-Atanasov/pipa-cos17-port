@@ -3,7 +3,7 @@
 This document tells how the port is put together. It is a reference: each section gives the source files in this
 repository. For the build procedure, refer to [BUILD.md](BUILD.md).
 
-State: public release **v12** (2026-12-10, PC package and over the air) = `port.sh` default run on donor C.09 (last active step da, build pt220; v11 = b8, pt204; v10.4 = a9, pt195 on C.07; v10.3 = a4, pt192; v10.2 = 9y, pt189; v10.1 = 9w, pt183; 9t retired; the first v10.1 build pt181 ended at 9v); PC package v10.3 (2026-11-30) = the same build; PC package v10 = last step 9u, build pt180 + kernel `walt-hi17`. First stable: v9 (2026-11-19, step 7x, pt128 + walt-hi9).
+State: public release **v12.1** (2026-12-10, over the air; PC package v12) = `port.sh` default run on donor C.09 (last active step dj, build pt227, kernel walt-hi20a; v12 = da, pt220; v11 = b8, pt204; v10.4 = a9, pt195 on C.07; v10.3 = a4, pt192; v10.2 = 9y, pt189; v10.1 = 9w, pt183; 9t retired; the first v10.1 build pt181 ended at 9v); PC package v10.3 (2026-11-30) = the same build; PC package v10 = last step 9u, build pt180 + kernel `walt-hi17`. First stable: v9 (2026-11-19, step 7x, pt128 + walt-hi9).
 
 ## 1. Partitions
 
@@ -53,7 +53,7 @@ to [REBASE.md](REBASE.md).
 | 3k | `PORT_ODM_C06=1` | The OPPO interconnect stack in `odm` from C.06. Built, not tested. Refer to `maintainer/port/NOTES-3k-odm-c06.md`. |
 | 3x | `PORT_NOENCRYPT=1` | `/data` without encryption, for Linux dual boot (`beta6-noenc`). Experimental. |
 
-- Thus the last step that changes the default build is da (v12, pt220; v11 = b8, pt204; v10.4 = a9, pt195; v10.3 = a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
+- Thus the last step that changes the default build is dj (v12.1, pt227; v12 = da, pt220; v11 = b8, pt204; v10.4 = a9, pt195; v10.3 = a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
   section 2.3 ends at 7x. For the later steps, read the header comment of each file in `maintainer/port/steps/`. Since pt28 (2026-11-03) the donor was C.07 (17.0.0.104); since pt196 (2026-12-02, v11) it is C.09 (17.0.1.201), see [REBASE.md](REBASE.md).
 - `--until <step>` stops after that step. Example: `--until 3h` gives the 3h content.
 - The property `ro.pipa.port.layer` (in `system_ext/etc/build.prop`) gives the last step that called `set_layer`.
@@ -283,6 +283,25 @@ repository as history and as a test path for one fix. New fixes are step files o
 | c4 | step only | QTI perf HAL as on stock (BUGS 263): `/data/vendor/perfd` created at boot (stock init.qcom.rc lines, `default_values` removed each boot), `/dev/cpu_dma_latency` owner root (the root HAL lacked `dac_override`, every launch PM QoS lock failed), learning module AdaptLaunch + AppClassifier from the stock Xiaomi vendor, UFS resource [11,4] unsupported (no clkscale in this kernel). |
 | c5 | step only | libdolphin (QTI SurfaceFlinger extension) on (BUGS 262): inert hint 0x109E in `perfboostsconfig.xml` answers its perf-ready probe (it was retrying every 1-3 s forever). Per-app features that need the AIDL perf2 HAL stay off. |
 | c6 | step only | OPLUS SurfaceFlinger must not latch unfinished app buffers (BUGS 265): product build.prop `oplus.debug.sf.latch_unsignaled=0` (the AOSP latch props do not stop OPLUS SF). Before, SF's GPU composition waited in kgsl for the app's GPU job and the display commit waited for SF. |
+| c7 | step only | Display composer HAL threads on the big cores (BUGS 273: validate on the little cores started most late SF runs). |
+| c8 | step only | Prime core (cpu7) available while the screen is on (BUGS 271; Xiaomi post_boot parked it). |
+| c9 | step only | HWUI Vulkan for every app, as on stock OPPO (`ro.hwui.use_vulkan=true`, BUGS 274). |
+| d1 | step only | SurfaceFlinger stock OPPO time budget at 120/144 Hz (SF phase -5 ms, BUGS 275). |
+| d2 | step only | SurfaceFlinger main thread and RenderEngine on the big cores (BUGS 276). |
+| d3 | step only | SF holds device-composited frames until their earliest present time (BUGS 280). |
+| d6 | step only | QTI perf HAL may write Xiaomi's thermal boost node, so launch/scroll boosts reach mi_thermald (BUGS 282). |
+| d7 | step only | Charger shim answers OplusBatteryService's "Update" query with JSON (no error every second, BUGS 283). |
+| d8 | step only | Call audio when the tablet answers a phone's call over Bluetooth (HFP client, libhfp struct fix, BUGS 285). |
+| d9 | step only | New default look: Rich animations + live blur, set once per install (also after an update). |
+| da | step only | Boot crash fixes found by device_check (Contacts preInflate, OPPO subsys at midnight, BUGS 288). |
+| db | step only | Screen resolution Low back (draft 9g, BUGS 196); the 9q boot reset of the density props removed; service.sh 7m writes the display size index. |
+| dc | `oplus-services.jar` | Back gesture zones scaled at Low (`patch_invalid_region.sh`, BUGS 203). |
+| dd | step only | Smart Sidebar density at Low (BUGS 206). |
+| de | step only | Battery > High performance mode: CPU/GPU floors (powerhint.json FIXED_PERFORMANCE + pipa_hp, BUGS 291). |
+| df | step only | Pipa Helper 4.5 "Install from file" (local OTA, BUGS 289); old SukiSU Ultra manager removed at each start (BUGS 292). |
+| dg | `OplusLauncher.apk` | No 1px icon path: app close icon no longer square at Low (BUGS 208). |
+| dh | `Bluetooth.apk` | The tablet never sends AT+NREC=0: the phone keeps its echo canceller, no echo for iPhone callers (BUGS 294). |
+| dj | `services.jar` | `getInitialDisplayDensity` scaled by base/initial size for app callers at Low: Game Turbo panel size (BUGS 296). No step di. |
 | (4o/4r) | `halshims.jar` | IOplusTouch node 26 (Game Space "Touch sampling rate"): COSA writes the rate in hex (`78` = Standard, `f0` = Ultra touch). pipa's panel has no rate control, so a rate above 120 Hz turns on the Xiaomi touch game mode (mode 0); the pen is off in that mode. |
 
 ### 2.4 Where properties go

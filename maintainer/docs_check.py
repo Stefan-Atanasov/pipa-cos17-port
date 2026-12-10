@@ -14,7 +14,7 @@ import sys
 COS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(COS, "docs")
 # files that the sync script puts at the repo root next to docs/*.md
-ROOT_EXTRA = {"RELEASE-NOTES.md", "CHANGELOG.md", "BUGS.md", "BLOBS.md", "LICENSE"}
+ROOT_EXTRA = {"RELEASE-NOTES.md", "CHANGELOG.md", "BUGS.md", "BLOBS.md", "LICENSE", "skills/"}
 NOT_IN_MAP = {"README.md", "CLAUDE.md", "CLAUDE-REFERENCE.md"}  # README is the map; CLAUDE*.md are linked from AGENTS
 
 notes = sorted(glob.glob(os.path.join(COS, "RELEASE-NOTES-v*.md")))

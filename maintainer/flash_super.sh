@@ -207,6 +207,9 @@ case ${1:?usage: flash_super.sh [-y] <name> (names: the case list below, e.g. be
     pt209) IMG=$P/port-work/pt209/img/super.img; MD5=5f8c06a0c52e70acc98dbebdb253f068 ;; # = pt208 + c4 (BUGS 263: perf HAL as stock: perfd dir, PM QoS owner root, LM AdaptLaunch/AppClassifier, UFS [11,4] off); test build
     pt210) IMG=$P/port-work/pt210/img/super.img; MD5=7e20a8b396c738b76233fcf615d60b38 ;; # = pt209 + c5 (BUGS 262: perfboostsconfig hint 0x109E -> libdolphin on); test build
     pt211) IMG=$P/port-work/pt211/img/super.img; MD5=58ebf6de214a824ce2ab073038869d76 ;; # = pt210 + c6 (BUGS 265: oplus.debug.sf.latch_unsignaled=0, no SF sync waits on unfinished app frames); test build
+    pt225) IMG=$P/port-work/pt225/img/super.img; MD5=9b0d4f6dfce8342e693a104450cb4ef0 ;; # v12.1 candidate = v12 pt220 + db-dg (Low 80 %, high performance mode, launcher icon close fix, helper 4.5 Install from file, SukiSU Ultra cleanup)
+    pt226) IMG=$P/port-work/pt226/img/super.img; MD5=2560cf2d8a2f136d7d0e54ce46242ec9 ;; # pt225 + dh (BT call echo)
+    pt227) IMG=$P/port-work/pt227/img/super.img; MD5=4a0c3da1b86354424eeb994cfdec9723 ;; # v12.1 (OTA only) = pt226 + dj (Game Turbo density at Low); kernel walt-hi20a
     pt175) IMG=$P/port-work/pt175/img/super.img; MD5=5ffafe3447a04b978b2ac0682f650544 ;; # tester build: pt174 + 9r Auto refresh 120 like the Pad Mini (config + peak_check); use with boot-walt-hi16-su.img
     pt174) IMG=$P/port-work/pt174/img/super.img; MD5=f58b3381ef302333cc1c8c885183eaa2 ;; # tester build: pt173 + 9q clears OPPO density leftovers of Low, 9n/9p to drafts (like v9.3); use with boot-walt-hi16-su.img
     pt173) IMG=$P/port-work/pt173/img/super.img; MD5=509e51e18dcf95b39d81e6c8e8f65ce0 ;; # tester build: pt172 - 9g Low resolution (9q: back to High once) + err.log filter; use with boot-walt-hi16-su.img

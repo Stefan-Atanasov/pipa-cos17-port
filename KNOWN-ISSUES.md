@@ -1,6 +1,6 @@
 # Known issues
 
-This document lists the known problems of the public release **v12** (2026-12-10, PC package and update over the air; ROM pt220 = steps b9-da on OPPO C.09: touch 180 per second at 90 Hz, smoothness work, fewer background crashes; kernel walt-hi19x), **v11** (2026-12-03, PC package and full update over the air; ROM pt204 = steps b1-b8 on OPPO C.09 17.0.1.201: OPPO app updates, Recents fix, home gesture after a clean install, security update November 2026, Pipa Helper 4.2; kernel walt-hi18), **v10.4** (2026-12-02, over-the-air update of v10 to v10.3; ROM pt195 = steps a5-a9: root modules paused over the update, Theme Store fixes, Pipa Helper 4.1; kernel walt-hi18), **v10.3** (2026-11-29, over the air, and PC package of 2026-11-30; ROM
+This document lists the known problems of the public release **v12.1** (2026-12-10, update over the air from v12 and v11; ROM pt227 = steps db-dj: Screen resolution Low, no app-open freeze, High performance mode, Bluetooth call echo fix, Pipa Helper 4.5; kernel walt-hi20a), **v12** (2026-12-10, PC package and update over the air; ROM pt220 = steps b9-da on OPPO C.09: touch 180 per second at 90 Hz, smoothness work, fewer background crashes; kernel walt-hi19x), **v11** (2026-12-03, PC package and full update over the air; ROM pt204 = steps b1-b8 on OPPO C.09 17.0.1.201: OPPO app updates, Recents fix, home gesture after a clean install, security update November 2026, Pipa Helper 4.2; kernel walt-hi18), **v10.4** (2026-12-02, over-the-air update of v10 to v10.3; ROM pt195 = steps a5-a9: root modules paused over the update, Theme Store fixes, Pipa Helper 4.1; kernel walt-hi18), **v10.3** (2026-11-29, over the air, and PC package of 2026-11-30; ROM
 pt192 = steps 9z-a4: Theme Store with any account, Mi Canvas, volume panel right, Pipa Helper 4.0; kernel walt-hi18: touchpad of the keyboard cover), **v10.2** (2026-11-28; pt189 = step 9y: Theme Store and Music, Pipa Helper 3.9), **v10.1** (2026-11-27; pt183 = steps 9v + 9w) and **v10** (ROM `port.sh` up to
 step 9u = pt180 + kernel walt-hi17, donor C.07; v9.3 = step 8u, pt151 + walt-hi15; v9.2 = step 8s, pt150 + walt-hi13; v9.1 = step 8c, pt132 + walt-hi9; v9 = first stable, step 7x = pt128). The known issues of v9 to v9.3 apply to v10 unless this list says they are fixed. What changed since beta7.1: [CHANGELOG.md](CHANGELOG.md); full notes:
 [RELEASE-NOTES.md](RELEASE-NOTES.md).
@@ -9,11 +9,17 @@ GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
 
-## Known issues in v12
+## Known issues in v12.1
 
-- **Bluetooth calls (BUGS 285):** the call sound works now, but the volume keys do not change the call volume, and
-  the other person may hear a slight echo (no echo canceller on this audio path yet). OPPO phones with O+ Connect use
-  the Wi-Fi call relay, as before.
+- **Screen resolution Low:** the boot logo is shifted and larger for a moment (OPPO's boot animation is made for the
+  full panel size, BUGS 205). Game Turbo's "High" resolution does not raise a game above Low: use High or Auto select
+  in Settings > Display > Screen resolution (BUGS 203, 296).
+
+## Known issues since v12 (still open)
+
+- **Bluetooth calls (BUGS 285):** the call sound works, but the volume keys do not change the call volume. The echo
+  for the other person is fixed in v12.1 (the phone keeps its echo canceller). OPPO phones with O+ Connect use the
+  Wi-Fi call relay, as before.
 - **Unlock with the big home-screen clock can stutter (BUGS 286).** OPPO's unlock animation moves the lock-screen
   clock into the big clock widget on the home screen; the GPU is fully busy for about 0.6 s. Without that widget,
   unlock runs at full speed.

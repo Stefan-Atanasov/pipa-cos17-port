@@ -97,6 +97,20 @@ service pipa_sf_big /system/bin/sh /system_ext/pipa_port/sf_big.sh
     disabled
     oneshot
 
+# de (BUGS 291): Battery > High performance mode -> power HAL floors while the screen is on (hp.sh)
+on property:sys.oplus.high.performance=*
+    start pipa_hp
+
+on property:debug.tracing.screen_state=* && property:sys.oplus.high.performance=1
+    start pipa_hp
+
+service pipa_hp /system/bin/sh /system_ext/pipa_port/hp.sh
+    user root
+    group root
+    seclabel u:r:pipa_port:s0
+    disabled
+    oneshot
+
 # face HAL + watchdog, charger shim, pen, colour restore, defaults (service.sh)
 service pipa_port /system/bin/sh /system_ext/pipa_port/service.sh
     user root

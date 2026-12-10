@@ -357,11 +357,17 @@ fi
 # into ro.density.screenzoom. Older builds had other lists (pt82-pt112: 310..450, Standard = index 2; before: the AOSP
 # list), so after a dirty flash the saved index can name another size (2 = Large on 340,370,410). Make the index follow
 # the real density: no override -> Standard (middle index); an override in the list -> its index; else leave it.
-# Only a saved index is touched (never set = Settings uses Standard), and only when it differs.
+# An unsaved index is written too (db, see below), and a saved one only when it differs.
 if [ "${SCREENZOOM_SYNC:-1}" = 1 ]; then
+    # db (2026-12-10): also when no index is saved, and with the Low list at Screen resolution Low. OPPO's resolution
+    # switch (OplusResolutionSwitchImpl, wm size path) takes ro.density.screenzoom.fdh[index] with index default 2 (it
+    # expects 5 steps): with our 3 steps an unsaved index gave Low 328 (Large) instead of 296 (Standard).
     ZL=$(getprop ro.density.screenzoom)
+    if [ "$(sget secure oplus_customize_screen_resolution_adjust)" = 2 ] && [ -n "$(getprop ro.density.screenzoom.fdh)" ]; then
+        ZL=$(getprop ro.density.screenzoom.fdh)
+    fi
     ZI=$(sget system display_density_index_manual)
-    if [ -n "$ZL" ] && [ "$ZI" != null ]; then
+    if [ -n "$ZL" ]; then
         ZF=$(sget secure display_density_forced)
         ZN=0; ZW=
         for d in $(echo "$ZL" | tr ',' ' '); do
@@ -545,19 +551,24 @@ ksu_manager() {
         return 1
     fi
     echo "$KSU_WANT" > "$STATE/ksu_manager_set"
+}
+# The old SukiSU-Ultra manager cannot talk to our kernel (it accepts only com.sukisu.nova) and shows "Not installed",
+# which testers took for broken root (2026-12-10: two reports after v12, Ultra 4.2.1-r1 back from a restore or the
+# beta5 extras). Removed at every boot when it is there, not only once after the Nova install.
+ksu_old_manager() {
     : > "$SGET_F"
     pm list packages "$KSU_OLD_PKG" </dev/null >"$SGET_F" 2>/dev/null
-    if grep -qx "package:$KSU_OLD_PKG" "$SGET_F"; then
-        if pm uninstall "$KSU_OLD_PKG" </dev/null >/dev/null 2>&1; then
-            log "old SukiSU-Ultra manager removed"
-        else
-            log "old SukiSU-Ultra manager: uninstall failed"
-        fi
+    grep -qx "package:$KSU_OLD_PKG" "$SGET_F" || return 0
+    if pm uninstall "$KSU_OLD_PKG" </dev/null >/dev/null 2>&1; then
+        log "old SukiSU-Ultra manager removed (our kernel works only with SukiSU Nova)"
+    else
+        log "old SukiSU-Ultra manager: uninstall failed"
     fi
 }
 KSU_RETRY=0
 if [ "${KSU_MANAGER:-1}" = 1 ] && [ -f "$MODDIR/SukiSU.apk" ] && [ -n "$KSU_WANT" ]; then
     ksu_manager || KSU_RETRY=1
+    ksu_old_manager
 fi
 
 # 5u: Play Store, Gboard and the Google app (Circle to Search) as normal apps / updates, once per install (user
@@ -1023,6 +1034,28 @@ ota_boot_ok() {
     fi
     head -c 67108864 "$1" | grep -aq 'Linux version 4\.19\.'
 }
+# BUGS 289: update_engine reads only /data/ota_package (ota_package_file), so a local zip (helper "Install from file",
+# global pipa_ota_payload "local:<path below /data/media/0>|offset|size|headers") is copied there first (a hard link
+# would keep the shared-storage label). Free space: the file + 512 MiB, else error 60 (no space). The copy is removed
+# after the attempt; the user's file stays where it was.
+OTA_LOCAL=/data/ota_package/pipa-local-ota.zip
+rm -f "$OTA_LOCAL"
+ota_local_copy() {
+    src=/data/media/0/$1
+    sz=$(stat -c %s "$src" 2>/dev/null) || { log "ota: local file missing: $1"; return 1; }
+    free=$(stat -f -c '%a %S' /data 2>/dev/null | awk '{printf "%d", $1 * $2 / 1024}')   # KiB (df stats every mount: avc noise)
+    if [ $((sz / 1024 + 524288)) -gt "${free:-0}" ]; then
+        log "ota: local file $1: not enough space (${free:-?} KiB free)"; return 1
+    fi
+    ota_set pipa_ota_progress "0 0"
+    rm -f "$OTA_LOCAL"
+    if ! cat "$src" > "$OTA_LOCAL" 2>/dev/null || [ "$(stat -c %s "$OTA_LOCAL" 2>/dev/null)" != "$sz" ]; then
+        rm -f "$OTA_LOCAL"; log "ota: local file $1: copy failed"; return 1
+    fi
+    chmod 644 "$OTA_LOCAL"
+    log "ota: local file $1 ($sz bytes) copied for update_engine"
+    echo "file://$OTA_LOCAL"
+}
 ota_check() {
     [ -e "$OTA_STAMP" ] && ! [ "$GLOBAL_XML" -nt "$OTA_STAMP" ] && return
     v=$(sget global pipa_ota) || return
@@ -1057,7 +1090,11 @@ ota_check() {
         [ -n "$us" ] && [ -n "$hdr" ] && [ "$hdr" != "$r" ] || { n=-1; break; }
         while [ -n "$us" ]; do
             u=${us%%" "*}; case $us in *" "*) us=${us#*" "} ;; *) us= ;; esac
-            case "$u" in https://*|file:///data/ota_package/*) ;; *) n=-1; break 2 ;; esac
+            case "$u" in https://*|file:///data/ota_package/*) ;;
+                # BUGS 289 (helper "Install from file"): a zip in the tablet's own storage, path below /data/media/0
+                local:*) case "${u#local:}" in ''|/*|*..*|*[!A-Za-z0-9._/@+=,-]*) n=-1; break 2 ;; esac
+                    [ -f "/data/media/0/${u#local:}" ] || { n=-1; break 2; } ;;
+                *) n=-1; break 2 ;; esac
         done
         n=$((n + 1))
     done
@@ -1095,7 +1132,9 @@ ota_check() {
             hdr=$(echo "${r#*"|"}" | tr ';' '\n')
             while [ -n "$us" ]; do
                 u=${us%%" "*}; case $us in *" "*) us=${us#*" "} ;; *) us= ;; esac
+                case "$u" in local:*) u=$(ota_local_copy "${u#local:}") || { hard=60; break 2; } ;; esac
                 if ota_try "$u" "$off" "$size" "$hdr"; then
+                    rm -f "$OTA_LOCAL"
                     echo "$(getprop ro.boot.slot_suffix) $(cat /proc/sys/kernel/random/boot_id)" > "$OTA_SLOT"
                     [ "${OTA_MODS_PAUSE:-1}" = 1 ] && ota_mods_off
                     ota_set pipa_ota_progress "6 100"; ota_set pipa_ota 3; log "ota: installed, restart needed"
@@ -1110,6 +1149,7 @@ ota_check() {
                 case "$code" in 60|51) break 2 ;; esac
             done
         done
+        rm -f "$OTA_LOCAL"
         code=${hard:-$soft}
         ota_set pipa_ota_error "$(ota_why "$code") (error ${code:-?})"; ota_set pipa_ota 4; log "ota: failed: $e"
         rm -f "$OTA_RUN"
@@ -1504,7 +1544,7 @@ while true; do
     [ "${LOG_QUIET:-1}" = 1 ] && log_check
     [ "${LIVE_BLUR_TILE:-1}" = 1 ] && blur_check
     if [ $KSU_RETRY = 1 ] && [ $((ctick % 60)) = 0 ]; then
-        if ksu_manager; then KSU_RETRY=0; elif [ $KSU_TRY -ge 30 ]; then KSU_RETRY=0; log "SukiSU manager: no more tries"; fi
+        if ksu_manager; then KSU_RETRY=0; ksu_old_manager; elif [ $KSU_TRY -ge 30 ]; then KSU_RETRY=0; log "SukiSU manager: no more tries"; fi
     fi
     if [ $APPS_RETRY = 1 ] && [ $((ctick % 60)) = 30 ]; then
         if bundled_apps; then APPS_RETRY=0; elif [ $APPS_TRY -ge 30 ]; then APPS_RETRY=0; log "bundled apps: no more tries"; fi

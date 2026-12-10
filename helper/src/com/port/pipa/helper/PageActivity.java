@@ -34,6 +34,12 @@ public final class PageActivity extends Activity {
     private View updRow; // 3.8: "Check for updates" row (the Settings update card scrolls to it)
 
     @Override
+    protected void onActivityResult(int req, int res, android.content.Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == LocalOta.REQ && res == RESULT_OK && data != null && data.getData() != null) LocalOta.picked(this, data.getData());
+    }
+
+    @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Ui.transitions(this);
@@ -868,6 +874,13 @@ public final class PageActivity extends Activity {
         // the service: pipa_sau 1 = request, 2 = running) + SOTA (Sota.java in the helper) with one tap.
         View upd = Ui.row(k, "↻", getString(R.string.upd_check), "", null, v -> sysTap());
         updRow = upd;
+        Ui.divider(k);
+        // 4.5 (BUGS 289): a port OTA zip on the tablet (Downloads etc.), same install as an online update
+        Ui.row(k, "⇪", getString(R.string.lota_row), getString(R.string.lota_row_sum), null, v -> {
+            int st = Settings.Global.getInt(getContentResolver(), UpdateJob.KEY_OTA, 0);
+            if (st == 1 || st == 2) Toast.makeText(this, R.string.lota_busy, Toast.LENGTH_SHORT).show();
+            else LocalOta.pick(this);
+        });
         Ui.divider(k);
         sotaRow = Ui.row(k, "⇩", getString(R.string.sota_check), "", null, v -> sotaTap());
         sotaShow();

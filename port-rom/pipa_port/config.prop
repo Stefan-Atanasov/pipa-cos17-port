@@ -91,6 +91,10 @@ COMPOSER_BIG_CORES=1
 # takes 5-7 ms and late frames follow in fast app switching (BUGS 276). Applied each time SF starts (sf_big.sh).
 SF_BIG_CORES=1
 
+# Battery > High performance mode raises the CPU/GPU floors (power HAL FIXED_PERFORMANCE, moderate values) while the
+# screen is on; without it the mode did nothing on pipa (BUGS 291). Applied when the mode or the screen changes (hp.sh).
+HIGH_PERF_MODE=1
+
 # Launcher animation tier (persist.sys.oplus.anim_level): 3 = smoothest with parallel animations (default),
 # 2 = all parallel-animation paths, 1 = ColorOS default, 4 = light animations. Since helper 1.9 there is no tile:
 # change ANIM_LEVEL in /data/misc/pipa_port/config.prop (testing). The ROM default 3 is also in system_ext build.prop (7q).

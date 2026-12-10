@@ -63,6 +63,14 @@ checks to identify the build.
 - Audio: left and right are correct in all rotations.
 - Touch log: `dmesg | grep NVT-ts` shows `Update firmware success`.
 - Display log: `dmesg` does not show `esd check failed report PANEL_DEAD` again and again.
+- Screen resolution (Settings > Display): switch High -> Low -> High in Settings (not with `wm`). At Low: back swipe
+  from both far edges, Smart Sidebar and Game Turbo panel the same size as at High, app close icon round, a restart
+  keeps Low (`wm size` 1440x2304, `wm density` 296).
+- Battery > High performance mode: on -> CPU/GPU minimum clocks raised while the screen is on; off -> stock values.
+- Pipa Helper > System > Install from file: a payload zip from Download installs to the other slot.
+- Bluetooth call from an iPhone (O+ Connect or hands-free): sound both ways, the caller hears no echo.
+- Patched apps and jars: no prebuilt `oat/` left for them (the patched code must run, see
+  [MAINTAINER-WORKFLOW.md](MAINTAINER-WORKFLOW.md)).
 
 ## 4. Smoothness test
 

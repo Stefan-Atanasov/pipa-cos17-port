@@ -1,10 +1,40 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.1
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Release date 2026-12-10. Build: ROM **pt220** (`port.sh` up to step da), kernel **walt-hi19x**. Donor: OPPO OPD2515
-`17.0.1.201(CN01)` (C.09, still OPPO's newest on 2026-12-09, with the launcher hotfix Patch01); pipa vendor/odm/firmware
-from beta4. Root: **SukiSU Nova 3.0.0** (builtin; manager `com.sukisu.nova`).
+Release date 2026-12-10. Build: ROM **pt227** (`port.sh` up to step dj), kernel **walt-hi20a**. Donor: OPPO OPD2515
+`17.0.1.201(CN01)` (C.09, with the launcher hotfix Patch01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova
+3.0.0** (builtin; manager `com.sukisu.nova`).
+
+## v12.1 (2026-12-10, update over the air only)
+
+- **From v12 or v11:** Pipa Helper > System > Updates > **System update** installs a small update (one restart, apps
+  and data stay). From older versions: the full update over the air, or the PC package v12 and then this update.
+- No new PC package: the PC package v12 stays current for a clean install.
+
+What is new:
+
+- **Screen resolution Low (80 %)**: Settings > Display > Screen resolution now offers High (2880x1800), Low
+  (2304x1440) and Auto select (High, Low only for listed games), as on stock OPPO tablets. Low draws about 36 % fewer
+  pixels: more headroom in heavy games, a little less power. Fixed for Low: the back swipe from the far screen edge,
+  the size of the Smart Sidebar and of the Game Turbo panel, and the app icon at the end of the close animation (it
+  was square for a moment).
+- **App opens no longer freeze for up to 1 second** (kernel walt-hi20a). OPPO's background memory compression held a
+  lock of the app while you opened it; it now stops at once when the app needs the lock.
+- **Battery > High performance mode really boosts**: higher minimum CPU and GPU clocks while the screen is on (before,
+  the switch changed nothing). Thermal limits stay.
+- **Calls over Bluetooth (iPhone via O+ Connect): no more echo** for the other person. The tablet no longer tells the
+  phone to switch off its own echo canceller.
+- **Pipa Helper 4.5: System > Install from file.** Install an update zip from the tablet storage (for example a file
+  from the download page), without a PC. The helper checks the file, installs it to the other slot and asks for one
+  restart.
+- The old "SukiSU Ultra" manager app (left over from earlier versions or app restores) is removed at each start; the
+  root manager is SukiSU Nova.
+- Kernel: an input boost timer that was never set up could crash the kernel when written (from the alioth port's fix
+  list); it is set up at boot now.
+
+Known issues (v12.1): at Low, the boot logo is shifted and larger for a moment (OPPO's boot animation); Game Turbo's
+"High" resolution does not raise a game above Low (use High or Auto select in Settings).
 
 ## v12 (2026-12-10, smoothness release and Bluetooth calls)
 

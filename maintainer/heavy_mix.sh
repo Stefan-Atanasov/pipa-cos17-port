@@ -40,6 +40,7 @@ for _ in 1 2 3; do   # Spotify can need a few seconds after a cold start before 
 	sh_ 'cmd media_session dispatch play >/dev/null 2>&1'; sleep 3   # the PLAY key was often ignored after a cold start (2026-11-20)
 done
 sh_ 'input keyevent 3'; sleep 2
+OVR_W=$(sh_ "wm size" | sed -n "s/^Override size: \([0-9]*\)x\([0-9]*\)/\2/p")   # long side, e.g. 2304 at Low
 find_xy() {   # icon centres by label; the dock's recent-apps section shifts the dock icons, so re-read every round
 	sh_ 'uiautomator dump /data/local/tmp/stress_ui.xml >/dev/null 2>&1'
 	XY=$($ADB exec-out cat /data/local/tmp/stress_ui.xml | python3 -I -c '
@@ -52,6 +53,10 @@ for m in re.finditer(r"<node [^>]*?text=\"([^\"]*)\"[^>]*?content-desc=\"([^\"]*
         pos[t] = ((int(c) - int(a)) * (int(d) - int(b)), "%d,%d" % ((int(a) + int(c)) // 2, (int(b) + int(d)) // 2))
 print(" ".join(pos[w][1] for w in want if w in pos))' "$ICONS")
 	[ -n "$XY" ] || { echo "no icons found on the home screen"; exit 1; }
+	# Screen resolution Low (wm size override): uiautomator bounds are logical px, kgest wants physical px
+	if [ "${INJECT:-0}" != 1 ] && [ -n "$OVR_W" ]; then
+		XY=$(for xy in $XY; do echo "$(( ${xy%,*} * 2880 / OVR_W )),$(( ${xy#*,} * 2880 / OVR_W ))"; done | tr '\n' ' ')
+	fi
 }
 find_xy; echo "icons: $XY"
 # warm-up: open each app once, so the timed part measures smoothness and not cold starts after the clean start

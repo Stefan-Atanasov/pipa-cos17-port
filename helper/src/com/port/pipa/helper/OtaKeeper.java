@@ -72,6 +72,11 @@ final class OtaKeeper {
         sp.edit().putString("shown", st == 3 || st == 4 ? key : "").apply();
         UpdateJob.Info i = UpdateJob.stored(c);
         String ver = i != null ? i.version : "";
+        // 4.5: Install from file: the release of the last check is not what is installed; our copy can go
+        if (String.valueOf(Settings.Global.getString(c.getContentResolver(), UpdateJob.KEY_OTA_PAYLOAD)).startsWith("local:")) {
+            ver = "";
+            if (st == 3 || st == 4) LocalOta.cleanOwnCopy(c);
+        }
         PendingIntent open = PendingIntent.getActivity(c, ID,
                 new Intent().setClassName(c, c.getPackageName() + ".SystemUpdate")
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),

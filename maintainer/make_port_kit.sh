@@ -26,7 +26,7 @@ mkdir -p "$K"
 cd "$COS"
 DOCS="BUILD-GUIDE.md MAINTAINER-STATUS.md DEVICE-STATE.md BUGS-TODO.md RELEASE-NOTES-v10.2.md CHANGELOG-beta7.1-to-v10.2.md HISTORY.md CLAUDE.md AGENTS.md NEXT-SESSION-PROMPT.md"
 for f in $DOCS; do [ -f "$f" ] && cp "$f" "$K/"; done
-cp -r docs notes "$K/"
+cp -r docs notes "$K/"; mkdir -p "$K/skills"; cp -r .claude/skills/. "$K/skills/"   # assistant skills (docs/MAINTAINER-WORKFLOW.md)
 mkdir -p "$K/kernel"; cp kernel/WALT-KERNEL.md kernel/KERNEL-RESEARCH.md "$K/kernel/"
 [ -f kernel/walt-own.bundle ] && cp kernel/walt-own.bundle "$K/kernel/"
 

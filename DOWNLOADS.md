@@ -1,6 +1,6 @@
 # Downloads
 
-All current links in one place. Updated 2026-12-10. Current release: **v12** (2026-12-10): PC package, and an update over the air (Pipa Helper > System > Updates): from v11 a small update (about 115 MB), from older builds the full update (about 7.2 GB). Going back to v10.x after v11 or v12 needs a clean install.
+All current links in one place. Updated 2026-12-10. Current release: **v12.1** (2026-12-10): update over the air (Pipa Helper > System > Updates): from v12 or v11 a small update, from older builds the full update (about 7.2 GB). For a clean install: PC package **v12**, then the update. Going back to v10.x after v11 or v12 needs a clean install.
 
 ## ROM
 

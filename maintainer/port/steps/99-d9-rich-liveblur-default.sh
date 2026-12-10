@@ -16,8 +16,10 @@ python3 -I - "$A" <<'PY'
 import sys, zipfile
 m = zipfile.ZipFile(sys.argv[1]).read("AndroidManifest.xml")
 # binary manifest: versionName is a UTF-16 or UTF-8 string in the pool
-assert "4.4".encode("utf-16-le") in m or b"4.4" in m, "PipaHelper.apk: not helper 4.4"
-print("PipaHelper.apk: helper 4.4")
+# 4.4 or later (4.5 = step df, Install from file)
+v = [x for x in ("4.4", "4.5") if x.encode("utf-16-le") in m or x.encode() in m]
+assert v, "PipaHelper.apk: not helper 4.4 or later"
+print("PipaHelper.apk: helper " + v[-1])
 PY
 echo "== system_ext build.prop: ro.pipa.port.layer=$STEP"
 set_layer "$STEP"

@@ -226,6 +226,16 @@
     <string name="upd_pc_noenc">no /data encryption</string>
     <string name="upd_pc_nopayload">no update file for this build</string>
     <string name="ota_install_now">Install now</string>
+    <string name="lota_row">Install from file</string>
+    <string name="lota_row_sum">A port update zip on this tablet (for example in Downloads)</string>
+    <string name="lota_title">Install from file</string>
+    <string name="lota_checking">Checking the file…</string>
+    <string name="lota_bad">This file is not a port update zip (%1$s).</string>
+    <string name="lota_confirm">Install %1$s (%2$s)?\n\nInstalled now: %3$s. The update goes to the other slot while you keep using the tablet; one restart at the end. A delta update only fits the build it was made from: a wrong file fails without changing anything.</string>
+    <string name="lota_copying">Copying the file first…</string>
+    <string name="lota_copy_failed">Could not copy the file (free storage?)</string>
+    <string name="lota_busy">An update is already being installed</string>
+    <string name="lota_no_picker">No file picker on this system</string>
     <string name="ota_later">Later</string>
     <string name="ota_mods_off">%1$d root module(s) are off for this update. They turn on again by themselves after the update is finished; Pipa Helper then asks for one more restart.</string>
     <string name="ota_mods_on">Update finished. Restart once to turn your %1$d root module(s) on again.</string>

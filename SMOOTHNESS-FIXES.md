@@ -6,7 +6,7 @@ This page collects every smoothness, jank and frame-drop fix of the pipa port. S
 `docs/SM8250-FINDINGS.md`. Test scripts are in `maintainer/perfetto/`.
 
 Pipa facts you need for the numbers: Snapdragon 870 (kona, Adreno 650), 11 inch LCD 1800x2880, 60/90/120/144 Hz, DSI video
-mode, Xiaomi 4.19 kernel (we use Lineage sm8250 4.19 + OPPO UI First code + E404 display code, "walt-hi19x"), donor
+mode, Xiaomi 4.19 kernel (we use Lineage sm8250 4.19 + OPPO UI First code + E404 display code, "walt-hi20a"), donor
 ColorOS 17 runs on a Xiaomi vendor.
 
 ## 1. What "smooth" means here
@@ -222,6 +222,7 @@ on property:debug.tracing.screen_state=1   # also 3 and 4
 - `hi3`: `gpu_comp_static=1` (GPU composition setting of the OPPO code).
 - `hi8` / `hi10`: MDP clock and bandwidth boost on a refresh-rate change (no underruns, no white flash; BUGS 48).
 - `hi19t` / `hi19u` VRR switch timing, see section 7.
+- `hi20a`: `/proc/<pid>/reclaim` (OPPO Osense idle compression) held the app's mmap lock for its whole walk; an app open (startActivity, WM lock held) waited up to 962 ms in D state. The walk now stops when the lock is contended (`mmap_lock_is_contended`); app opens 99-214 ms (BUGS 295). Alioth: same QCOM 4.19 `task_mmu.c`.
 - Sysctls the OPPO perf HAL writes (`kernel.slide_boost_enabled`, `input_boost_enabled`, `frame_rate`,
   `cpu_multi_thread`, `sched_assist_scene`) must be labelled in SELinux or the scene engine does nothing (section 6).
 - The 4.19 WALT kernel does not take uclamp boosting well (section 9, ADPF).
