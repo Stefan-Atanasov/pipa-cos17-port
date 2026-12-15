@@ -1,14 +1,14 @@
 # Known issues
 
-This document lists the known problems of the public release **v12.2** (2026-12-10, update over the air from v12.1, v12 and v11; ROM pt230, kernel walt-hi20b, Pipa Helper 4.6) and of the PC package **v12** (2026-12-10, ROM pt220, kernel walt-hi19x).
+This document lists the known problems of the public release **v12.3** (2026-12-15, update over the air from v12.2, v12.1, v12 and v11; ROM pt234, kernel walt-hi20b, Pipa Helper 4.8) and of the PC package **v12** (2026-12-10, ROM pt220, kernel walt-hi19x).
 The known issues of older releases apply unless this list says they are fixed. Older releases: see [CHANGELOG.md](CHANGELOG.md). Full notes: [RELEASE-NOTES.md](RELEASE-NOTES.md).
 
-GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-10.
+GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-15.
 
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
 
-## Known issues in v12.2
+## Known issues in v12.3
 
 - **Screen resolution Low:** the boot logo is shifted and larger for a moment (OPPO's boot animation is made for the
   full panel size, BUGS 205). Game Turbo's "High" resolution does not raise a game above Low: use High or Auto select

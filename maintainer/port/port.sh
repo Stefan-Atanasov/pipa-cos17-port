@@ -215,9 +215,13 @@ APPS_ID=$(cd "$T" && find system system_ext product -type f \( -name '*.apk' -o 
 SEBP=$T/system_ext/etc/build.prop
 [ -f "$SEBP" ] || fail "no $SEBP for ro.pipa.port.apps"
 # rewrite in place (same inode): sed -i would make a new file without the SELinux xattr
-{ grep -v '^ro\.pipa\.port\.apps=' "$SEBP"; echo "ro.pipa.port.apps=$APPS_ID"; } > "$W/sebp.tmp"
+{
+    grep -vE '^ro\.pipa\.port\.(apps|release)=' "$SEBP"
+    echo "ro.pipa.port.apps=$APPS_ID"
+    [ -n "${PIPA_RELEASE:-}" ] && echo "ro.pipa.port.release=$PIPA_RELEASE"
+} > "$W/sebp.tmp"
 cat "$W/sebp.tmp" > "$SEBP"; rm -f "$W/sebp.tmp"
-log "== app content id $APPS_ID (ro.pipa.port.apps)"
+log "== app content id $APPS_ID (ro.pipa.port.apps)${PIPA_RELEASE:+, release $PIPA_RELEASE}"
 
 # ---- which partitions did the steps change? -------------------------------------------------
 # system and system_ext always get a new image (the base step edits them). The others stay a copy of

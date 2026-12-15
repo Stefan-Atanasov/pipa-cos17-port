@@ -42,6 +42,13 @@ on property:sys.boot_completed=1
     write /proc/sys/vm/kswapd_threads 3
     start pipa_port
 
+# Helper 4.8 (BUGS 237 follow-up): Volume bar side (Right default, Left optional). init bridges system_prop -> default_prop.
+on property:persist.sys.pipa.vol_left=1
+    setprop persist.oplus.software.audio.right_volume_key false
+
+on property:persist.sys.pipa.vol_left=0
+    setprop persist.oplus.software.audio.right_volume_key true
+
 service pipa_subsys0 /odm/bin/hw/subsys_daemon -l /odm/lib64/libqti-radio-service.so -i 0
     user root
     group root

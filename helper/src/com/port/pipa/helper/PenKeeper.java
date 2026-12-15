@@ -50,7 +50,7 @@ final class PenKeeper {
 
     void start() {
         NotificationChannel low = new NotificationChannel(CH_LOW,
-                "Pen battery low", NotificationManager.IMPORTANCE_HIGH);
+                ctx.getString(R.string.pen_ch_low), NotificationManager.IMPORTANCE_HIGH);
         low.setShowBadge(false);
         nm.deleteNotificationChannel("pen_popup"); // 0.2 test channel; banners are refused (pill instead)
         nm.createNotificationChannel(low);
@@ -103,7 +103,7 @@ final class PenKeeper {
 
     private void popup(boolean refresh) {
         String pct = soc >= 0 ? soc + " %" : "";
-        String state = docked ? (soc >= 100 ? "Charged" : "Charging") : "Pen";
+        String state = docked ? ctx.getString(soc >= 100 ? R.string.pen_pill_charged : R.string.pen_pill_charging) : ctx.getString(R.string.pen_pill_pen);
         String text = pct.isEmpty() ? state : pct + " · " + state;
         if (refresh && !pill.isShowing()) return;
         if (Settings.Global.getInt(ctx.getContentResolver(), KEY_FLUID, 0) == 1) return; // live alert instead
@@ -117,8 +117,8 @@ final class PenKeeper {
         }
         Notification n = new Notification.Builder(ctx, CH_LOW)
                 .setSmallIcon(R.drawable.ic_pen)
-                .setContentTitle("Pen battery low · " + soc + " %")
-                .setContentText("Attach the pen to charge it")
+                .setContentTitle(ctx.getString(R.string.pen_low_title, soc))
+                .setContentText(ctx.getString(R.string.pen_low_text))
                 .setCategory(Notification.CATEGORY_STATUS)
                 .setOnlyAlertOnce(true)
                 .build();

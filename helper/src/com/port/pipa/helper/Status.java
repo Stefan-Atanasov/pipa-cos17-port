@@ -20,6 +20,22 @@ final class Status {
         return b == null ? "" : b;
     }
 
+    /** 4.8 (BUGS 318): release name from ro.pipa.port.release (e.g. "v12.3"), empty on test/old builds */
+    static String release() {
+        return prop("ro.pipa.port.release").trim();
+    }
+
+    /** 4.8 (BUGS 318): "v12.3 (pt232)" from release prop or latest.json match, else "test build pt231" */
+    static String displayBuild(Context c) {
+        String b = build();
+        if (b.isEmpty()) return "";
+        String rel = release();
+        if (!rel.isEmpty()) return rel + " (" + b + ")";
+        UpdateJob.Info i = UpdateJob.stored(c);
+        if (i != null && i.build > 0 && i.build == UpdateJob.installedBuild()) return i.version + " (" + b + ")";
+        return c.getString(R.string.build_test, b);
+    }
+
     // No kernel version here: apps may get a spoofed uname (susfs), and the app must not reveal the real one.
 
     static String rom() { return Build.DISPLAY; }

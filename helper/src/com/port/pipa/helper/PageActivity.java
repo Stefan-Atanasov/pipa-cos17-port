@@ -44,12 +44,14 @@ public final class PageActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Ui.transitions(this);
-        String page = String.valueOf(getIntent().getStringExtra(EXTRA_PAGE));
+        String page = getIntent().getStringExtra(EXTRA_PAGE);
+        if (page == null) page = "updates";   // .SystemUpdate alias (Settings update card & OTA notifications)
         switch (page) {
             case "pen": pen(); break;
             case "keyboard": keyboard(); break;
             case "effects": effects(); break;
             case "games": games(); break;
+            case "updates": updates(); break;
             default: system(); break;
         }
         // 3.8 (BUGS 219): opened from the Settings update card (alias .SystemUpdate, com.oplus.ota.MAIN): check at once
@@ -403,6 +405,13 @@ public final class PageActivity extends Activity {
 
         extraDim(col);
 
+        // 4.0 (BUGS 231) & 4.8 (BUGS 237): USB-C monitor mode and volume bar side live with Display & Effects.
+        Ui.header(col, getString(R.string.ext_h));
+        k = Ui.card(col);
+        extRow = Ui.link(k, "▭", getString(R.string.ext_display), "", v -> chooseExtDisplay());
+        Ui.divider(k);
+        volRow = Ui.link(k, "▮", getString(R.string.vol_side), "", v -> chooseVolSide());
+
         k = Ui.card(col);
         Ui.row(k, "⟲", getString(R.string.fx_reset), getString(R.string.fx_reset_sum), null, v -> resetFx());
         Ui.enter(col);
@@ -414,9 +423,11 @@ public final class PageActivity extends Activity {
             int best = 3;
             for (int i = 0; i < SCALES.length; i++) if (Math.abs(SCALES[i] - sc) < Math.abs(SCALES[best] - sc)) best = i;
             Ui.setSummary(speed, getString(SCALE_LABELS[best]));
+            extSummary();
+            volSummary();
         });
         watch(() -> { for (Runnable r : fxRefresh) r.run(); }, "pipa_anim_level", Settings.Global.ANIMATOR_DURATION_SCALE,
-                "pipa_live_blur", "disable_window_blurs");
+                "pipa_live_blur", "disable_window_blurs", "pipa_vol_left");
     }
 
     private String label(int v, int[] vals, int[] labels) {
@@ -460,16 +471,92 @@ public final class PageActivity extends Activity {
         }
     }
 
-    /** "uri#name" of the last logs copied into Downloads (LogsKeeper), or null */
-    private String[] savedLog() {
-        String v = Settings.Global.getString(getContentResolver(), LogsKeeper.KEY_URI);
+    /** "uri#name" of the last bundle copied into Downloads (LogsKeeper), or null */
+    private String[] savedBundle(String key) {
+        String v = Settings.Global.getString(getContentResolver(), key);
         if (v == null || v.indexOf('#') < 0) return null;
         return new String[] { v.substring(0, v.indexOf('#')), v.substring(v.indexOf('#') + 1) };
     }
 
+    private String[] savedLog() { return savedBundle(LogsKeeper.KEY_URI); }
+
     private String savedLogName() {
         String[] s = savedLog();
         return s == null ? null : s[1];
+    }
+
+    /** 4.8 (BUGS 317): Battery report row (pipa_batrep: 1=start, 2=running, 3=finish) */
+    private String batSummary() {
+        int st = Settings.Global.getInt(getContentResolver(), "pipa_batrep", 0);
+        if (st == 1 || st == 2 || st == 3) return getString(R.string.bat_running);
+        String active = Settings.Global.getString(getContentResolver(), "pipa_batrep_start");
+        if (active != null && active.indexOf('|') > 0) {
+            try {
+                long sSec = Long.parseLong(active.substring(0, active.indexOf('|')));
+                int sPct = Integer.parseInt(active.substring(active.indexOf('|') + 1));
+                int nowPct = batteryPct();
+                long min = Math.max(0, (System.currentTimeMillis() / 1000L - sSec) / 60L);
+                String t = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(sSec * 1000L));
+                return getString(R.string.bat_active, t, sPct, nowPct, fmtDur(min));
+            } catch (NumberFormatException ignored) { }
+        }
+        String last = Settings.Global.getString(getContentResolver(), "pipa_batrep_last");
+        if (last != null) {
+            String[] p = last.split("\\|");
+            if (p.length >= 5) {
+                try {
+                    int sPct = Integer.parseInt(p[0]), ePct = Integer.parseInt(p[1]);
+                    long min = Long.parseLong(p[2]);
+                    int rateT = Integer.parseInt(p[3]);
+                    String rate = rateT > 0 ? (rateT / 10) + "." + (rateT % 10) + "%/h" : "–";
+                    return getString(R.string.bat_sum) + "\n" + getString(R.string.bat_last, sPct, ePct, fmtDur(min), rate);
+                } catch (NumberFormatException ignored) { }
+            }
+        }
+        return getString(R.string.bat_sum);
+    }
+
+    private int batteryPct() {
+        android.os.BatteryManager bm = getSystemService(android.os.BatteryManager.class);
+        return bm == null ? 0 : bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+    }
+
+    private static String fmtDur(long min) {
+        return min >= 60 ? (min / 60) + "h " + (min % 60) + "m" : min + "m";
+    }
+
+    private void batRow() {
+        int st = Settings.Global.getInt(getContentResolver(), "pipa_batrep", 0);
+        if (st == 1 || st == 2 || st == 3) {
+            jobBusy("pipa_batrep", R.string.bat_running);
+            return;
+        }
+        String active = Settings.Global.getString(getContentResolver(), "pipa_batrep_start");
+        boolean running = active != null && active.indexOf('|') > 0;
+        String[] saved = savedBundle(LogsKeeper.KEY_BAT_URI);
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(R.string.bat_title);
+        if (running) {
+            b.setMessage(batSummary() + "\n\n" + getString(R.string.bat_finish_msg))
+                    .setPositiveButton(R.string.bat_finish, (d, w) -> {
+                        if (!Status.putGlobal(this, "pipa_batrep", 3))
+                            Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+                    })
+                    .setNeutralButton(R.string.bat_cancel, (d, w) -> {
+                        try { Settings.Global.putString(getContentResolver(), "pipa_batrep_start", null); }
+                        catch (SecurityException e) { Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show(); }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null);
+        } else {
+            b.setMessage(R.string.bat_start_msg)
+                    .setPositiveButton(R.string.bat_start, (d, w) -> {
+                        if (!Status.putGlobal(this, "pipa_batrep", 1))
+                            Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null);
+            if (saved != null) b.setNeutralButton(R.string.logs_share_last,
+                    (d, w) -> go(LogsKeeper.shareIntent(this, Uri.parse(saved[0]))));
+        }
+        b.show();
     }
 
     private void logsRow() {
@@ -827,19 +914,14 @@ public final class PageActivity extends Activity {
         });
     }
 
-    // ------------------------------------------------------------------ System
+    // ------------------------------------------------------------------ Updates
 
-    private void system() {
-        LinearLayout col = start(R.string.m_system);
-        // 4.2 (user: "arrangement bad"): Updates first (most used, as the stock Settings update card), then Apps
-        // (Optimise apps), External display (USB-C monitor), Bug report (logs switch + collect + report), About.
+    private void updates() {
+        LinearLayout col = start(R.string.m_updates);
 
         // 3.3: ROM update check (UpdateJob: latest.json of the public repo; daily job + Check now)
         Ui.header(col, getString(R.string.upd_h));
         LinearLayout k = Ui.card(col);
-        // 4.2 (user: "updates page way too congested"): 3 rows. "System update" = check + A/B install (3.4, BUGS 193:
-        // pipa_port service, update_engine, one restart at the end); "OPPO app updates" = SAU (3.9, BUGS 220, through
-        // the service: pipa_sau 1 = request, 2 = running) + SOTA (Sota.java in the helper) with one tap.
         View upd = Ui.row(k, "↻", getString(R.string.upd_check), "", null, v -> sysTap());
         updRow = upd;
         Ui.divider(k);
@@ -872,20 +954,26 @@ public final class PageActivity extends Activity {
                     + " " + android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(last * 1000)));
             Ui.setSummary(opt, sum);
         };
-        // 4.0 (BUGS 231): USB-C monitor = Extend (own desktop with a taskbar, needs a mouse) or Mirror (same picture).
-        // Settings.Secure mirror_built_in_display (AOSP DisplayManager reads it when the monitor connects: replug
-        // applies it, live-tested 2026-11-28). The pipa_port service sets 0 (Extend) once per clean install (5b).
-        Ui.header(col, getString(R.string.ext_h));
-        k = Ui.card(col);
-        View ext = Ui.link(k, "▭", getString(R.string.ext_display), "", v -> chooseExtDisplay());
-        extRow = ext;
+        watch(() -> { optSum.run(); Ui.setSummary(upd, sysSummary()); sotaShow(); },
+                "pipa_dexopt", "pipa_dexopt_last", UpdateJob.KEY_LAST,
+                UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS, KEY_MODS_OFF, KEY_MODS_ON,
+                "pipa_sau", "pipa_sau_found", "pipa_sau_last", Sota.KEY_VERSION_DONE);
+        Ui.enter(col);
+    }
 
-        // 8q: bug report logs (pipa_logs 1 = request, 2 = running; LogsKeeper copies the file into Downloads)
+    // ------------------------------------------------------------------ System & Support
+
+    private void system() {
+        LinearLayout col = start(R.string.m_system);
+
+        // 8q & BUGS 317: bug report logs and battery report
         Ui.header(col, getString(R.string.sys_h_report));
-        k = Ui.card(col);
+        LinearLayout k = Ui.card(col);
         globalToggle(k, "☰", R.string.sys_logs, R.string.sys_logs_sum, "pipa_verbose_logs", 0);
         Ui.divider(k);
         View logs = Ui.row(k, "⇩", getString(R.string.logs_collect), "", null, v -> logsRow());
+        Ui.divider(k);
+        View bat = Ui.row(k, "⚡", getString(R.string.bat_title), "", null, v -> batRow());
         Ui.divider(k);
         Ui.link(k, "✉", getString(R.string.sys_bug), getString(R.string.sys_bug_sum),
                 v -> go(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO_ISSUES))));
@@ -902,14 +990,15 @@ public final class PageActivity extends Activity {
             Ui.setSummary(logs, saved == null ? getString(R.string.logs_collect_sum)
                     : getString(R.string.logs_collect_sum) + "\n" + getString(R.string.logs_last, saved));
         };
-        watch(() -> { optSum.run(); logsSum.run(); extSummary(); Ui.setSummary(upd, sysSummary()); sotaShow(); },
-                "pipa_dexopt", "pipa_dexopt_last", "pipa_logs", LogsKeeper.KEY_URI, UpdateJob.KEY_LAST,
-                UpdateJob.KEY_OTA, UpdateJob.KEY_OTA_PROGRESS, KEY_MODS_OFF, KEY_MODS_ON, "pipa_sau", "pipa_sau_found", "pipa_sau_last", Sota.KEY_VERSION_DONE);
+        watch(() -> { logsSum.run(); Ui.setSummary(bat, batSummary()); },
+                "pipa_logs", LogsKeeper.KEY_URI,
+                "pipa_batrep", "pipa_batrep_start", "pipa_batrep_last", LogsKeeper.KEY_BAT_URI);
 
         Ui.header(col, getString(R.string.sys_h_about));
         k = Ui.card(col);
-        String build = Status.build();
-        Ui.row(k, null, getString(R.string.sys_build), installedName(build, UpdateJob.stored(this)), null, null);
+        Ui.link(k, null, getString(R.string.lang_title), langLabel(), v -> chooseLanguage());
+        Ui.divider(k);
+        Ui.row(k, null, getString(R.string.sys_build), installedName(), null, null);
         Ui.divider(k);
         Ui.row(k, null, getString(R.string.sys_rom), Status.rom(), null, null);
         Ui.divider(k);
@@ -927,8 +1016,64 @@ public final class PageActivity extends Activity {
     }
 
     /** 4.0 (BUGS 231): AOSP Settings.Secure key; 0 = extend (port default since 5b), 1 = mirror */
+    /** 4.8 (BUGS 302): per-app language via Android 13+ LocaleManager (default follows system: zh-CN -> Chinese, else English). */
+    private int currentLangIndex() {
+        android.app.LocaleManager lm = getSystemService(android.app.LocaleManager.class);
+        if (lm == null) return 0;
+        android.os.LocaleList ll = lm.getApplicationLocales();
+        if (ll.isEmpty()) return 0;
+        String tag = ll.get(0).toLanguageTag().toLowerCase(java.util.Locale.ROOT);
+        return tag.startsWith("zh") ? 2 : 1;
+    }
+
+    private String langLabel() {
+        int i = currentLangIndex();
+        return getString(i == 2 ? R.string.lang_zh : i == 1 ? R.string.lang_en : R.string.lang_system);
+    }
+
+    private void chooseLanguage() {
+        int cur = currentLangIndex();
+        String[] items = { getString(R.string.lang_system), getString(R.string.lang_en), getString(R.string.lang_zh) };
+        new AlertDialog.Builder(this).setTitle(R.string.lang_title)
+                .setSingleChoiceItems(items, cur, (d, w) -> {
+                    d.dismiss();
+                    if (w == cur) return;
+                    android.app.LocaleManager lm = getSystemService(android.app.LocaleManager.class);
+                    if (lm == null) return;
+                    android.os.LocaleList list = w == 2 ? android.os.LocaleList.forLanguageTags("zh-CN")
+                            : w == 1 ? android.os.LocaleList.forLanguageTags("en")
+                            : android.os.LocaleList.getEmptyLocaleList();
+                    lm.setApplicationLocales(list);
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
     private static final String MIRROR_KEY = "mirror_built_in_display";
-    private View extRow;
+    private View extRow, volRow;
+
+    private boolean volLeft() {
+        return Settings.Global.getInt(getContentResolver(), "pipa_vol_left", 0) == 1;
+    }
+
+    private void volSummary() {
+        if (volRow != null) Ui.setSummary(volRow, getString(volLeft() ? R.string.vol_left : R.string.vol_right));
+    }
+
+    private void chooseVolSide() {
+        boolean cur = volLeft();
+        String[] items = { getString(R.string.vol_right), getString(R.string.vol_left) };
+        new AlertDialog.Builder(this).setTitle(R.string.vol_side)
+                .setSingleChoiceItems(items, cur ? 1 : 0, (d, w) -> {
+                    d.dismiss();
+                    if ((w == 1) == cur) return;
+                    if (!Status.putGlobal(this, "pipa_vol_left", w))
+                        Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+                    else
+                        Toast.makeText(this, R.string.vol_applying, Toast.LENGTH_SHORT).show();
+                    volSummary();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
 
     private boolean mirror() {
         return Settings.Secure.getInt(getContentResolver(), MIRROR_KEY, 0) == 1;
@@ -956,11 +1101,10 @@ public final class PageActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null).show();
     }
 
-    /** 4.2 (user: "v11 also in the helper?"): "v11 (pt201)" when the installed build is the published release
-     *  (latest.json version + build), else the build tag; the release name comes from latest.json only */
-    private static String installedName(String b, UpdateJob.Info i) {
-        if (b.isEmpty()) return "–";
-        return i != null && i.build > 0 && i.build == UpdateJob.installedBuild() ? i.version + " (" + b + ")" : b;
+    /** 4.8 (BUGS 318): "v12.3 (pt232)" from ro.pipa.port.release or latest.json, else "test build pt231" */
+    private String installedName() {
+        String s = Status.displayBuild(this);
+        return s.isEmpty() ? "–" : s;
     }
 
     /** 4.2: one "System update" row: install state while there is one (progress, restart, ready, failed), else the check */
@@ -980,9 +1124,8 @@ public final class PageActivity extends Activity {
 
     /** 3.3: installed build, latest release of the last good check, time of that check */
     private String updateSummary() {
-        String b = Status.build();
         UpdateJob.Info i = UpdateJob.stored(this);
-        String s = getString(R.string.upd_installed, installedName(b, i));
+        String s = getString(R.string.upd_installed, installedName());
         if (i != null) s += " · " + getString(UpdateJob.newer(i) ? R.string.upd_latest_new : R.string.upd_latest,
                 i.version, i.date);
         long last = Settings.Global.getLong(getContentResolver(), UpdateJob.KEY_LAST, 0);
@@ -1014,7 +1157,7 @@ public final class PageActivity extends Activity {
                     String why = getString(!UpdateJob.encrypted() ? R.string.upd_pc_noenc : R.string.upd_pc_nopayload);
                     new AlertDialog.Builder(this)
                             .setTitle(getString(R.string.upd_pc_title, i.version))
-                            .setMessage(getString(R.string.upd_pc_msg, i.date, Status.build(), why))
+                            .setMessage(getString(R.string.upd_pc_msg, i.date, installedName(), why))
                             .setPositiveButton(R.string.upd_downloads, (d, w) -> go(UpdateJob.view(i.downloads)))
                             .setNeutralButton(R.string.upd_notes, (d, w) -> go(UpdateJob.view(i.notes)))
                             .setNegativeButton(R.string.ota_later, null)

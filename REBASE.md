@@ -77,7 +77,7 @@ sudo sh maintainer/port/port.sh <newtag> <new-donor-img-dir>
 9. Do the regression check: `ADB="adb -s <serial>" sh maintainer/device_check.sh <tag>`. Do the checks that `port.sh`
    shows at the end.
 
-NOTE: The older command `maintainer/build_port.sh` runs the old layer chain. Use it only to test.
+NOTE: The older command `archive/old-layer-chain/build_port.sh` runs the old layer chain. Use it only to test.
 
 ## 3. Binary conflicts
 

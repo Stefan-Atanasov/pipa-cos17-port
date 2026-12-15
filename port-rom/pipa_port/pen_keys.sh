@@ -1,19 +1,6 @@
 #!/system/bin/sh
-# 监听小米笔的 HID 键盘设备（"Xiaomi Smart Pen Keyboard"），把两个笔身按键映射成动作。
-#
-# HyperOS 上是 MIUI 的手写笔服务做这件事；ColorOS 只认自家 OPPO Pencil
-# （com.oplus.ipemanager），所以小米笔的按键发出来的 KEY_PAGEUP / KEY_PAGEDOWN
-# 没人处理 —— 表现就是"按键没反应"。
-#
-# 两个物理键（实测）：
-#   KEY_PAGEUP   = 截图键（副键，离笔尖远）
-#   KEY_PAGEDOWN = 速记键（主键，靠笔尖）
-#
-# 映射在 keys.conf 里改，值支持四种写法：
-#   120                     数字 = Android keycode（120=截屏SYSRQ, 4=返回, 3=Home, 187=最近任务）
-#   none                    不动作
-#   app:包名/Activity        启动一个 Activity
-#   cmd:<shell 命令>         直接跑命令
+# Map Xiaomi Smart Pen buttons (kernel pipa_pen_buttons on walt-hi12+, or legacy HID fallback via keys.conf).
+# History in docs/ROM-BACKGROUND.md.
 
 MODDIR=${0%/*}
 CONF="$MODDIR/keys.conf"
@@ -24,8 +11,7 @@ LOG=/data/local/tmp/pipa_pen.log
 CUR=""
 PIDF=/data/local/tmp/pipa_pen_keys.pid
 
-# 单实例：如果已有同类实例在跑就直接退出，避免重复监听导致按键双触发。
-# （pid 文件跨重启可能残留，所以要核对 /proc/<pid>/cmdline 确实是 pen_keys.sh）
+# singleton: check /proc/<pid>/cmdline matches pen_keys.sh (guards stale pid files across reboots)
 if [ -f "$PIDF" ]; then
 	old=$(cat "$PIDF" 2>/dev/null)
 	if [ -n "$old" ] && [ "$old" != "$$" ] && kill -0 "$old" 2>/dev/null \
@@ -37,11 +23,7 @@ if [ -f "$PIDF" ]; then
 fi
 echo $$ > "$PIDF"
 
-# The actions go through `cmd` (input, am), which hands the caller's stdin/stdout/stderr to the
-# system server over binder. Here stdin is the getevent pipe, labelled with our own domain, and
-# system_server may not use it: the call then fails with "Failed transaction (2147483646)" and
-# nothing happens (beta5-2e, domain pipa_port; the old ksu domain was allowed everything).
-# So give every action plain /dev/null streams.
+# 2e/2f: actions redirect stdio from /dev/null (system_server rejects pipa_port's getevent pipe over binder).
 run_action() {
 	case "$1" in
 		""|none) return ;;
@@ -69,15 +51,9 @@ if mkfifo "$NAP_FIFO" 2>/dev/null && exec 8<>"$NAP_FIFO"; then
 else
 	nap() { sleep "$1"; }
 fi
-# ---------------------------------------------------------------- BUGS 153 (kernel walt-hi12 and later)
-# The kernel (pipa_pen_buttons.c) owns the Bluetooth keys of the pen and decides each press once: near the screen =
-# stylus buttons in the pen events; away = a short press (page keys; far_mode 3: KEY_F21 front / KEY_F22 back), a
-# double press (far_mode 3 with double_ms: KEY_F19 / KEY_F20) or a long press (KEY_F23 / KEY_F24, held for long_ms),
-# on the virtual device "pipa_pen_buttons". Here: the actions, and the settings of the helper screen "Pen buttons"
-# (global pipa_pen_buttons = "<far_mode> <long_ms> <front long> <back long> <front short> <back short>
-# <front double> <back double>") into the kernel. While that screen is open (global pipa_pen_test = 1), a press goes
-# to the helper as a broadcast instead of its action.
-# Without the virtual device (older kernel) the old Bluetooth listener below runs (keys.conf).
+# ---------------------------------------------------------------- BUGS 153 (kernel walt-hi12+)
+# Kernel pipa_pen_buttons.c emits F13/F14 (near clicks), F19-F24 (far double/short/long), and F18 (kb Super).
+# Actions come from global pipa_pen_buttons; pipa_pen_test=1 forwards presses to helper test screen.
 PG_F=/data/local/tmp/pipa_pen.sget
 sget2() {   # sget2 <namespace> <key>
 	: > "$PG_F"
@@ -134,10 +110,7 @@ pen_action() {
 		*) input keyevent "$1" </dev/null >/dev/null 2>&1 ;;
 	esac
 }
-# BUGS 153: a short stylus-button press (kernel KEY_F13 front / KEY_F14 back) as an OPPO pencil click, the same
-# broadcasts as IPeManager 17.4.0 sends for an OPPO pen (k0.e): front = double click (Notes: pen <-> eraser, mode
-# ipe_pencil_double_click, default 1), back = single click (mode ipe_pencil_single_click, default 4 = global wheel in
-# HealthService). Mode 0 = off. Only the OPPO apps that hold the DOUBLE_CLICK permission receive it.
+# BUGS 153: map near stylus clicks (F13 front / F14 back) to IPeManager PENCIL_DOUBLE_CLICK / PENCIL_SINGLE_CLICK broadcasts.
 ipe_click() {
 	if [ "$1" = 0 ]; then k=ipe_pencil_double_click; m=1; a=PENCIL_DOUBLE_CLICK; else k=ipe_pencil_single_click; m=4; a=PENCIL_SINGLE_CLICK; fi
 	v=$(pget $k) || return
@@ -149,9 +122,7 @@ ipe_click() {
 	[ "$a" = PENCIL_SINGLE_CLICK ] && set -- "$@" --ei action "$m"
 	am broadcast "$@" </dev/null >/dev/null 2>&1
 }
-# BUGS 155: the keyboard's Super key pressed alone (kernel: nanosic super_alone = 1, KEY_F18 on the virtual device).
-# Global pipa_kb_super = an action of pen_action (Pipa Helper > Keyboard case > Super key); "default" = the service
-# leaves super_alone at 0 and Android handles the key as stock.
+# BUGS 155: run pipa_kb_super action on standalone keyboard Super key (KEY_F18, nanosic super_alone=1).
 kb_super() {
 	a=$(pget pipa_kb_super) || return
 	case "$a" in null|default) return ;; esac
@@ -209,11 +180,7 @@ while true; do
 			echo "$(date) key listener on $node" >> $LOG
 			CUR="$node"
 		fi
-		# 3 秒一轮：笔蓝牙重连会让 HID 设备重建（节点号可能变、旧 fd 变成死节点），
-		# 卡死的 getevent 不会退出，所以这里用 timeout 定期重挂 —— 这正是
-		# "重连之后按钮就挂了" 的原因。
-		# 注意：设备被拔掉时 getevent 会抱着死 fd 空转烧 CPU，所以超时只能给 2 秒，
-		# 而且下面必须补一个 sleep，避免节点异常时把循环打成高频重启。
+		# Re-open getevent every 2 s: BT reconnects leave the old HID fd stuck or spinning (nap avoids tight respawn).
 		timeout 2 /system/bin/getevent -lt "$node" 2>/dev/null | while read -r line; do
 			case "$line" in
 				*KEY_PAGEUP*DOWN*)

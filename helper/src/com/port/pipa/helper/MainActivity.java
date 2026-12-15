@@ -51,6 +51,8 @@ public final class MainActivity extends Activity {
         Ui.link(k, "◆", getString(R.string.m_games), getString(R.string.m_games_sum), v -> open("games"));
 
         k = Ui.card(col);
+        Ui.link(k, "↻", getString(R.string.m_updates), getString(R.string.m_updates_sum), v -> open("updates"));
+        Ui.divider(k);
         Ui.link(k, "⚙", getString(R.string.m_system), getString(R.string.m_system_sum), v -> open("system"));
         Ui.enter(col);
     }
@@ -77,7 +79,7 @@ public final class MainActivity extends Activity {
         dev.setTextColor(Ui.text(this));
         k.addView(dev);
 
-        String build = Status.build();
+        String build = Status.displayBuild(this);
         TextView rom = new TextView(this);
         rom.setText(build.isEmpty() ? getString(R.string.hero_rom) : getString(R.string.hero_rom_build, build));
         rom.setTextSize(14);

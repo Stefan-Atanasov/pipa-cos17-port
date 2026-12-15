@@ -180,9 +180,10 @@ def discover():
         for row in csv.DictReader(f, delimiter='\t'):
             touched[row['path']].add('PORT-EDITS.tsv')
             port_actions[row['path']] = row['action']
-    scripts = sorted(HERE.glob('build_beta5*.sh'))
+    # current steps first, then the archived layer chain (2026-12-15: before, only the old chain was scanned)
+    scripts = sorted((HERE / 'port/steps').glob('*.sh')) + sorted((HERE.parent / 'archive/old-layer-chain').glob('build_beta5*.sh'))
     if not scripts:
-        fail('No build_beta5*.sh layer scripts found.')
+        fail('No step or layer scripts found.')
     for script in scripts:
         env = {'W': ['@WORK@'], 'HERE': [str(HERE)]}
         last_md5 = ''

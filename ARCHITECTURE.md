@@ -3,7 +3,7 @@
 This document tells how the port is put together. It is a reference: each section gives the source files in this
 repository. For the build procedure, refer to [BUILD.md](BUILD.md).
 
-State: public release **v12.2** (2026-12-10, over the air; PC package v12) = `port.sh` default run on donor C.09 (last active step dk, build pt230, kernel walt-hi20b). Previous: v12.1 (dj, pt228, walt-hi20a), v12 (da, pt220, walt-hi19x). Older: [CHANGELOG.md](CHANGELOG.md).
+State: public release **v12.3** (2026-12-15, over the air; PC package v12) = `port.sh` default run on donor C.09 (last active step dn, build pt234, kernel walt-hi20b). Previous: v12.2 (dk, pt230, walt-hi20b), v12.1 (dj, pt228, walt-hi20a), v12 (da, pt220, walt-hi19x). Older: [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Partitions
 
@@ -53,7 +53,7 @@ to [REBASE.md](REBASE.md).
 | 3k | `PORT_ODM_C06=1` | The OPPO interconnect stack in `odm` from C.06. Built, not tested. Refer to `maintainer/port/NOTES-3k-odm-c06.md`. |
 | 3x | `PORT_NOENCRYPT=1` | `/data` without encryption, for Linux dual boot (`beta6-noenc`). Experimental. |
 
-- Thus the last step that changes the default build is dk (v12.2, pt230; v12.1 = dj, pt228; v12 = da, pt220; v11 = b8, pt204; v10.4 = a9, pt195; v10.3 = a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
+- Thus the last step that changes the default build is dn (v12.3, pt234; v12.2 = dk, pt230; v12.1 = dj, pt228; v12 = da, pt220; v11 = b8, pt204; v10.4 = a9, pt195; v10.3 = a4, pt192; v10.2 ended at 9y, pt189; v10.1 ended at 9w, pt183; the first v10.1 build pt181 ended at 9v; v10 ended at 9u, pt180; v9 ended at 7x, beta6 at 3w). The table in
   section 2.3 ends at 7x. For the later steps, read the header comment of each file in `maintainer/port/steps/`. Since pt28 (2026-11-03) the donor was C.07 (17.0.0.104); since pt196 (2026-12-02, v11) it is C.09 (17.0.1.201), see [REBASE.md](REBASE.md).
 - `--until <step>` stops after that step. Example: `--until 3h` gives the 3h content.
 - The property `ro.pipa.port.layer` (in `system_ext/etc/build.prop`) gives the last step that called `set_layer`.
@@ -62,8 +62,8 @@ to [REBASE.md](REBASE.md).
 
 ### 2.3 Steps
 
-Before `port.sh`, each layer was a script `maintainer/build_beta5_<step>.sh`. It read the images of the previous
-layer and wrote `port-work/<tag>-<step>/`. `maintainer/build_port.sh` ran them in sequence. These scripts stay in the
+Before `port.sh`, each layer was a script `archive/old-layer-chain/build_beta5_<step>.sh`. It read the images of the previous
+layer and wrote `port-work/<tag>-<step>/`. `archive/old-layer-chain/build_port.sh` ran them in sequence. These scripts stay in the
 repository as history and as a test path for one fix. New fixes are step files only (from 3k on). The column
 "Script" gives the old layer script.
 
@@ -303,6 +303,9 @@ repository as history and as a test path for one fix. New fixes are step files o
 | dh | `Bluetooth.apk` | The tablet never sends AT+NREC=0: the phone keeps its echo canceller, no echo for iPhone callers (BUGS 294). |
 | dj | `services.jar` | `getInitialDisplayDensity` scaled by base/initial size for app callers at Low: Game Turbo panel size (BUGS 296). No step di. |
 | dk | `PipaFrameworkOverlay` (6i) | Screen attention: `config_defaultAttentionService` = OPPO AON (`com.aiunit.aon`) + `config_adaptive_sleep_available`; without them Android never started the attention service and the switch fell back to off (BUGS 298). |
+| dl | `pipa_port` (`service.sh`, SELinux) | Custom charging limit on USB-PD fast chargers: keep 100 mA cap alongside `night_charging=1` + `battery_input_suspend=1` at stop so `pd_policy_manager_pipa` leaves fast charge (BUGS 320). |
+| dm | `OplusLauncher.apk` | `RoundCornerLoader.a()` uses `min(w, h)` so landscape rotations no longer multiply cached corner radius by `1.6x` (stadium corners, BUGS 304). |
+| dn | `oplus-services.jar` | Auto-brightness reads continuous `tcs3701 front_cct_strm` (33171089, 5 Hz) instead of on-change type 5, copies only `values[0]` into `float[7]` (`mIRRatio=0`), and unregisters on screen-off (BUGS 322). |
 | (4o/4r) | `halshims.jar` | IOplusTouch node 26 (Game Space "Touch sampling rate"): COSA writes the rate in hex (`78` = Standard, `f0` = Ultra touch). pipa's panel has no rate control, so a rate above 120 Hz turns on the Xiaomi touch game mode (mode 0); the pen is off in that mode. |
 
 ### 2.4 Where properties go

@@ -34,11 +34,14 @@ final class LogsKeeper {
     static final String TAG = "PipaHelper.Logs";
     static final String KEY_FILE = "pipa_logs_file";
     static final String KEY_URI = "pipa_logs_uri";
+    static final String KEY_BAT_FILE = "pipa_batrep_file";
+    static final String KEY_BAT_URI = "pipa_batrep_uri";
     static final String KEY_B1 = "pipa_b1_last";
     private static final String DIR = "/data/misc/pipa_logs/";
     private static final String CH = "pipa_reports";
     private static final int ID_LOGS = 31;
     private static final int ID_WIFI = 32;
+    private static final int ID_BAT = 33;
 
     private final Context ctx;
     private final NotificationManager nm;
@@ -54,19 +57,22 @@ final class LogsKeeper {
         Handler h = new Handler(Looper.getMainLooper());
         ContentResolver cr = ctx.getContentResolver();
         cr.registerContentObserver(Settings.Global.getUriFor(KEY_FILE), false, new ContentObserver(h) {
-            @Override public void onChange(boolean self) { new Thread(LogsKeeper.this::copyLogs, "pipa-logs").start(); }
+            @Override public void onChange(boolean self) { new Thread(() -> copyBundle(KEY_FILE, KEY_URI, "pipa-logs-[0-9-]+\\.tar\\.gz", ID_LOGS, R.string.logs_saved_title), "pipa-logs").start(); }
+        });
+        cr.registerContentObserver(Settings.Global.getUriFor(KEY_BAT_FILE), false, new ContentObserver(h) {
+            @Override public void onChange(boolean self) { new Thread(() -> copyBundle(KEY_BAT_FILE, KEY_BAT_URI, "pipa-battery-[0-9-]+\\.tar\\.gz", ID_BAT, R.string.bat_saved_title), "pipa-batrep").start(); }
         });
         cr.registerContentObserver(Settings.Global.getUriFor(KEY_B1), false, new ContentObserver(h) {
             @Override public void onChange(boolean self) { wifiNotice(); }
         });
     }
 
-    /** the newest service file -> Downloads, once per file name */
-    private synchronized void copyLogs() {
+    /** the newest service bundle -> Downloads, once per file name */
+    private synchronized void copyBundle(String keyFile, String keyUri, String pattern, int notifId, int titleRes) {
         ContentResolver cr = ctx.getContentResolver();
-        String name = Settings.Global.getString(cr, KEY_FILE);
-        if (name == null || !name.matches("pipa-logs-[0-9-]+\\.tar\\.gz")) return;
-        String done = Settings.Global.getString(cr, KEY_URI);
+        String name = Settings.Global.getString(cr, keyFile);
+        if (name == null || !name.matches(pattern)) return;
+        String done = Settings.Global.getString(cr, keyUri);
         if (done != null && done.endsWith("#" + name)) return;
         ContentValues v = new ContentValues();
         v.put(MediaStore.Downloads.DISPLAY_NAME, name);
@@ -84,9 +90,9 @@ final class LogsKeeper {
             v.clear();
             v.put(MediaStore.Downloads.IS_PENDING, 0);
             cr.update(uri, v, null, null);
-            Settings.Global.putString(cr, KEY_URI, uri + "#" + name);
-            Log.i(TAG, "logs copied to Downloads: " + name);
-            logsNotice(uri, name);
+            Settings.Global.putString(cr, keyUri, uri + "#" + name);
+            Log.i(TAG, "bundle copied to Downloads: " + name);
+            logsNotice(uri, name, notifId, titleRes);
         } catch (Exception e) {
             Log.w(TAG, "copy " + name + " failed: " + e);
             if (uri != null) cr.delete(uri, null, null);
@@ -101,18 +107,18 @@ final class LogsKeeper {
         return Intent.createChooser(send, c.getString(R.string.logs_share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
-    private void logsNotice(Uri uri, String name) {
-        PendingIntent share = PendingIntent.getActivity(ctx, ID_LOGS, shareIntent(ctx, uri),
+    private void logsNotice(Uri uri, String name, int notifId, int titleRes) {
+        PendingIntent share = PendingIntent.getActivity(ctx, notifId, shareIntent(ctx, uri),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent issues = PendingIntent.getActivity(ctx, ID_LOGS + 100,
+        PendingIntent issues = PendingIntent.getActivity(ctx, notifId + 100,
                 new Intent(Intent.ACTION_VIEW, Uri.parse(PageActivity.REPO_ISSUES)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE);
-        PendingIntent group = PendingIntent.getActivity(ctx, ID_LOGS + 101,
+        PendingIntent group = PendingIntent.getActivity(ctx, notifId + 101,
                 new Intent(Intent.ACTION_VIEW, Uri.parse(PageActivity.SUPPORT_GROUP)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(ctx, CH)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle(ctx.getString(R.string.logs_saved_title))
+                .setContentTitle(ctx.getString(titleRes))
                 .setContentText(ctx.getString(R.string.logs_saved_text, name))
                 .setStyle(new Notification.BigTextStyle().bigText(ctx.getString(R.string.logs_saved_text, name)))
                 .setContentIntent(share)
@@ -121,7 +127,7 @@ final class LogsKeeper {
                 .addAction(new Notification.Action.Builder(null, ctx.getString(R.string.sys_support_short), group).build())
                 .setAutoCancel(true)
                 .build();
-        nm.notify(ID_LOGS, n);
+        nm.notify(notifId, n);
     }
 
     private static final long WIFI_NOTICE_GAP_MS = 6 * 3600 * 1000L;

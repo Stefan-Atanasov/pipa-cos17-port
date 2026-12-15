@@ -49,8 +49,8 @@ check)
     grep -qi "opex.*: none" "$W/sota-check.txt" || echo "NOTE: check the opex line above (a new hotfix -> bundle it like step b6)."
     ;;
 build)
-    tag=${1:?ptNEW}; donor=${2:?donor img dir}
-    (cd "$C/maintainer/port" && sudo sh port.sh "$tag" "$donor") > "$W/$tag-build.log" 2>&1 || die "build failed, see $W/$tag-build.log"
+    tag=${1:?ptNEW}; donor=${2:?donor img dir}; rel=${3:-}
+    (cd "$C/maintainer/port" && sudo env PIPA_RELEASE="$rel" sh port.sh "$tag" "$donor") > "$W/$tag-build.log" 2>&1 || die "build failed, see $W/$tag-build.log"
     grep -E "FAILED|ro.pipa.port.layer=" "$W/$tag-build.log" | tail -3
     ls -la "$W/$tag/img/super.img"
     [ -d "$W/$tag/tree" ] && odex_check "$W/$tag/tree" || echo "(no tree kept: odex check runs on the tablet, see device)"

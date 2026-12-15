@@ -20,6 +20,24 @@ if [ ! -f "$KS" ]; then
         -keyalg RSA -keysize 3072 -validity 36500 -dname "CN=pipa port helper" >/dev/null
 fi
 
+# BUGS 302: every string key in values/strings.xml must exist in values-zh-rCN/strings.xml with matching format placeholders.
+python3 - <<'EOF'
+import re, sys, xml.etree.ElementTree as ET
+def load(p):
+    return {e.attrib["name"]: (e.text or "") for e in ET.parse(p).getroot().findall("string")}
+en, zh = load("res/values/strings.xml"), load("res/values-zh-rCN/strings.xml")
+miss = sorted(set(en) - set(zh))
+extra = sorted(set(zh) - set(en))
+fmt = lambda s: sorted(re.findall(r"%\d+\$[sd]", s))
+bad = [k for k in sorted(set(en) & set(zh)) if fmt(en[k]) != fmt(zh[k])]
+if miss or extra or bad:
+    if miss: print("zh-rCN missing:", miss, file=sys.stderr)
+    if extra: print("zh-rCN extra:", extra, file=sys.stderr)
+    if bad: print("zh-rCN format mismatch:", bad, file=sys.stderr)
+    sys.exit(1)
+print(f"i18n ok: {len(en)} strings in en + zh-rCN")
+EOF
+
 "$BT/aapt2" compile --dir res -o out/res.zip
 "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -o out/base.apk --java out/gen out/res.zip
 javac --release 17 -Xlint:-options -cp "$JAR" -d out/classes $(find src out/gen -name '*.java')

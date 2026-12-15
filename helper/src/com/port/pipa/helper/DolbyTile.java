@@ -59,8 +59,8 @@ public final class DolbyTile extends TileService {
     private void show(boolean on) {
         Tile t = getQsTile();
         if (t == null) return;
-        t.setLabel("Dolby Atmos");
-        t.setSubtitle(on ? "On" : "misound".equals(Settings.Global.getString(getContentResolver(), KEY)) ? "Xiaomi Sound" : "Off");
+        t.setLabel(getString(R.string.tile_dolby));
+        t.setSubtitle(on ? getString(R.string.tile_on) : "misound".equals(Settings.Global.getString(getContentResolver(), KEY)) ? getString(R.string.tile_misound) : getString(R.string.tile_off));
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.updateTile();
     }

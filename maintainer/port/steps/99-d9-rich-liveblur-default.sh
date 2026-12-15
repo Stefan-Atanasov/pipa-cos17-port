@@ -13,11 +13,14 @@ need_grep 'want=${ANIM_LEVEL:-2}' "$SE/pipa_port/service.sh"
 A=$T/system/system/priv-app/PipaHelper/PipaHelper.apk
 cmp -s "$A" "$HERE/../helper/out/PipaHelper.apk" || die "$A: not the current helper build"
 python3 -I - "$A" <<'PY'
-import sys, zipfile
+import re, sys, zipfile
 m = zipfile.ZipFile(sys.argv[1]).read("AndroidManifest.xml")
-# binary manifest: versionName is a UTF-16 or UTF-8 string in the pool
-# 4.4 or later (4.5 = step df, Install from file)
-v = [x for x in ("4.4", "4.5", "4.6") if x.encode("utf-16-le") in m or x.encode() in m]
+# binary manifest: versionName is a UTF-16LE or UTF-8 string in the pool
+# 4.4 or later (4.5 = step df, 4.7 = BUGS 303)
+pat = re.compile(r"^(?:4\.(?:[4-9]|[1-9]\d+)|[5-9]\.\d+)$")
+v = [x.decode("utf-16-le") for x in re.findall(b"(?:[0-9]\x00|\.\x00){3,}", m) if pat.match(x.decode("utf-16-le"))]
+if not v:
+    v = [x.decode() for x in re.findall(rb"[0-9]+(?:\.[0-9]+)+", m) if pat.match(x.decode())]
 assert v, "PipaHelper.apk: not helper 4.4 or later"
 print("PipaHelper.apk: helper " + v[-1])
 PY

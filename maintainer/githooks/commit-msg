@@ -1,0 +1,6 @@
+#!/bin/sh
+# User rule 2026-10-30: no AI co-author / session trailers in Stefan's repos (GitHub lists co-authors as contributors).
+if grep -qiE '^(Co-Authored-By|Claude-Session):' "$1"; then
+    echo "commit-msg: remove the Co-Authored-By / Claude-Session lines (user rule: no AI attribution in commits)" >&2
+    exit 1
+fi

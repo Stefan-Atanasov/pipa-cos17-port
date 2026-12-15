@@ -90,9 +90,9 @@ public final class HotspotTile extends TileService {
     private void show(int s) {
         Tile t = getQsTile();
         if (t == null) return;
-        t.setLabel("Hotspot");
+        t.setLabel(getString(R.string.tile_hotspot));
         boolean on = s == AP_ENABLED || s == AP_ENABLING;
-        t.setSubtitle(s == AP_ENABLING ? "Turning on" : s == AP_DISABLING ? "Turning off" : on ? "On" : "Off");
+        t.setSubtitle(s == AP_ENABLING ? getString(R.string.tile_turning_on) : s == AP_DISABLING ? getString(R.string.tile_turning_off) : getString(on ? R.string.tile_on : R.string.tile_off));
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.updateTile();
     }

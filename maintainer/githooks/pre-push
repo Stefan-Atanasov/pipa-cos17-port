@@ -1,0 +1,15 @@
+#!/bin/bash
+# Pushes need the user's yes (2026-12-15), for every agent: refused unless PIPA_OK=1 is set for that push.
+# Free: a normal push to the private backup repo. A force push or a ref delete there needs the yes too.
+[ "${PIPA_OK:-}" = 1 ] && exit 0
+no() { echo "pre-push: refused: $1. Ask the user first. After a yes to exactly this push: PIPA_OK=1 git push ..." >&2; exit 1; }
+case $1:$2 in
+    backup:*pipa-cos17-private*) ;;
+    *) no "remote '$1' is not the private backup" ;;
+esac
+while read -r _ lsha rref rsha; do
+    [[ $lsha =~ ^0+$ ]] && no "deletes $rref"
+    [[ $rsha =~ ^0+$ ]] && continue
+    git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null || no "rewrites history of $rref"
+done
+exit 0

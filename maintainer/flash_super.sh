@@ -211,6 +211,11 @@ case ${1:?usage: flash_super.sh [-y] <name> (names: the case list below, e.g. be
     pt226) IMG=$P/port-work/pt226/img/super.img; MD5=2560cf2d8a2f136d7d0e54ce46242ec9 ;; # pt225 + dh (BT call echo)
     pt227) IMG=$P/port-work/pt227/img/super.img; MD5=4a0c3da1b86354424eeb994cfdec9723 ;; # v12.1 (OTA only) = pt226 + dj (Game Turbo density at Low); kernel walt-hi20a
     pt228) IMG=$P/port-work/pt228/img/super.img; MD5=64e9e64e4c7195357e97511b79181579 ;; # v12.1 corrected = pt227 + helper 4.6 (no resolution row, BUGS 297) + service.sh density repair
+    pt230) IMG=$P/port-work/pt230/img/super.img; MD5=a663233e61dd99b6f9e7d3649ccbecbd ;; # v12.2 (OTA only) = pt228 + dk (screen attention, BUGS 298) + GamePerf/hp.sh (BUGS 300); kernel walt-hi20b
+    pt231) IMG=$P/port-work/pt231/img/super.img; MD5=184af752f01ca592f5b45d0e31695842 ;; # test build = pt230 + dl (BUGS 320 PD charge limit) + service.sh comment trim + helper 4.7 (BUGS 303) + BUGS 306/307/309/304 source fixes
+    pt232) IMG=$P/port-work/pt232/img/super.img; MD5=9223f1306239d53bf294e34d8be0f7c1 ;; # test build = pt231 + dm (BUGS 304 stadium corners) + helper 4.8 (BUGS 317 battery report, BUGS 318 release display, BUGS 237 volume bar side)
+    pt233) IMG=$P/port-work/pt233/img/super.img; MD5=84bf773b44bc2ff42c65fe9f848daff3 ;; # v12.3 (PIPA_RELEASE=v12.3) = pt232 + helper 4.8 Chinese UI + 3x2 reorganized layout (BUGS 302)
+    pt234) IMG=$P/port-work/pt234/img/super.img; MD5=69f771e2cfece4746f329c1424492d66 ;; # v12.3 (PIPA_RELEASE=v12.3) = pt233 + dn (BUGS 322 continuous auto-brightness lux stream + screen-off unregister)
     pt175) IMG=$P/port-work/pt175/img/super.img; MD5=5ffafe3447a04b978b2ac0682f650544 ;; # tester build: pt174 + 9r Auto refresh 120 like the Pad Mini (config + peak_check); use with boot-walt-hi16-su.img
     pt174) IMG=$P/port-work/pt174/img/super.img; MD5=f58b3381ef302333cc1c8c885183eaa2 ;; # tester build: pt173 + 9q clears OPPO density leftovers of Low, 9n/9p to drafts (like v9.3); use with boot-walt-hi16-su.img
     pt173) IMG=$P/port-work/pt173/img/super.img; MD5=509e51e18dcf95b39d81e6c8e8f65ce0 ;; # tester build: pt172 - 9g Low resolution (9q: back to High once) + err.log filter; use with boot-walt-hi16-su.img

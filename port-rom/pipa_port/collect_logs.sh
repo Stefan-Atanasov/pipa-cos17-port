@@ -21,18 +21,26 @@ done
 mkdir -p "$W" || exit 1
 {
     echo "== pipa logs $ts"
-    for p in ro.build.display.id ro.pipa.port.layer ro.product.model ro.boot.slot_suffix ro.boot.verifiedbootstate \
-             ro.build.version.release ro.build.version.security_patch persist.sys.locale; do
+    echo "pipa.build=$(cat /system_ext/pipa_port/build 2>/dev/null)"
+    for p in ro.pipa.port.release ro.build.display.id ro.pipa.port.layer ro.product.model ro.boot.slot_suffix ro.boot.verifiedbootstate \
+             ro.build.version.release ro.build.version.security_patch persist.sys.locale persist.log.tag; do
         echo "$p=$(getprop $p)"
     done
     echo "kernel: $(uname -r) $(uname -v)"
     echo "uptime: $(cat /proc/uptime)"
+    # BUGS 184/304 (2026-12-11): screen size and density (High/Low, forced values) for display reports
+    echo "== display"; wm size </dev/null 2>&1; wm density </dev/null 2>&1
     echo "== memory"; head -n 5 /proc/meminfo
     echo "== storage /data (free / total, MB)"; stat -f -c "%a %b %S" /data 2>&1 | while read -r a b s; do m=$((1048576 / s)); echo "$((a / m)) / $((b / m))"; done   # mksh: 32-bit maths, divide first
 } > "$W/info.txt" 2>&1
 # b9 (BUGS 254): the newest 150000 lines only. The 16 MB main buffer (a7) is logd's compressed size: a log spam app
 # gave 100+ MB of text, and the redact sed over all of it ran for more than 15 min.
 logcat -d -b all -v threadtime -t "${LOG_LINES:-150000}" </dev/null > "$W/logcat.txt" 2>&1
+# BUGS 309 (2026-12-11): a tester bundle had an empty logcat.txt. Try again with the usual buffers and note the result.
+if [ ! -s "$W/logcat.txt" ]; then
+    logcat -d -b main,system,crash,events -v threadtime -t "${LOG_LINES:-150000}" </dev/null > "$W/logcat.txt" 2>&1
+    echo "logcat: -b all gave nothing; retry main,system,crash,events: exit $?, $(wc -l < "$W/logcat.txt") lines" >> "$W/info.txt"
+fi
 dmesg > "$W/dmesg.txt" 2>&1
 cp /data/local/tmp/pipa_port.log "$W/pipa_port.log" 2>/dev/null
 tail -n 3000 /data/local/tmp/facehal.log > "$W/facehal.log" 2>/dev/null
@@ -41,7 +49,10 @@ for f in /data/misc/pipa_port/b1-*.txt; do [ -f "$f" ] && cp "$f" "$W/"; done
 for f in "$D"/pstore-*.txt; do [ -f "$f" ] && cp "$f" "$W/"; done
 # 9m (BUGS 198): the persistent error log (service.sh): errors of the last hours, also from before a restart
 for f in "$D"/err.log*; do [ -f "$f" ] && cp "$f" "$W/"; done
-for f in "$W"/*; do sed -E -i -f "$SED" "$f"; done
+# BUGS 306 (2026-12-11): one sed per file at the same time (8 cores): the redaction of the 20+ MB logcat was the slow
+# part, and it no longer waits for the err logs one after another.
+for f in "$W"/*; do sed -E -i -f "$SED" "$f" & done
+wait
 out=pipa-logs-$ts.tar.gz
 tar -czf "$D/$out" -C "$W" . 2>/dev/null
 # 9m: keep the bundle under 10 MB (share and upload limits): if larger, keep the newest 60000 logcat lines

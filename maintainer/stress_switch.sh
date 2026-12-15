@@ -16,7 +16,7 @@ sh_() { $ADB shell "$*" | tr -d '\r'; }
 
 # music on: open Spotify, press play, back home (the island appears)
 [ "${KTAP:-0}" = 1 ] && $ADB push "$(dirname "$0")/ktap.sh" /data/local/tmp/ktap.sh >/dev/null
-sh_ 'monkey -p com.spotify.music -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1'; sleep 4
+sh_ 'am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.spotify.music >/dev/null 2>&1'; sleep 4
 sh_ 'dumpsys media_session | grep -q "state=PLAYING" || input keyevent 126'; sleep 2
 sh_ 'input keyevent 3'; sleep 2
 sh_ 'uiautomator dump /data/local/tmp/stress_ui.xml >/dev/null 2>&1'

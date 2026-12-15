@@ -523,7 +523,7 @@ image boots with `ro.adb.secure=1`.
 
 **Proper fix (done in the rebuilt beta5 images).** Carry the four beta4 libraries
 (`maintainer/c06-vs-beta4/PORT-EDITS.tsv`) and apply `PATCH=engineer tools/patch_framework.sh` to the
-ROM jar (`maintainer/build_beta5.sh`). On a new donor build, scan changed libraries for new
+ROM jar (`archive/old-layer-chain/build_beta5.sh`). On a new donor build, scan changed libraries for new
 `waitForService` imports before flashing.
 
 ## Install / check / remove

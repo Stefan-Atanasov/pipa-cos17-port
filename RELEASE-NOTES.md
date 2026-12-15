@@ -1,10 +1,45 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.2
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.3
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Release date 2026-12-10. Build: ROM **pt230** (`port.sh` up to step dk), kernel **walt-hi20b**. Donor: OPPO OPD2515
+Release date 2026-12-15. Build: ROM **pt234** (`port.sh` up to step dn), kernel **walt-hi20b**. Donor: OPPO OPD2515
 `17.0.1.201(CN01)` (C.09, with the launcher hotfix Patch01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova
 3.0.0** (builtin; manager `com.sukisu.nova`).
+
+## v12.3 (2026-12-15, update over the air only)
+
+- **From v12.2, v12.1, v12 or v11:** Pipa Helper > **Updates** > **System update** installs a small update (one restart,
+  apps and data stay). From older versions: the full update over the air, or the PC package v12 and then this update.
+- No new PC package: the PC package v12 stays current for a clean install.
+
+What is new:
+
+- **Custom charging limit now holds on PD fast chargers** (step dl, BUGS 320). On USB-PD fast chargers, the charge pump
+  could wake back up and charge past the 85 % limit to 99–100 %. The stop state now keeps the 100 mA cap active alongside
+  `night_charging` and `battery_input_suspend` so the PD manager leaves fast charge and holds the limit (verified idle
+  and during a 22-minute Valorant match on a PD fast charger with ~0 mA net battery current).
+- **App open/close animations no longer get overly rounded ("stadium") corners after rotating** (step dm, BUGS 304).
+  On tablets with Screen resolution switching enabled, `OplusLauncher` multiplied its cached corner radius by `1.6×` on
+  each landscape rotation. It now always uses the short screen edge (`min(w, h)`) in both orientations and at both High
+  and Low resolution.
+- **Auto-brightness no longer stalls after light changes** (step dn, BUGS 322). Xiaomi's `android.sensor.light` is an
+  `on-change` sensor that goes silent once lux settles (for example at `0 lx`), starving ColorOS's 2–4 s brightness trend
+  window for 35–78+ s. Auto-brightness now reads `tcs3701`'s continuous 5 Hz stream (already shared with Adaptive tone)
+  while the screen is on and unregisters immediately when the screen turns off.
+- **Pipa Helper 4.8:**
+  - **Chinese UI + in-app Language picker** (BUGS 302): full Simplified Chinese translation (`zh-CN`) alongside English,
+    switchable inside Pipa Helper > System & Support > Language.
+  - **Cleaner 3×2 Home layout:** Updates now has its own Home card; Display & Effects groups animation/blur, USB-C
+    monitor, and the new **Volume bar side** option (Right default / Left, BUGS 237).
+  - **Battery report** (BUGS 317): one-tap Start / Finish in System & Support > Bug reports to capture a redacted
+    `batterystats` + CPU/GPU/suspend/wakelock bundle with %/h summary.
+  - **Release version display** (BUGS 318): shows `v12.3 (pt234)` on Home, About, and Updates (and inside collected logs).
+  - **Faster, more reliable Collect logs & helper actions** (BUGS 303, 306, 307, 309): parallel redaction (~8 s),
+    stamp-first request checks so taps are never missed, `logcat` fallback if `-b all` returns empty, and direct
+    Telegram support group links (`t.me/cosforpipa`).
+
+Known issues (v12.3): at Low, the boot logo is shifted and larger for a moment (OPPO's boot animation); Game Turbo's
+"High" resolution does not raise a game above Low (use High or Auto select in Settings).
 
 ## v12.2 (2026-12-10, update over the air only)
 

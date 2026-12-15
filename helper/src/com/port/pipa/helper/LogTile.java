@@ -41,8 +41,8 @@ public final class LogTile extends TileService {
     private void show(boolean v) {
         Tile t = getQsTile();
         if (t == null) return;
-        t.setLabel("Logs");
-        t.setSubtitle(v ? "Verbose" : "Quiet");
+        t.setLabel(getString(R.string.tile_logs));
+        t.setSubtitle(getString(v ? R.string.tile_logs_verbose : R.string.tile_logs_quiet));
         t.setState(v ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.updateTile();
     }

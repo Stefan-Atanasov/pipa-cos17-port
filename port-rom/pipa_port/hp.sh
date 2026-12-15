@@ -1,10 +1,6 @@
 #!/system/bin/sh
-# BUGS 291 / alioth fix 7 (2026-12-10): Battery > High performance mode only sets sys.oplus.high.performance (1 on,
-# 0/smart off) and leaves the boost to the vendor; our vendor had no rule, so the mode changed nothing. Here it turns
-# on the power HAL's FIXED_PERFORMANCE mode, which step de points at moderate floors (CPU little 1.52, big 1.57,
-# prime 1.86 GHz, GPU 490 MHz; maximums and thermal limits untouched), only while the screen is on.
-# Started by pipa_port.rc when the property or (with the mode on) the screen state changes: no polling.
-# HIGH_PERF_MODE=0 in config.prop turns it off.
+# de (BUGS 291, 300): toggle power HAL FIXED_PERFORMANCE floors while screen is on for High performance / Pro gaming mode.
+# Triggered by pipa_port.rc (no polling; HIGH_PERF_MODE=0 disables); history in docs/ROM-BACKGROUND.md.
 CFG=/system_ext/pipa_port/config.prop
 [ -r "$CFG" ] && . "$CFG"
 [ "${HIGH_PERF_MODE:-1}" = 1 ] || exit 0

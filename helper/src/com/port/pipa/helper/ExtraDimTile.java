@@ -64,8 +64,8 @@ public final class ExtraDimTile extends TileService {
         Tile t = getQsTile();
         if (t == null) return;
         boolean on = on();
-        t.setLabel("Extra dim");
-        t.setSubtitle(on ? Settings.Secure.getInt(getContentResolver(), KEY_LEVEL, DEFAULT_LEVEL) + " %" : "Off");
+        t.setLabel(getString(R.string.fx_dim));
+        t.setSubtitle(on ? Settings.Secure.getInt(getContentResolver(), KEY_LEVEL, DEFAULT_LEVEL) + " %" : getString(R.string.tile_off));
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.updateTile();
     }

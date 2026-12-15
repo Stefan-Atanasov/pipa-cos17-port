@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the repo lint when the repo has one (COS17); other repos that share these hooks get only commit-msg.
+top=$(git rev-parse --show-toplevel)
+[ -f "$top/maintainer/lint.sh" ] || exit 0
+exec sh "$top/maintainer/lint.sh"

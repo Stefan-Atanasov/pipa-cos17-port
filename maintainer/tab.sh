@@ -53,7 +53,7 @@ on) a shell input keyevent 224 ;;
 home) a shell input keyevent 3 ;;
 cycle) for _ in $(seq 1 "${2:-3}"); do a shell input keyevent 26; sleep "${3:-4}"; a shell input keyevent 224; sleep 3; done ;;
 dmesg) a shell 'su -c dmesg' | grep -a -E "${2:-NVT-ts|r2[0-9]:|PANEL_DEAD|vregs|power_mode}" ;;
-idle) a shell monkey -p "${2:-com.android.settings}" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 2
+idle) a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "${2:-com.android.settings}" >/dev/null 2>&1; sleep 2
 	a shell input swipe 1400 1500 1400 600 300; for t in 0.3 1 1 1 1; do sleep $t; printf '%s ' "$("$0" refresh)"; done; echo
 	a shell 'dumpsys SurfaceFlinger --oplus 2>/dev/null' | grep -a -E 'darkModeIsOff|BestRequest|DarkModeEnable' | grep -o -E 'darkModeIsOff [01]|DarkModeEnable: [a-z]+|fps=[0-9]+' | tr '\n' ' '; echo ;;
 refresh) a shell "dumpsys SurfaceFlinger 2>/dev/null | grep -a -m1 activeMode" | grep -o "vsyncRate=[0-9.]* Hz" ;;

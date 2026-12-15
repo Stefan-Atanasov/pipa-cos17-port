@@ -1,4 +1,10 @@
-# Changelog: beta7.1 → v12.2 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v12.3 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v12.3 (2026-12-15: small update over the air from v12.2, v12.1, v12 and v11, ROM pt234 + kernel walt-hi20b)
+- **Custom charging limit holds on USB-PD fast chargers** (step dl, BUGS 320): keeps the 100 mA cap alongside `night_charging=1` and `battery_input_suspend=1` at stop so `pd_policy_manager_pipa` leaves fast charge (verified idle and during gaming on USB-PD with ~0 mA net battery current).
+- **App open/close animations no longer get overly rounded ("stadium") corners after rotating** (step dm, BUGS 304): `OplusLauncher` now uses `min(w, h)` so landscape rotations stop multiplying the cached corner radius by `1.6x`.
+- **Auto-brightness no longer stalls after light changes** (step dn, BUGS 322): reads continuous 5 Hz `tcs3701` lux stream (shared with Adaptive tone) while screen is on and unregisters immediately on screen-off.
+- **Pipa Helper 4.8:** Simplified Chinese UI + in-app Language picker (BUGS 302), symmetrical 3×2 Home layout with dedicated Updates card, Battery report (BUGS 317), release version display `v12.3 (pt234)` (BUGS 318), Volume bar side Right/Left option (BUGS 237), faster/more reliable Collect logs & helper actions + Telegram support links (BUGS 303, 306, 307, 309).
 
 ## v12.2 (2026-12-10: small update over the air from v12.1, v12 and v11, ROM pt230 + kernel walt-hi20b)
 - **Scrolling in Chrome / Google / Instagram no longer turns into a tap**: the 60 -> 144 Hz switch reset the touch chip (kernel walt-hi20b, BUGS 299).
