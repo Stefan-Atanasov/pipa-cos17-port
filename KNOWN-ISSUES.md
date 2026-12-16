@@ -1,6 +1,6 @@
 # Known issues
 
-This document lists the known problems of the public release **v12.4** (2026-12-16, update over the air from v12.3, v12.2, v12.1, v12 and v11; ROM pt238, kernel walt-hi20b, Pipa Helper 4.9) and of the PC package **v12** (2026-12-10, ROM pt220, kernel walt-hi19x).
+This document lists the known problems of the public release **v12.5** (2026-12-16, update over the air from v12.4, v12.3, v12.2, v12.1, v12 and v11; ROM pt240, kernel walt-hi20b, Pipa Helper 4.9) and of the PC package **v12** (2026-12-10, ROM pt220, kernel walt-hi19x).
 The known issues of older releases apply unless this list says they are fixed. Older releases: see [CHANGELOG.md](CHANGELOG.md). Full notes: [RELEASE-NOTES.md](RELEASE-NOTES.md).
 
 GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-16.
@@ -8,11 +8,11 @@ GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
 
-## Known issues in v12.4
+## Known issues in v12.5
 
 - **Screen resolution Low:** Game Turbo's "High" resolution does not raise a game above Low: use High or Auto select
   in Settings > Display > Screen resolution (BUGS 203, 296). (The shifted boot logo and mid-boot rotation clip of BUGS
-  205 are fixed in v12.4.)
+  205 are fixed in v12.4; the bigger app layouts at Standard, BUGS 324, in v12.5.)
 
 ## Known issues since v12 (still open)
 

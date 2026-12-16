@@ -1,78 +1,88 @@
 {
-  "version": "v12.4",
-  "build": 238,
+  "version": "v12.5",
+  "build": 240,
   "date": "2026-12-16",
   "notes": "https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/RELEASE-NOTES.md",
   "downloads": "https://github.com/Stefan-Atanasov/pipa-cos17-port/blob/main/DOWNLOADS.md",
   "ota": {
     "payloads": [
       {
-        "from": "pt234",
+        "from": "pt204",
         "offset": 41,
-        "size": 98211026,
-        "headers": "FILE_HASH=QRQo/BcYcKDxmdn39EaidOGVxW4mAXgOwoxLy+e/js0=\nFILE_SIZE=98211026\nMETADATA_HASH=ZrkaIUSjWL5LOJUSSotZPnfHs5tpJufqEWd5AnCm1m0=\nMETADATA_SIZE=313300",
+        "size": 102956874,
+        "headers": "FILE_HASH=lhvJd7kEWOIaDGYRAmQrDbJnZhFaWKgMViizftF9UnE=\nFILE_SIZE=102956874\nMETADATA_HASH=qa4vOL9vsGJnIBRNmuzGrAYMpDNTo5oUKGPu6w4iikA=\nMETADATA_SIZE=3218493",
         "urls": [
-          "https://drive.usercontent.google.com/download?id=1O4u_9sZL5zYzD2hdQvFNUbGTnTC88LO2&export=download&confirm=t",
-          "https://pixeldrain.com/api/file/UDb4jUi7"
-        ]
-      },
-      {
-        "from": "pt230",
-        "offset": 41,
-        "size": 103121221,
-        "headers": "FILE_HASH=ltTdOEc0h+e+ngAahxRCLBnX4XJROGrAArIBN4rPktk=\nFILE_SIZE=103121221\nMETADATA_HASH=M6QeM8XrUfHqkTQNB4idZrF7xBxFJCMJyJf59ALmNCE=\nMETADATA_SIZE=4954007",
-        "urls": [
-          "https://drive.usercontent.google.com/download?id=1sNjK95Wz-wyqsHW-XL57ejdjy4Svb-QB&export=download&confirm=t",
-          "https://pixeldrain.com/api/file/Ycth5Yba"
-        ]
-      },
-      {
-        "from": "pt228",
-        "offset": 41,
-        "size": 98412008,
-        "headers": "FILE_HASH=UVnbst7bdb3OnFrbGycIjT2XvKlNzkKbsbeXyiGgEe0=\nFILE_SIZE=98412008\nMETADATA_HASH=JaillxbzaOmQrR3wx56WNcZ5W03Yq9Mw9mHEsZbNLT0=\nMETADATA_SIZE=320322",
-        "urls": [
-          "https://drive.usercontent.google.com/download?id=166ixMCXsMt4g5opr7QV__u445ya1JEmW&export=download&confirm=t",
-          "https://pixeldrain.com/api/file/p1jRLafG"
-        ]
-      },
-      {
-        "from": "pt227",
-        "offset": 41,
-        "size": 98412018,
-        "headers": "FILE_HASH=OB0YcPsc+bxIhHUjT9XOf19EETzP3uDAkvSUvwcSvwQ=\nFILE_SIZE=98412018\nMETADATA_HASH=cF6Y5VEDcYcYs/PbbKZGMVphPLY42wpUotvq/PIkCqA=\nMETADATA_SIZE=320322",
-        "urls": [
-          "https://drive.usercontent.google.com/download?id=1ScZ93g4bPHz4Q5Yixsg3Ge2Ba_FzEHO6&export=download&confirm=t",
-          "https://pixeldrain.com/api/file/oyejfitq"
+          "https://drive.usercontent.google.com/download?id=1CTjVhmAVeO4HFng5sfy7PNewaZMTIAlH&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/5ze2yL4P"
         ]
       },
       {
         "from": "pt220",
         "offset": 41,
-        "size": 103299394,
-        "headers": "FILE_HASH=b49y3UtbwQfgbQ+v7X1IMPP1yzaD6Dverl/VaxpSzQ8=\nFILE_SIZE=103299394\nMETADATA_HASH=Szi9nX/3s+thjXJzFE9yrHVV6xuMThdFDhdksbuKfII=\nMETADATA_SIZE=1663857",
+        "size": 103285789,
+        "headers": "FILE_HASH=fstIjnR9ZgdoVyeBw1Wu6OuB0OzFJzNHpfSBQC505KQ=\nFILE_SIZE=103285789\nMETADATA_HASH=tN5wUVekR7jhqKXswN5YudC/VXEdvMlf471oVLSRLgM=\nMETADATA_SIZE=1663857",
         "urls": [
-          "https://drive.usercontent.google.com/download?id=13Y7zeNglR1Iou9V_FvLXuvOGHfwY0Z6o&export=download&confirm=t",
-          "https://pixeldrain.com/api/file/oX5WtkY9"
+          "https://drive.usercontent.google.com/download?id=154ak-h5y_L9FJNxV_RQsAI0WazE2P5Fc&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/j8y36pnY"
         ]
       },
       {
-        "from": "pt204",
+        "from": "pt227",
         "offset": 41,
-        "size": 102970394,
-        "headers": "FILE_HASH=uWbSauCk8h5mvvMrhMnug3z10yXSznR9+EL8PDL7ulc=\nFILE_SIZE=102970394\nMETADATA_HASH=03o+wxOE4uHxdK34G/E/XmwARxEVG4it6eeoYF1SqWs=\nMETADATA_SIZE=3218493",
+        "size": 98437317,
+        "headers": "FILE_HASH=oHdzk+LZx/wUb4RizqAigWoMaCvBFK1SJoR36p7T1VA=\nFILE_SIZE=98437317\nMETADATA_HASH=njVJHcgYOfydU8CHNpVLO6sUU4soPUmcBRsR0ZaWMp8=\nMETADATA_SIZE=320322",
         "urls": [
-          "https://drive.usercontent.google.com/download?id=1au6VWbQDlDudzTKa0QMYPz3EJBMQE9b2&export=download&confirm=t",
-          "https://pixeldrain.com/api/file/kmfMLkAt"
+          "https://drive.usercontent.google.com/download?id=13ncU1BbqXpGHRLPZfCZ6-YsYM9-U1KF8&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/NNquDjK6"
+        ]
+      },
+      {
+        "from": "pt228",
+        "offset": 41,
+        "size": 98437383,
+        "headers": "FILE_HASH=YkpwBhObuAiOhNine5KbulbpxqFqi6v+ZbVO3akTi6c=\nFILE_SIZE=98437383\nMETADATA_HASH=peA+1zMaBUzCEZfz7ZI+KuHcKofIWjBeFaG38d6LO54=\nMETADATA_SIZE=320322",
+        "urls": [
+          "https://drive.usercontent.google.com/download?id=145iBK9QkNaKc32LryCEw5A1euqYwvlaP&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/P2ERXHck"
+        ]
+      },
+      {
+        "from": "pt230",
+        "offset": 41,
+        "size": 103146514,
+        "headers": "FILE_HASH=EUXNepLrLbTtymnvBKiZoQ9nSD3sv6oEQYyKQSmqUmc=\nFILE_SIZE=103146514\nMETADATA_HASH=EhGBvlhAZlrJs5QVeftmRFOdzuwuG6W/JD80a0DsWTs=\nMETADATA_SIZE=4954007",
+        "urls": [
+          "https://drive.usercontent.google.com/download?id=11zrBNMhx-LtrX1v48Btf5izdVUPHgy95&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/rQuQ95ts"
+        ]
+      },
+      {
+        "from": "pt234",
+        "offset": 41,
+        "size": 98236318,
+        "headers": "FILE_HASH=3bvJKOygxtxRYa5C2+Jp9rTYjkRthLTU7Dl4faf8Ggc=\nFILE_SIZE=98236318\nMETADATA_HASH=EGVPBOfCuMfL6IrKgnZj2gVC0wnIF8RuPqycSy7Xdv0=\nMETADATA_SIZE=313300",
+        "urls": [
+          "https://drive.usercontent.google.com/download?id=1KUMYbtBGdGcxOgYqb5_Z4s8TN7U9TNpi&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/vxsRTB2q"
+        ]
+      },
+      {
+        "from": "pt238",
+        "offset": 41,
+        "size": 96928592,
+        "headers": "FILE_HASH=zJBKppUsUn68dkiZHQfZdmlV/zC2T703174E9gWd38g=\nFILE_SIZE=96928592\nMETADATA_HASH=Q3cZvcj1traYhAVxEGNgNx+dj5VttAoFSsZSNmyfmVs=\nMETADATA_SIZE=303729",
+        "urls": [
+          "https://drive.usercontent.google.com/download?id=1OVBfU1KE3cF06GobBSXXrFcU3CmBxDx2&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/xn4b7mH9"
         ]
       },
       {
         "offset": 61,
-        "size": 6327375806,
-        "headers": "FILE_HASH=oLzLSgyVwWDxyD1ot62YtT5QZk34GUessPUfbinUlZI=\nFILE_SIZE=6327375806\nMETADATA_HASH=DW/bc5LbFlm+BfrK1UluN5G26plXaXeGC6PJxo4b/DM=\nMETADATA_SIZE=210616",
+        "size": 6327375941,
+        "headers": "FILE_HASH=7L77XRrPxt9m49opT//dYleAVXdbD3eNHNhapy6xhDM=\nFILE_SIZE=6327375941\nMETADATA_HASH=gvceTMHx0a4yCc2WIWedOELPi1RsxbEzZNo2QUU2S48=\nMETADATA_SIZE=210616",
         "urls": [
-          "https://drive.usercontent.google.com/download?id=13gqAM8tSsMoLvS9FORHlPx98AqFkF_HJ&export=download&confirm=t",
-          "https://pixeldrain.com/api/file/MVfxoFDn"
+          "https://drive.usercontent.google.com/download?id=1rjjfNYMYAiX2xMJGgGrebq9LdbcVHIio&export=download&confirm=t",
+          "https://pixeldrain.com/api/file/HtjuUDLG"
         ]
       }
     ]

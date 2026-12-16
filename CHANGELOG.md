@@ -1,4 +1,7 @@
-# Changelog: beta7.1 → v12.4 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v12.5 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v12.5 (2026-12-16: small update over the air from v12.4, v12.3, v12.2, v12.1, v12 and v11, ROM pt240 + kernel walt-hi20b)
+- **Screen resolution Standard uses the same app layouts as High** (step dr, BUGS 324): `services.jar` `DisplayContent.updateBaseDisplayMetrics` scales the physical DPI with the forced size on display 0 (Standard 247 ppi, High 309 ppi), so Gboard keeps its tablet layout and OPPO Gallery dialogs / the lock screen clock no longer grow at Standard.
 
 ## v12.4 (2026-12-16: small update over the air from v12.3, v12.2, v12.1, v12 and v11, ROM pt238 + kernel walt-hi20b)
 - **Smooth 60 Hz screen recording default + Pipa Helper toggle** (step dq, BUGS 305): sets `/my_product/etc/oplus_vrr_config.json` `"virtual:com.oplus.screenrecorder": 2` (stock SD870 60 Hz default, 0 freezes >50 ms at 2K High) and adds **Display & Effects > Screen recording refresh rate** (`60 Hz` / `120 Hz`) in Pipa Helper 4.9.

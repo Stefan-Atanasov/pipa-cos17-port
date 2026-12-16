@@ -1,6 +1,6 @@
 #!/bin/bash
-# Regression cases for the Claude Code guard hook ~/.claude/hooks/outward-guard.sh (blocks gotcha commands, asks
-# before uploads/pushes). Cases: guard_cases.txt, "want|command", want = pass, ask or deny. Skipped when the hook is
+# Regression cases for the Claude Code guard hook ~/.claude/hooks/outward-guard.sh (blocks gotcha commands; since 2026-12-16 asks only
+# before a tablet wipe, uploads/pushes run without a prompt). Cases: guard_cases.txt, "want|command", want = pass, ask or deny. Skipped when the hook is
 # not installed (other machines, other agents).
 H=${GUARD_HOOK:-$HOME/.claude/hooks/outward-guard.sh}
 [ -f "$H" ] || { echo "guard_test: hook not installed, skipped"; exit 0; }

@@ -3,7 +3,7 @@
 This document tells how the port is put together. It is a reference: each section gives the source files in this
 repository. For the build procedure, refer to [BUILD.md](BUILD.md).
 
-State: public release **v12.4** (2026-12-16, over the air; PC package v12) = `port.sh` default run on donor C.09 (last active step dq, build pt238, kernel walt-hi20b). Previous: v12.3 (dn, pt234, walt-hi20b), v12.2 (dk, pt230, walt-hi20b), v12.1 (dj, pt228, walt-hi20a), v12 (da, pt220, walt-hi19x). Older: [CHANGELOG.md](CHANGELOG.md).
+State: public release **v12.5** (2026-12-16, over the air; PC package v12) = `port.sh` default run on donor C.09 (last active step dr, build pt240, kernel walt-hi20b). Previous: v12.4 (dq, pt238, walt-hi20b), v12.3 (dn, pt234, walt-hi20b), v12.2 (dk, pt230, walt-hi20b), v12.1 (dj, pt228, walt-hi20a), v12 (da, pt220, walt-hi19x). Older: [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Partitions
 
@@ -309,6 +309,7 @@ repository as history and as a test path for one fix. New fixes are step files o
 | do | `pipa_port`, `PipaHelper.apk`, SELinux | Battery report + Collect logs SELinux/ABX fix (BUGS 317), `log_check` stops fighting LSPosed `lspd` (BUGS 184), Pipa Helper 4.9 Russian UI + automatic first-boot language (BUGS 323). |
 | dp | `services.jar` | Hold SurfaceFlinger display projection while `init.svc.bootanim == "running"` on display 0 (including OPPO's 60 s `OtaBootAnimGate` hold via `PipaBootAnimWatcher`): fixes Low-res 1.25× logo shift and mid-boot rotation clipping / lockscreen strip during OTA updates (BUGS 205). |
 | dq | `oplus_vrr_config.json`, `service.sh`, `PipaHelper.apk` | Screen recording defaults to 60 Hz (`"virtual:com.oplus.screenrecorder": 2`, stock SD870 setting) with a Pipa Helper 4.9 Display & Effects toggle (60 Hz / 120 Hz) synced to `multi_device_reduce_refresh_rate` (BUGS 305). |
+| dr | `services.jar` | Physical DPI follows the forced display size on display 0 (`DisplayContent.updateBaseDisplayMetrics`): Screen resolution Standard reports 247 ppi like the stock mode switch, so apps that size by inches (Gboard, OPPO Gallery dialogs, lock screen clock) keep the High layouts (BUGS 324). |
 | (4o/4r) | `halshims.jar` | IOplusTouch node 26 (Game Space "Touch sampling rate"): COSA writes the rate in hex (`78` = Standard, `f0` = Ultra touch). pipa's panel has no rate control, so a rate above 120 Hz turns on the Xiaomi touch game mode (mode 0); the pen is off in that mode. |
 
 ### 2.4 Where properties go

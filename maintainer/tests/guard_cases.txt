@@ -3,7 +3,8 @@ pass|git commit -m 'no ksud sepolicy patch here'
 deny|git commit -m "x" && adb shell su -c "pkill system_server"
 deny|adb shell "su -c pkill system_server"
 deny|bash -c 'adb shell monkey -p a 1'
-ask|git commit -m "msg" && git push origin main
+pass|git commit -m "msg" && git push origin main
 deny|adb shell su -c "ksud sepolicy patch 'allow a b'"
 pass|adb shell ls /data/adb/ksud
-ask|cd /x && rclone copy f gdrive:
+pass|cd /x && rclone copy f gdrive:
+ask|fastboot -w

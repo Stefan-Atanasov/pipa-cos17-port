@@ -1,6 +1,6 @@
 # Maintainer workflow
 
-How the port is built, fixed, tested and released, start to end. Updated 2026-12-16, after v12.4. Written so that
+How the port is built, fixed, tested and released, start to end. Updated 2026-12-16, after v12.5. Written so that
 another maintainer (for example of an SM8250 port such as alioth) can follow the same flow.
 
 The work is done with an AI assistant (Claude Code). Repeated tasks are written down as **skills**: short instruction

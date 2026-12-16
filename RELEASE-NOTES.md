@@ -1,10 +1,25 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.4
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.5
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Release date 2026-12-16. Build: ROM **pt238** (`port.sh` up to step dq), kernel **walt-hi20b**. Donor: OPPO OPD2515
+Release date 2026-12-16. Build: ROM **pt240** (`port.sh` up to step dr), kernel **walt-hi20b**. Donor: OPPO OPD2515
 `17.0.1.201(CN01)` (C.09, with the launcher hotfix Patch01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova
 3.0.0** (builtin; manager `com.sukisu.nova`).
+
+## v12.5 (2026-12-16, update over the air only)
+
+- **From v12.4, v12.3, v12.2, v12.1, v12 or v11:** Pipa Helper > **Updates** > **System update** installs a small update
+  (one restart, apps and data stay). From older versions: the full update over the air, or the PC package v12 and then
+  this update.
+- No new PC package: the PC package v12 stays current for a clean install.
+
+What is new:
+
+- **Screen resolution Standard (2304×1440) now looks like High, only sharper or lighter** (step dr, BUGS 324). Before,
+  apps that size their layout by the screen's physical size (Gboard, OPPO Gallery dialogs, the lock screen clock) saw an
+  8.8" screen at Standard instead of the real 11" and switched to bigger, phone-like layouts: Gboard lost its tablet
+  layout (Tab and arrow keys), dialogs grew. Standard now reports the real pixel density for 2304×1440 (247 ppi, like
+  the stock OPPO resolution switch), so these apps use the same layout at both resolutions. High is unchanged.
 
 ## v12.4 (2026-12-16, update over the air only)
 

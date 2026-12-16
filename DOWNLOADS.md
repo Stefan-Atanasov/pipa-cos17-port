@@ -2,7 +2,7 @@
 
 > **Support, news and help with flashing: Telegram [t.me/cosforpipa](https://t.me/cosforpipa)**
 
-## Get v12.4
+## Get v12.5
 
 - **Already on the port:** Pipa Helper > Updates > System update.
 - **New install:** flash the PC package v12 ([SourceForge](https://sourceforge.net/projects/pipa-cos17-port/files/Releases/v12/ColorOS17-Port-pipa-v12-20261210.7z/download) · [Drive](https://drive.google.com/file/d/1d0kbCaYEqJFdkHCcQzCyyx8ApKio-zau/view) · [Pixeldrain](https://pixeldrain.com/u/GzDBs7jc)), then update in Pipa Helper.
@@ -11,7 +11,7 @@ How to flash: [README](README.md#download-and-install).
 
 ## Details
 
-All current links in one place. Updated 2026-12-16. Current release: **v12.4** (2026-12-16): update over the air (Pipa Helper > Updates > System update): from v12.3, v12.2, v12.1, v12 or v11 a small update, from older builds the full update (about 6.3 GB). The update files are also on [SourceForge OTA/v12.4](https://sourceforge.net/projects/pipa-cos17-port/files/OTA/v12.4/) for Pipa Helper > Updates > Install from file (take `ota-pt238-from-<your build>.zip`, or `ota-pt238.zip` for the full update). For a clean install: PC package **v12**, then the update. Going back to v10.x after v11 or v12 needs a clean install.
+All current links in one place. Updated 2026-12-16. Current release: **v12.5** (2026-12-16): update over the air (Pipa Helper > Updates > System update): from v12.4, v12.3, v12.2, v12.1, v12 or v11 a small update, from older builds the full update (about 6.3 GB). The update files are also in the [Google Drive folder](https://drive.google.com/drive/folders/1Kd7b5rWhc0WC5Io_fCQKGUZ7yncnyech?usp=sharing) (folder `ota/pt240`) for Pipa Helper > Updates > Install from file (take `ota-pt240-from-<your build>.zip`, or `ota-pt240.zip` for the full update). For a clean install: PC package **v12**, then the update. Going back to v10.x after v11 or v12 needs a clean install.
 
 ## All ROM packages
 
