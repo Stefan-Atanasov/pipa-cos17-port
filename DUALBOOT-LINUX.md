@@ -20,7 +20,7 @@ install a dual boot on this port ourselves.** The methods below are from the pip
   kernel command line also does nothing: this is a `user` build, and the vendor boot image sets
   `androidboot.selinux=enforcing`.
 - **Do I need to turn off Android encryption for dual boot?** No. Linux uses its own boot image and its own root
-  partition. Only if Linux must read the Android `/data`: then the experimental `v11-noenc` package is necessary
+  partition. Only if Linux must read the Android `/data`: then the experimental `v12-noenc` package is necessary
   (clean flash, all data erased, no encryption).
 - **Is dual boot possible?** Yes, with the community methods (section 6). It needs a **format of all Android data**,
   because `userdata` uses all the free space.

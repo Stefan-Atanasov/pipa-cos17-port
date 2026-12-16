@@ -49,7 +49,7 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
 - **Kernel images: pack only with `mkboot.sh`.** `magiskboot unpack -h`/`repack` changes the header patch level, and
   the bootloader then refuses the kernel with no message (black screen). For `fastboot boot` tests, use only trimmed
   images (`TRIM=1`): a full 196 MB image stopped the bootloader two times.
-- **Own WALT kernel** (since 2026-10-23; now **walt-hi17** = v10, release image `boot-walt-hi17-su.img`: SukiSU Nova 3.0.0
+- **Own WALT kernel** (since 2026-10-23; now **walt-hi20b** = v12.2 to v12.4, per-release list in docs/KERNEL.md; v10 had walt-hi17, release image `boot-walt-hi17-su.img`: SukiSU Nova 3.0.0
   builtin, KPM off, susfs 2.3.0; v9 and v9.1 had walt-hi9, v9.2 walt-hi13, v9.3 walt-hi15; beta6 had walt-r8kpm (SukiSU-Ultra v4.3.0 + KPM), beta7 to beta7.2 had walt-r17, beta5 had walt-r6). The list below is the r3-r8 history. Lineage 24 core +
   liyafe's pipa drivers + E404 display and touch + SukiSU/susfs + OPPO UI First. r3: SurfaceFlinger on the top GPU
   ringbuffer. r4: SurfaceFlinger RenderEngine not on the little cores (`is_sf()`). r5: sysctl
