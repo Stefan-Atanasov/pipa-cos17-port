@@ -1,6 +1,6 @@
 # Tester notes
 
-There is no test build at the moment. Testers use the release **v12.3** (2026-12-15, update over the air; for a clean install flash the PC package v12, then update in Pipa Helper > Updates > System update;
+There is no test build at the moment. Testers use the release **v12.4** (2026-12-16, update over the air; for a clean install flash the PC package v12, then update in Pipa Helper > Updates > System update;
 [RELEASE-NOTES.md](RELEASE-NOTES.md)). Downloads: [DOWNLOADS.md](DOWNLOADS.md).
 
 ## Updates

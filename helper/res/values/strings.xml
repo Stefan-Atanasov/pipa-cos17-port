@@ -127,10 +127,14 @@
     <string name="vol_right">Right (near volume keys)</string>
     <string name="vol_left">Left</string>
     <string name="vol_applying">Restarting SystemUI to move volume bar…</string>
+    <string name="rec_rate">Screen recording refresh rate</string>
+    <string name="rec_rate_60">60 Hz (smooth video, default)</string>
+    <string name="rec_rate_120">120 Hz (smooth screen, video may stutter)</string>
     <string name="lang_title">Language</string>
-    <string name="lang_system">System default (English / 简体中文)</string>
+    <string name="lang_system">System default (English / 简体中文 / Русский)</string>
     <string name="lang_en">English</string>
     <string name="lang_zh">简体中文 (Chinese)</string>
+    <string name="lang_ru">Русский (Russian)</string>
     <string name="sys_h_report">Bug report</string>
     <string name="logs_collect">Collect logs</string>
     <string name="logs_collect_sum">Saves the system logs of the last minutes in Download, without personal data. Attach the file to your report.</string>

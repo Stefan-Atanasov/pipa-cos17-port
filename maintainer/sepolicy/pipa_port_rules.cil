@@ -163,3 +163,12 @@
 (allow pipa_port system_app_data_file (dir (getattr search)))
 (allow pipa_port system_app_data_file (file (getattr open read)))
 (allow pipa_port system_userdir_file (dir (getattr search)))
+;; do (2026-12-16, BUGS 317): battery_report.sh collects dumpsys battery/batterystats, suspend_stats and kgsl devfreq
+(allow pipa_port battery_service (service_manager (find)))
+(allow pipa_port batterystats_service (service_manager (find)))
+(allow system_server pipa_port (fifo_file (write getattr)))
+(allow pipa_port sysfs_suspend_stats (dir (search)))
+(allow pipa_port sysfs_suspend_stats (file (getattr open read)))
+(allow pipa_port vendor_sysfs_kgsl (dir (search)))
+(allow pipa_port vendor_sysfs_kgsl (lnk_file (getattr read)))
+(allow pipa_port vendor_sysfs_kgsl (file (getattr open read)))

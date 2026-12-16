@@ -15,12 +15,26 @@ for o in "$D"/batwork*; do
     [ -d "/proc/$p" ] || rm -rf "$o"
 done
 mkdir -p "$W" || exit 1
+# Binder tools (settings, dumpsys, wm) hand stdout to system_server, which may write shell_data_file (/data/local/tmp)
+# but not pipa_logs_file ($W) (BUGS 317).
+TMP=/data/local/tmp/pipa_batrep-$$
+for o in /data/local/tmp/pipa_batrep-*; do
+    [ -d "$o" ] || continue
+    p=${o##*-}
+    case "$p" in ''|*[!0-9]*) rm -rf "$o"; continue ;; esac
+    [ -d "/proc/$p" ] || rm -rf "$o"
+done
+mkdir -p "$TMP" || exit 1
+trap 'rm -rf "$TMP"' EXIT
 
-# Read Android settings XML directly (no $(settings get ...) pipe in pipa_port)
+# Read Android settings via settings get -> shell_data_file (Android 12+ settings_*.xml is binary ABX; BUGS 317).
 sget() {
-    local f="/data/system/users/0/settings_$1.xml"
-    [ -r "$f" ] || return 1
-    sed -n 's/.*name="'"$2"'" value="\([^"]*\)".*/\1/p' "$f" | head -n 1
+    : > "$TMP/sget"
+    settings get "$1" "$2" </dev/null >"$TMP/sget" 2>/dev/null || return 1
+    local v=
+    read -r v < "$TMP/sget"
+    [ "$v" = "null" ] && v=
+    printf '%s' "$v"
 }
 
 now_s=$(date +%s)
@@ -43,15 +57,20 @@ if [ -n "$start_pct" ] && [ "$start_s" -gt 0 ] && [ "$now_s" -gt "$start_s" ]; t
     fi
 fi
 
-# Collect dumpsys outputs to files first (never pipe dumpsys from pipa_port)
-dumpsys battery </dev/null > "$W/battery.txt" 2>&1
-dumpsys batterystats </dev/null > "$W/batterystats.txt" 2>&1
+# Collect dumpsys and wm via shell_data_file ($TMP) first (never pipe dumpsys or redirect binder stdout to pipa_logs_file)
+dumpsys battery </dev/null > "$TMP/battery.txt" 2>&1
+dumpsys batterystats </dev/null > "$TMP/batterystats.txt" 2>&1
+cp "$TMP/battery.txt" "$W/battery.txt" 2>/dev/null
+cp "$TMP/batterystats.txt" "$W/batterystats.txt" 2>/dev/null
+wm size </dev/null > "$TMP/wm.txt" 2>&1
+wm density </dev/null >> "$TMP/wm.txt" 2>&1
 
 {
     echo "== pipa battery report $ts"
     echo "pipa.build=$(cat /system_ext/pipa_port/build 2>/dev/null)"
     for p in ro.pipa.port.release ro.build.display.id ro.pipa.port.layer ro.product.model ro.boot.slot_suffix \
-             ro.build.version.release ro.build.version.security_patch; do
+             ro.build.version.release ro.build.version.security_patch persist.log.tag \
+             sys.oplus.high.performance sys.pipa.game_perf; do
         echo "$p=$(getprop $p)"
     done
     echo "kernel: $(uname -r) $(uname -v)"
@@ -65,8 +84,7 @@ dumpsys batterystats </dev/null > "$W/batterystats.txt" 2>&1
         ns=${kv%%:*}; k=${kv#*:}
         echo "$ns.$k=$(sget "$ns" "$k")"
     done
-    wm size </dev/null 2>&1
-    wm density </dev/null 2>&1
+    cat "$TMP/wm.txt" 2>/dev/null
     echo "== battery sysfs"
     B=/sys/class/power_supply/battery
     for n in capacity charge_full charge_full_design current_now voltage_now temp cycle_count status \
@@ -77,12 +95,23 @@ dumpsys batterystats </dev/null > "$W/batterystats.txt" 2>&1
     for n in success fail last_failed_dev; do
         [ -r "/sys/power/suspend_stats/$n" ] && echo "$n=$(cat "/sys/power/suspend_stats/$n" 2>/dev/null)"
     done
+    echo "== cpu policy"
+    for c in 0 4 7; do
+        d=/sys/devices/system/cpu/cpufreq/policy$c
+        [ -d "$d" ] && echo "policy$c min=$(cat "$d/scaling_min_freq" 2>/dev/null) max=$(cat "$d/scaling_max_freq" 2>/dev/null) gov=$(cat "$d/scaling_governor" 2>/dev/null)"
+    done
     for c in 0 4 7; do
         echo "== cpu$c time_in_state"
         cat "/sys/devices/system/cpu/cpu$c/cpufreq/stats/time_in_state" 2>/dev/null
     done
     echo "== gpu trans_stat"
-    cat /sys/class/kgsl/kgsl-3d0/devfreq/trans_stat 2>/dev/null
+    if [ -r /sys/class/kgsl/kgsl-3d0/devfreq/trans_stat ]; then
+        cat /sys/class/kgsl/kgsl-3d0/devfreq/trans_stat 2>/dev/null
+    else
+        for g in /sys/class/devfreq/*kgsl*/trans_stat; do
+            [ -r "$g" ] && { cat "$g" 2>/dev/null; break; }
+        done
+    fi
     echo "== top kernel wakelocks"
     grep -A 15 "All kernel wake locks:" "$W/batterystats.txt" 2>/dev/null | head -n 16
     echo "== top partial wakelocks"

@@ -1,10 +1,44 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.3
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.4
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Release date 2026-12-15. Build: ROM **pt234** (`port.sh` up to step dn), kernel **walt-hi20b**. Donor: OPPO OPD2515
+Release date 2026-12-16. Build: ROM **pt238** (`port.sh` up to step dq), kernel **walt-hi20b**. Donor: OPPO OPD2515
 `17.0.1.201(CN01)` (C.09, with the launcher hotfix Patch01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova
 3.0.0** (builtin; manager `com.sukisu.nova`).
+
+## v12.4 (2026-12-16, update over the air only)
+
+- **From v12.3, v12.2, v12.1, v12 or v11:** Pipa Helper > **Updates** > **System update** installs a small update (one
+  restart, apps and data stay). From older versions: the full update over the air, or the PC package v12 and then this
+  update.
+- No new PC package: the PC package v12 stays current for a clean install.
+
+What is new:
+
+- **Smooth 60 Hz screen recording default + Pipa Helper refresh rate toggle** (step dq, BUGS 305). The donor (SD 8
+  Elite) set screen recording to 120 Hz, which overloaded Adreno 650 during 2K High recordings and caused saved-video
+  freezes up to 165 ms. Screen recording now defaults to **60 Hz** (matching OPPO's stock Snapdragon 870 setting: 0
+  freezes >50 ms in live testing at 1440×2304 31 Mbps with live blur). Want 120 Hz during recording? Switch anytime in
+  **Pipa Helper > Display & Effects > Screen recording refresh rate** (`60 Hz (smooth video, default)` / `120 Hz`,
+  applies immediately and persists across reboots). Third-party screen recorders are unaffected.
+- **Boot animation fixed at Low resolution and on mid-boot rotation** (step dp, BUGS 205). `services.jar` now holds
+  display projection changes while the boot animation is running, preventing both the 1.25× shifted/enlarged logo at Low
+  resolution (1440×2304) and mid-boot landscape-to-portrait clipping / lockscreen strip glitches during OTA updates.
+- **Complete Battery report & Collect logs output with 0 SELinux denials** (step do, BUGS 317). Fixed `battery_report.sh`
+  to read Android 17 binary ABX settings via `settings get` and redirect `dumpsys`/`wm` output cleanly, and added the
+  missing SELinux rules so `battery.txt`, `batterystats.txt`, display size/density, suspend stats, CPU frequency floors,
+  and GPU residency populate in enforcing mode.
+- **No more background `logd-reinit` loop with LSPosed** (step do, BUGS 184). `service.sh` now applies `persist.log.tag`
+  only once at boot and when you actually toggle the Verbose logs switch, instead of fighting `lspd` on every unrelated
+  setting change.
+- **Pipa Helper 4.9:**
+  - **Russian UI + automatic first-boot language** (BUGS 323): full Russian translation (`ru`, 345 strings) alongside
+    English and Simplified Chinese (`zh-CN`). On first boot, Pipa Helper follows the system language if Russian or
+    Chinese, otherwise English; switchable anytime in **System & Support > Language**.
+  - **Screen recording refresh rate** picker in **Display & Effects > Display & Interface** (`60 Hz` / `120 Hz`).
+
+Known issues (v12.4): Game Turbo's "High" resolution does not raise a game above Low (use High or Auto select in
+Settings).
 
 ## v12.3 (2026-12-15, update over the air only)
 

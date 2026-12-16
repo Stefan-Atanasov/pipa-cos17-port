@@ -648,13 +648,18 @@ anim_check() {
     fi
 }
 # 5x: default persist.log.tag=I (quiet); pipa_verbose_logs=1 clears it to Android's default.
+# BUGS 184: remember last setting value so unrelated settings_global.xml writes do not re-apply persist.log.tag
+# (LSPosed lspd reverts persist.log.tag and spawns logd-reinit on every setprop).
 LOG_STAMP=/data/misc/pipa_port/log.stamp
+LOG_LAST=__unset__
 rm -f "$LOG_STAMP"
 log_check() {
     [ -e "$LOG_STAMP" ] && ! [ "$GLOBAL_XML" -nt "$LOG_STAMP" ] && return
     : > "$LOG_STAMP"   # BUGS 307: stamp before the reads (note at GLOBAL_XML)
     v=$(sget global pipa_verbose_logs) || { rm -f "$LOG_STAMP"; return; }   # a failed read: try again next time
     case $v in 1) want= ;; *) want=I ;; esac
+    [ "$want" = "$LOG_LAST" ] && return
+    LOG_LAST=$want
     [ "$(getprop persist.log.tag)" = "$want" ] && return
     setprop persist.log.tag "$want"
     log "log level -> ${want:-default (verbose)}"
@@ -687,6 +692,30 @@ vol_side_check() {
         kill -9 $(pidof com.android.systemui) 2>/dev/null
     fi
     log "volume bar side -> $([ "$want" = 1 ] && echo left || echo right)"
+}
+# dq (BUGS 305): map pipa_rec_120 (0=60 Hz default, 1=120 Hz) -> system multi_device_reduce_refresh_rate.
+REC_STAMP=/data/misc/pipa_port/rec.stamp
+rm -f "$REC_STAMP"
+rec_rate_check() {
+    [ -e "$REC_STAMP" ] && ! [ "$GLOBAL_XML" -nt "$REC_STAMP" ] && return
+    : > "$REC_STAMP"
+    v=$(sget global pipa_rec_120) || { rm -f "$REC_STAMP"; return; }
+    case $v in 1) want=3 ;; *) want=2 ;; esac
+    cur=$(sget system multi_device_reduce_refresh_rate) || { rm -f "$REC_STAMP"; return; }
+    case ",$cur," in
+        *",virtual:com.oplus.screenrecorder,$want,"*) return ;;
+        *",virtual:com.oplus.screenrecorder,"*)
+            pre=${cur%%virtual:com.oplus.screenrecorder,*}
+            rest=${cur#*virtual:com.oplus.screenrecorder,}
+            case $rest in *,*) suf=,${rest#*,} ;; *) suf= ;; esac
+            new="${pre}virtual:com.oplus.screenrecorder,${want}${suf}" ;;
+        ",null,"|",,")
+            new="wifi:,2,virtual:com.coloros.sharescreen,2,virtual:com.oplus.screenrecorder,$want" ;;
+        *)
+            new="$cur,virtual:com.oplus.screenrecorder,$want" ;;
+    esac
+    settings put system multi_device_reduce_refresh_rate "$new" </dev/null >/dev/null 2>&1
+    log "screen recording refresh -> $([ "$want" = 3 ] && echo 120 || echo 60) Hz"
 }
 # BUGS 153/154/155: sync helper pen settings (pipa_pen_always, pipa_pen_buttons, pipa_kb_super) to kernel params on global XML change.
 PEN_BT_CFG=${PEN_BT_ONLY:-1}
@@ -1398,6 +1427,7 @@ while true; do
     pen_near_check
     fx_check
     vol_side_check
+    rec_rate_check
     [ "${DEXOPT_BUTTON:-1}" = 1 ] && dexopt_check
     [ "${LOGS_BUTTON:-1}" = 1 ] && logs_check
     [ "${LOGS_BUTTON:-1}" = 1 ] && batrep_check

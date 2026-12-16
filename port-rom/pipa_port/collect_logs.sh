@@ -19,6 +19,10 @@ for o in "$D"/work*; do
     [ -d "/proc/$p" ] || rm -rf "$o"
 done
 mkdir -p "$W" || exit 1
+# wm passes stdout to system_server, which may write shell_data_file (/data/local/tmp) but not pipa_logs_file (BUGS 317).
+WM_TMP=/data/local/tmp/pipa_logs_wm-$$
+wm size </dev/null > "$WM_TMP" 2>&1
+wm density </dev/null >> "$WM_TMP" 2>&1
 {
     echo "== pipa logs $ts"
     echo "pipa.build=$(cat /system_ext/pipa_port/build 2>/dev/null)"
@@ -29,10 +33,11 @@ mkdir -p "$W" || exit 1
     echo "kernel: $(uname -r) $(uname -v)"
     echo "uptime: $(cat /proc/uptime)"
     # BUGS 184/304 (2026-12-11): screen size and density (High/Low, forced values) for display reports
-    echo "== display"; wm size </dev/null 2>&1; wm density </dev/null 2>&1
+    echo "== display"; cat "$WM_TMP" 2>/dev/null
     echo "== memory"; head -n 5 /proc/meminfo
     echo "== storage /data (free / total, MB)"; stat -f -c "%a %b %S" /data 2>&1 | while read -r a b s; do m=$((1048576 / s)); echo "$((a / m)) / $((b / m))"; done   # mksh: 32-bit maths, divide first
 } > "$W/info.txt" 2>&1
+rm -f "$WM_TMP"
 # b9 (BUGS 254): the newest 150000 lines only. The 16 MB main buffer (a7) is logd's compressed size: a log spam app
 # gave 100+ MB of text, and the redact sed over all of it ran for more than 15 min.
 logcat -d -b all -v threadtime -t "${LOG_LINES:-150000}" </dev/null > "$W/logcat.txt" 2>&1

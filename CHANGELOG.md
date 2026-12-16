@@ -1,4 +1,11 @@
-# Changelog: beta7.1 → v12.3 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v12.4 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v12.4 (2026-12-16: small update over the air from v12.3, v12.2, v12.1, v12 and v11, ROM pt238 + kernel walt-hi20b)
+- **Smooth 60 Hz screen recording default + Pipa Helper toggle** (step dq, BUGS 305): sets `/my_product/etc/oplus_vrr_config.json` `"virtual:com.oplus.screenrecorder": 2` (stock SD870 60 Hz default, 0 freezes >50 ms at 2K High) and adds **Display & Effects > Screen recording refresh rate** (`60 Hz` / `120 Hz`) in Pipa Helper 4.9.
+- **Boot animation fixed at Low resolution and on mid-boot rotation** (step dp, BUGS 205): holds SurfaceFlinger display projection while `bootanim` is running on display 0 so Low resolution no longer shifts the logo 1.25× and mid-boot rotation during OTA updates no longer clips the animation or flashes the lockscreen strip.
+- **Battery report & Collect logs SELinux/ABX fix** (step do, BUGS 317): full `battery.txt`, `batterystats.txt`, settings, display size/density, suspend stats, CPU policy floors, and GPU `trans_stat` in enforcing mode with 0 AVC denials.
+- **LSPosed `logd-reinit` loop fixed** (step do, BUGS 184): `service.sh log_check` now applies `persist.log.tag` only once at boot and when `pipa_verbose_logs` actually changes.
+- **Pipa Helper 4.9:** full Russian UI (`ru`, 345 strings; first boot follows system language if Russian or Chinese, else English, BUGS 323) and the **Screen recording refresh rate** picker.
 
 ## v12.3 (2026-12-15: small update over the air from v12.2, v12.1, v12 and v11, ROM pt234 + kernel walt-hi20b)
 - **Custom charging limit holds on USB-PD fast chargers** (step dl, BUGS 320): keeps the 100 mA cap alongside `night_charging=1` and `battery_input_suspend=1` at stop so `pd_policy_manager_pipa` leaves fast charge (verified idle and during gaming on USB-PD with ~0 mA net battery current).

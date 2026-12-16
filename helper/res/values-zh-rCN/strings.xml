@@ -127,10 +127,14 @@
     <string name="vol_right">右侧（靠近音量键）</string>
     <string name="vol_left">左侧</string>
     <string name="vol_applying">正在重启系统界面以移动音量条…</string>
+    <string name="rec_rate">录屏刷新率</string>
+    <string name="rec_rate_60">60 Hz（视频流畅，默认）</string>
+    <string name="rec_rate_120">120 Hz（画面流畅，视频可能卡顿）</string>
     <string name="lang_title">语言 / Language</string>
-    <string name="lang_system">跟随系统（中文 / English）</string>
+    <string name="lang_system">跟随系统（中文 / Русский / English）</string>
     <string name="lang_en">English</string>
     <string name="lang_zh">简体中文</string>
+    <string name="lang_ru">Русский（俄语）</string>
     <string name="sys_h_report">问题反馈</string>
     <string name="logs_collect">收集日志</string>
     <string name="logs_collect_sum">将最近几分钟的系统日志脱敏后保存至「下载（Download）」目录，反馈问题时请附上该文件。</string>

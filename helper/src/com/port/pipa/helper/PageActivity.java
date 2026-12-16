@@ -411,6 +411,8 @@ public final class PageActivity extends Activity {
         extRow = Ui.link(k, "▭", getString(R.string.ext_display), "", v -> chooseExtDisplay());
         Ui.divider(k);
         volRow = Ui.link(k, "▮", getString(R.string.vol_side), "", v -> chooseVolSide());
+        Ui.divider(k);
+        recRow = Ui.link(k, "●", getString(R.string.rec_rate), "", v -> chooseRecRate());
 
         k = Ui.card(col);
         Ui.row(k, "⟲", getString(R.string.fx_reset), getString(R.string.fx_reset_sum), null, v -> resetFx());
@@ -425,9 +427,10 @@ public final class PageActivity extends Activity {
             Ui.setSummary(speed, getString(SCALE_LABELS[best]));
             extSummary();
             volSummary();
+            recSummary();
         });
         watch(() -> { for (Runnable r : fxRefresh) r.run(); }, "pipa_anim_level", Settings.Global.ANIMATOR_DURATION_SCALE,
-                "pipa_live_blur", "disable_window_blurs", "pipa_vol_left");
+                "pipa_live_blur", "disable_window_blurs", "pipa_vol_left", "pipa_rec_120");
     }
 
     private String label(int v, int[] vals, int[] labels) {
@@ -1016,31 +1019,36 @@ public final class PageActivity extends Activity {
     }
 
     /** 4.0 (BUGS 231): AOSP Settings.Secure key; 0 = extend (port default since 5b), 1 = mirror */
-    /** 4.8 (BUGS 302): per-app language via Android 13+ LocaleManager (default follows system: zh-CN -> Chinese, else English). */
+    /** 4.8/4.9 (BUGS 302): per-app language via Android 13+ LocaleManager (default follows system: zh-CN -> Chinese, ru -> Russian, else English). */
     private int currentLangIndex() {
         android.app.LocaleManager lm = getSystemService(android.app.LocaleManager.class);
         if (lm == null) return 0;
         android.os.LocaleList ll = lm.getApplicationLocales();
         if (ll.isEmpty()) return 0;
         String tag = ll.get(0).toLanguageTag().toLowerCase(java.util.Locale.ROOT);
-        return tag.startsWith("zh") ? 2 : 1;
+        if (tag.startsWith("zh")) return 2;
+        if (tag.startsWith("ru")) return 3;
+        return 1;
     }
 
     private String langLabel() {
         int i = currentLangIndex();
-        return getString(i == 2 ? R.string.lang_zh : i == 1 ? R.string.lang_en : R.string.lang_system);
+        return getString(i == 3 ? R.string.lang_ru : i == 2 ? R.string.lang_zh
+                : i == 1 ? R.string.lang_en : R.string.lang_system);
     }
 
     private void chooseLanguage() {
         int cur = currentLangIndex();
-        String[] items = { getString(R.string.lang_system), getString(R.string.lang_en), getString(R.string.lang_zh) };
+        String[] items = { getString(R.string.lang_system), getString(R.string.lang_en),
+                getString(R.string.lang_zh), getString(R.string.lang_ru) };
         new AlertDialog.Builder(this).setTitle(R.string.lang_title)
                 .setSingleChoiceItems(items, cur, (d, w) -> {
                     d.dismiss();
                     if (w == cur) return;
                     android.app.LocaleManager lm = getSystemService(android.app.LocaleManager.class);
                     if (lm == null) return;
-                    android.os.LocaleList list = w == 2 ? android.os.LocaleList.forLanguageTags("zh-CN")
+                    android.os.LocaleList list = w == 3 ? android.os.LocaleList.forLanguageTags("ru")
+                            : w == 2 ? android.os.LocaleList.forLanguageTags("zh-CN")
                             : w == 1 ? android.os.LocaleList.forLanguageTags("en")
                             : android.os.LocaleList.getEmptyLocaleList();
                     lm.setApplicationLocales(list);
@@ -1049,7 +1057,30 @@ public final class PageActivity extends Activity {
     }
 
     private static final String MIRROR_KEY = "mirror_built_in_display";
-    private View extRow, volRow;
+    private View extRow, volRow, recRow;
+
+    private boolean rec120() {
+        return Settings.Global.getInt(getContentResolver(), "pipa_rec_120", 0) == 1;
+    }
+
+    private void recSummary() {
+        if (recRow != null) Ui.setSummary(recRow, getString(rec120() ? R.string.rec_rate_120 : R.string.rec_rate_60));
+    }
+
+    private void chooseRecRate() {
+        boolean cur = rec120();
+        String[] items = { getString(R.string.rec_rate_60), getString(R.string.rec_rate_120) };
+        new AlertDialog.Builder(this).setTitle(R.string.rec_rate)
+                .setSingleChoiceItems(items, cur ? 1 : 0, (d, w) -> {
+                    d.dismiss();
+                    if ((w == 1) == cur) return;
+                    if (!Status.putGlobal(this, "pipa_rec_120", w))
+                        Toast.makeText(this, R.string.pen_no_perm, Toast.LENGTH_LONG).show();
+                    else
+                        recSummary();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
 
     private boolean volLeft() {
         return Settings.Global.getInt(getContentResolver(), "pipa_vol_left", 0) == 1;

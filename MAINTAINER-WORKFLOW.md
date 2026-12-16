@@ -1,6 +1,6 @@
 # Maintainer workflow
 
-How the port is built, fixed, tested and released, start to end. Updated 2026-12-15, after v12.3. Written so that
+How the port is built, fixed, tested and released, start to end. Updated 2026-12-16, after v12.4. Written so that
 another maintainer (for example of an SM8250 port such as alioth) can follow the same flow.
 
 The work is done with an AI assistant (Claude Code). Repeated tasks are written down as **skills**: short instruction
@@ -20,7 +20,7 @@ kernel tree ─> build_walt.sh ─> mkboot.sh ─> add_snapuserd.sh ─> boot.im
 - Host: Linux, about 150 GB free for a build and its payloads. Inputs and paths: [BUILD.md](BUILD.md).
 - Layout: `COS17/` (scripts, docs, steps), `port-work/<tag>/` (build output), `port-work/ota/` (payloads),
   `port-work/kernel/` (kernel trees, boot images).
-- A build has a tag `ptNN` (pt234 = v12.3). The newest step is written to `ro.pipa.port.layer` (pt234 = `dn`).
+- A build has a tag `ptNN` (pt238 = v12.4). The newest step is written to `ro.pipa.port.layer` (pt238 = `dq`).
 - [ARCHITECTURE.md](ARCHITECTURE.md) has one row per step: what it changes and why.
 
 ## 2. Skills

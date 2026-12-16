@@ -7,7 +7,7 @@
 (typeattributeset data_file_type (pipa_logs_file))
 (typeattributeset core_data_file_type (pipa_logs_file))
 (allow pipa_port pipa_logs_file (dir (create getattr setattr open read search write add_name remove_name rmdir relabelfrom relabelto)))
-(allow pipa_port pipa_logs_file (file (create getattr setattr open read write append unlink rename relabelfrom relabelto)))
+(allow pipa_port pipa_logs_file (file (create getattr setattr ioctl open read write append unlink rename relabelfrom relabelto)))
 (allow pipa_port system_data_file (dir (relabelfrom)))
 (allow pipa_port system_data_file (file (relabelfrom)))
 (allow priv_app pipa_logs_file (dir (getattr search open read)))
