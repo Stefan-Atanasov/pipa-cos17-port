@@ -14,6 +14,19 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
   in Settings > Display > Screen resolution (BUGS 203, 296). (The shifted boot logo and mid-boot rotation clip of BUGS
   205 are fixed in v12.4; the bigger app layouts at Standard, BUGS 324, in v12.5.)
 
+- **Not port bugs (stock ColorOS or the network), tips for testers (2026-12-17):**
+  - Wi-Fi turns off after the tablet is locked for about 30 minutes: ColorOS "Sleep standby optimization". Settings >
+    Battery > More settings: turn on "Keep notifications active while asleep" or turn off "Sleep standby optimization"
+    (BUGS 326).
+  - Lag after turning on Battery > Adaptive battery: at 20 % it turns on Power saving, which limits the screen to 60 Hz
+    (CPU limits stay the same). Turn Adaptive battery or Power saving off (BUGS 330).
+  - Gemini started from a floating window into split screen stays phone-sized with a black area: the Gemini app icon
+    only starts the Google app's Gemini window in another task. Start the split from recents with the Gemini app
+    (BUGS 327).
+  - Play Store / Google sign-in fails with "couldn't connect": check Settings > Private DNS (set Off or Automatic),
+    restart, or try another network (BUGS 331).
+- **Status bar:** 40dp in v12.5 (donor 8.8" value); 32dp from the next build (step ds, BUGS 325).
+
 ## Known issues since v12 (still open)
 
 - **Bluetooth calls (BUGS 285):** the call sound works, but the volume keys do not change the call volume. The echo
