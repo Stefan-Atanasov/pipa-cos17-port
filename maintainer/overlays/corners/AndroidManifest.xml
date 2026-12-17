@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pipa port: screen corner radius 46 px (pipa panel) and status bar 32dp (BUGS 325: the donor display overlay sets 40dp for its 8.8" panel;
+     32dp = ColorOS framework-res default; stock HyperOS pipa 24dp). Loaded after the donor overlay (same /product/overlay overlayfs, priority 9999). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.port.pipa.overlay.corners"
+    android:versionCode="2" android:versionName="2">
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="9999" />
+    <application android:label="pipa corners" android:hasCode="false" />
+</manifest>
