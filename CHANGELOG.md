@@ -1,4 +1,8 @@
-# Changelog: beta7.1 → v12.5 (Xiaomi Pad 6, ColorOS 17 port)
+# Changelog: beta7.1 → v13 (Xiaomi Pad 6, ColorOS 17 port)
+
+## v13 (2026-12-18: new PC package, and a small update over the air from v12.5, v12.4, v12.3, v12.2, v12.1, v12 and v11, ROM pt242 + kernel walt-hi20b)
+- **Thinner status bar, 32dp like stock OPPO tablets** (step ds, BUGS 325): the donor's 40dp value (made for an 8.8" phone-size screen) looked thick on the 11" pad. Now 59 px at Standard and 74 px at High (Medium display size); clock, icons, battery and the Fluid Cloud capsule fit at every resolution and display size, portrait and landscape.
+- **New PC package v13** replaces v12 as the base for a clean install.
 
 ## v12.5 (2026-12-16: small update over the air from v12.4, v12.3, v12.2, v12.1, v12 and v11, ROM pt240 + kernel walt-hi20b)
 - **Screen resolution Standard uses the same app layouts as High** (step dr, BUGS 324): `services.jar` `DisplayContent.updateBaseDisplayMetrics` scales the physical DPI with the forced size on display 0 (Standard 247 ppi, High 309 ppi), so Gboard keeps its tablet layout and OPPO Gallery dialogs / the lock screen clock no longer grow at Standard.

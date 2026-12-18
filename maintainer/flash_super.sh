@@ -223,6 +223,7 @@ case ${1:?usage: flash_super.sh [-y] <name> (names: the case list below, e.g. be
     pt239) IMG=$P/port-work/pt239/img/super.img; MD5=856324e26e73b01fdef36fc139594f80 ;; # test build = pt238 + dr (BUGS 324 DPI follows the forced size at Screen resolution Standard)
     pt240) IMG=$P/port-work/pt240/img/super.img; MD5=d57613a75eb0f62fb95a23d8d1beaffa ;; # v12.5 (PIPA_RELEASE=v12.5) = pt239 (pt238 + dr, BUGS 324)
     pt241) IMG=$P/port-work/pt241/img/super.img; MD5=ac7b0bd5744dbd6ebb4b49c70fc48477 ;; # test build = pt240 + ds (status bar 32dp, BUGS 325)
+    pt242) IMG=$P/port-work/pt242/img/super.img; MD5=d237edcd56db3619540435a30864584d ;; # v13 (PIPA_RELEASE=v13) = pt241 (pt240 + ds, BUGS 325); PC package v13
     pt175) IMG=$P/port-work/pt175/img/super.img; MD5=5ffafe3447a04b978b2ac0682f650544 ;; # tester build: pt174 + 9r Auto refresh 120 like the Pad Mini (config + peak_check); use with boot-walt-hi16-su.img
     pt174) IMG=$P/port-work/pt174/img/super.img; MD5=f58b3381ef302333cc1c8c885183eaa2 ;; # tester build: pt173 + 9q clears OPPO density leftovers of Low, 9n/9p to drafts (like v9.3); use with boot-walt-hi16-su.img
     pt173) IMG=$P/port-work/pt173/img/super.img; MD5=509e51e18dcf95b39d81e6c8e8f65ce0 ;; # tester build: pt172 - 9g Low resolution (9q: back to High once) + err.log filter; use with boot-walt-hi16-su.img

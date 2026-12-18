@@ -1,10 +1,35 @@
-# ColorOS 17 for Xiaomi Pad 6 (pipa) — v12.5
+# ColorOS 17 for Xiaomi Pad 6 (pipa) — v13
 
 Maintainer build by Stefan-Atanasov, based on 梦归zzz's beta4 port. Tested on one device (8 GB). Back up first.
 
-Release date 2026-12-16. Build: ROM **pt240** (`port.sh` up to step dr), kernel **walt-hi20b**. Donor: OPPO OPD2515
+Release date 2026-12-18. Build: ROM **pt242** (`port.sh` up to step ds), kernel **walt-hi20b**. Donor: OPPO OPD2515
 `17.0.1.201(CN01)` (C.09, with the launcher hotfix Patch01); pipa vendor/odm/firmware from beta4. Root: **SukiSU Nova
 3.0.0** (builtin; manager `com.sukisu.nova`).
+
+## v13 (2026-12-18, new PC package + update over the air)
+
+- **From v12.5, v12.4, v12.3, v12.2, v12.1, v12 or v11:** Pipa Helper > **Updates** > **System update** installs a small
+  update (one restart, apps and data stay). From older versions: the full update over the air.
+- **New PC package v13** for a clean install (or an update from v9.x/v10.x with "keep data"). It replaces the PC package
+  v12 as the base: flash v13, no extra update needed.
+- v13 = v12.5 + the status bar fix below. Everything from v12.1 to v12.5 is included (see their notes below and the
+  changelog).
+
+What is new:
+
+- **Thinner status bar, like stock OPPO tablets** (step ds, BUGS 325). The status bar was 40dp high (74 px at Standard,
+  Medium display size), which looked thick. It is now 32dp (59 px at Standard Medium, 74 px at High Medium). Tested at
+  Standard and High, display size Small/Medium/Large, portrait and landscape: clock, icons, battery and the Fluid Cloud
+  capsule fit; home screen, Settings, notification shade and quick settings look right. 24dp and 28dp were tried and
+  rejected (the Fluid Cloud capsule gets cut).
+
+Tips for things testers reported (not port bugs, stock ColorOS behaviour; see KNOWN-ISSUES):
+
+- **Wi-Fi turns off after 30–40 min locked:** ColorOS "Sleep standby optimization". Settings > Battery > More settings >
+  turn it off, or turn on "Keep notifications active while asleep".
+- **Lag with Adaptive battery on:** it turns on Power saving at 20 %, which drops the screen to 60 Hz. Keep Adaptive
+  battery off or charge above 20 %.
+- **Play Store / Google account fails with a Private DNS set:** try Private DNS off or another DNS provider.
 
 ## v12.5 (2026-12-16, update over the air only)
 

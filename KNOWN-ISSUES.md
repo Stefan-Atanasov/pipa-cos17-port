@@ -1,14 +1,14 @@
 # Known issues
 
-This document lists the known problems of the public release **v12.5** (2026-12-16, update over the air from v12.4, v12.3, v12.2, v12.1, v12 and v11; ROM pt240, kernel walt-hi20b, Pipa Helper 4.9) and of the PC package **v12** (2026-12-10, ROM pt220, kernel walt-hi19x).
+This document lists the known problems of the public release **v13** (2026-12-18, PC package and update over the air from v12.5, v12.4, v12.3, v12.2, v12.1, v12 and v11; ROM pt242, kernel walt-hi20b, Pipa Helper 4.9).
 The known issues of older releases apply unless this list says they are fixed. Older releases: see [CHANGELOG.md](CHANGELOG.md). Full notes: [RELEASE-NOTES.md](RELEASE-NOTES.md).
 
-GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-16.
+GitHub Issues: [open reports](https://github.com/Stefan-Atanasov/pipa-cos17-port/issues). Updated 2026-12-18.
 
 **Found a new bug?** Right after it happens: Pipa Helper > System > **Collect logs** (v9.2 and later; the file in Download has no personal data). Then open a bug report on GitHub and attach the file: https://github.com/Stefan-Atanasov/pipa-cos17-port/issues/new/choose
 Write the build, clean or dirty flash, the steps to reproduce, what you expected and what happened. Most of this work was done with an AI assistant (Claude) and tested on one tablet.
 
-## Known issues in v12.5
+## Known issues in v13
 
 - **Screen resolution Low:** Game Turbo's "High" resolution does not raise a game above Low: use High or Auto select
   in Settings > Display > Screen resolution (BUGS 203, 296). (The shifted boot logo and mid-boot rotation clip of BUGS
@@ -25,7 +25,6 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
     (BUGS 327).
   - Play Store / Google sign-in fails with "couldn't connect": check Settings > Private DNS (set Off or Automatic),
     restart, or try another network (BUGS 331).
-- **Status bar:** 40dp in v12.5 (donor 8.8" value); 32dp from the next build (step ds, BUGS 325).
 
 ## Known issues since v12 (still open)
 

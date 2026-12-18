@@ -49,7 +49,7 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
 - **Kernel images: pack only with `mkboot.sh`.** `magiskboot unpack -h`/`repack` changes the header patch level, and
   the bootloader then refuses the kernel with no message (black screen). For `fastboot boot` tests, use only trimmed
   images (`TRIM=1`): a full 196 MB image stopped the bootloader two times.
-- **Own WALT kernel** (since 2026-10-23; now **walt-hi20b** = v12.2 to v12.5, per-release list in docs/KERNEL.md; v10 had walt-hi17, release image `boot-walt-hi17-su.img`: SukiSU Nova 3.0.0
+- **Own WALT kernel** (since 2026-10-23; now **walt-hi20b** = v12.2 to v13, per-release list in docs/KERNEL.md; v10 had walt-hi17, release image `boot-walt-hi17-su.img`: SukiSU Nova 3.0.0
   builtin, KPM off, susfs 2.3.0; v9 and v9.1 had walt-hi9, v9.2 walt-hi13, v9.3 walt-hi15; beta6 had walt-r8kpm (SukiSU-Ultra v4.3.0 + KPM), beta7 to beta7.2 had walt-r17, beta5 had walt-r6). The list below is the r3-r8 history. Lineage 24 core +
   liyafe's pipa drivers + E404 display and touch + SukiSU/susfs + OPPO UI First. r3: SurfaceFlinger on the top GPU
   ringbuffer. r4: SurfaceFlinger RenderEngine not on the little cores (`is_sf()`). r5: sysctl
@@ -245,6 +245,10 @@ Read the matching entry before you act. CLAUDE.md has a one-line index.
   live test: `content insert --uri content://com.oplus.customize.coreapp.configmanager.configprovider.AppFeatureProvider/app_feature --bind featurename:s:<name> --bind 'parameters:s:boolean\:true'` + app restart (a reboot removes it).
 - **Bootloader "Device does not support slots":** every slot getvar answers "not found" (seen 2026-11-02 and
   2026-11-04). `fastboot reboot bootloader` fixes it; `flash_super.sh` does that by itself since 2026-11-04.
+- **`flash_super.sh` erases the other slot's system:** `fastboot flash super` rewrites the whole super partition, so
+  after it only the flashed build (slot _b) exists. The old OTA slot is gone: `set_active a` then panics in first-stage
+  init (sysrq crash right after the metadata mount) and the bootloader falls back to _b (seen 2026-12-18, pt241 flash had
+  wiped v12.5 on _a). Test a delta only on a slot that an OTA wrote; after a super flash, test the full OTA.
 - **SukiSU update (kernel + manager):** kernel first (walt-hi9 and later = SukiSU Nova 3.0.0 builtin since v9; r17 was SukiSU-Ultra v4.3.0-r1 up to beta7.2, `kernel/WALT-KERNEL.md`),
   then the manager APK (check the release sha256 and the signing cert against the installed one) with `adb install -r`.
   The manager carries its `ksud` as an obfuscated lib (`lib/arm64/lib<random>.so`, about 6 MB); the update runs

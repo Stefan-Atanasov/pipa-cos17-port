@@ -3,7 +3,7 @@
 This document tells how the port is put together. It is a reference: each section gives the source files in this
 repository. For the build procedure, refer to [BUILD.md](BUILD.md).
 
-State: public release **v12.5** (2026-12-16, over the air; PC package v12) = `port.sh` default run on donor C.09 (last active step dr, build pt240, kernel walt-hi20b). Previous: v12.4 (dq, pt238, walt-hi20b), v12.3 (dn, pt234, walt-hi20b), v12.2 (dk, pt230, walt-hi20b), v12.1 (dj, pt228, walt-hi20a), v12 (da, pt220, walt-hi19x). Older: [CHANGELOG.md](CHANGELOG.md).
+State: public release **v13** (2026-12-18, PC package + over the air) = `port.sh` default run on donor C.09 (last active step ds, build pt242, kernel walt-hi20b). Previous: v12.5 (dr, pt240, walt-hi20b), v12.4 (dq, pt238, walt-hi20b), v12.3 (dn, pt234, walt-hi20b), v12.2 (dk, pt230, walt-hi20b), v12.1 (dj, pt228, walt-hi20a), v12 (da, pt220, walt-hi19x). Older: [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Partitions
 
