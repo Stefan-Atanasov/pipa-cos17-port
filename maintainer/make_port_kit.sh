@@ -24,7 +24,7 @@ K=$STAGE/$NAME
 mkdir -p "$K"
 
 cd "$COS"
-DOCS="BUILD-GUIDE.md MAINTAINER-STATUS.md DEVICE-STATE.md BUGS-TODO.md RELEASE-NOTES-v10.2.md CHANGELOG-beta7.1-to-v10.2.md HISTORY.md CLAUDE.md AGENTS.md NEXT-SESSION-PROMPT.md"
+DOCS="BUILD-GUIDE.md MAINTAINER-STATUS.md DEVICE-STATE.md BUGS-TODO.md $(ls RELEASE-NOTES-v*.md | grep -v noenc | sort -V | tail -1) $(ls CHANGELOG-beta7.1-to-v*.md | sort -V | tail -1) HISTORY.md CLAUDE.md AGENTS.md NEXT-SESSION-PROMPT.md"
 for f in $DOCS; do [ -f "$f" ] && cp "$f" "$K/"; done
 cp -r docs notes "$K/"; mkdir -p "$K/skills"; cp -r .claude/skills/. "$K/skills/"   # assistant skills (docs/MAINTAINER-WORKFLOW.md)
 mkdir -p "$K/kernel"; cp kernel/WALT-KERNEL.md kernel/KERNEL-RESEARCH.md "$K/kernel/"
@@ -84,12 +84,13 @@ Everything needed to rebuild the port's ROM layers and the kernel, without image
   for them set **`PIPA_ROOT`** and **`PIPA_OWNER`** through sudo: `sudo env PIPA_ROOT=$PWD PIPA_OWNER=$USER:$USER sh ...`.
 * Step-by-step runbook for a new PC (also for a local AI model): **`docs/HANDOFF-FROM-ZERO.md`** (Part A: rebuild;
   Part B: where every beta4 part comes from and how to make it from stock).
-* Current release: **v10.2** (over the air) = ROM pt189 (`port.sh` default build, last step 9y, donor OPD2515 `17.0.0.104(CN01)`
-  = C.07) + kernel walt-hi17 (`boot-walt-hi17-su.img`); PC package v10 = pt180 (step 9u). Release notes: `RELEASE-NOTES-v10.2.md`. Next work:
-  `NEXT-SESSION-PROMPT.md`. OTA updates (Pipa Helper): skill `pipa-ota`; the next deltas are made from pt189 (v10.2), pt183 (v10.1) and pt180 (v10).
-* Folder layout (next to `COS17/`): `donor/OPD2515_11.C.07/img/` (images from the C.07 OTA zip, docs/REBASE.md),
+* Current release: `docs/latest.json` (version, build = ROM ptNNN) and the top entry of `MAINTAINER-STATUS.md` (ROM build,
+  last step, kernel). Release notes and changelog: the newest `RELEASE-NOTES-v*.md` and `CHANGELOG-beta7.1-to-v*.md` in
+  this kit. Next work: `NEXT-SESSION-PROMPT.md`. Release flow: `maintainer/release.sh` (docs/MAINTAINER-WORKFLOW.md);
+  OTA deltas are made from the published builds (keep `img/` of each one), skill `pipa-ota`.
+* Folder layout (next to `COS17/`): `donor/OPD2515_11.C.09/img/` (images from the C.09 OTA zip, docs/REBASE.md),
   `port-inputs/apps-5u/` (step 5u), `port-inputs/dolby-5z/` (step 5z), `tools/` (smali, apktool), `port-work/` (build output, about 40 GB free needed).
-* Input never in the kit: the donor C.07 OTA zip (`OPD2515_11.C.07_1070_202610201803.zip`, 9.2 GB; docs/BUILD.md 1.3).
+* Input never in the kit: the donor C.09 OTA zip (`OPD2515_11.C.09_1090_202611052354.zip`; docs/BUILD.md 1.3).
 * A kit made with `KIT_INPUTS=1` has all other inputs. Unpack the labelled overlay in `COS17/` as root:
   `sudo tar --xattrs --xattrs-include='*' --numeric-owner -xpzf port-overlay.tar.gz` (then check it:
   `cd port-overlay && sudo md5sum -c --quiet ../maintainer/c06-vs-beta4/port-overlay.md5`). Keep these in `COS17/`:
