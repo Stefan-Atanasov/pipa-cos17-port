@@ -10,6 +10,13 @@ Write the build, clean or dirty flash, the steps to reproduce, what you expected
 
 ## Known issues in v13
 
+- **The system can freeze when Chrome starts** (rare; the screen does not react). Hold the power key until the tablet
+  restarts. The cause is under investigation (BUGS 336, 321).
+- **Screen resolution can go back to Standard after a restart.** Set it again in Settings > Display > Screen resolution
+  (BUGS 337).
+- **System update fails with error 9** (download failed): a download server refused the file. Open System update from
+  the update card in Settings, so that the helper reads the new download list, then try again (BUGS 334).
+- **aptX Adaptive does not work** (one tester report; the headphones use AAC). Not confirmed yet (BUGS 341).
 - **Screen resolution Low:** Game Turbo's "High" resolution does not raise a game above Low: use High or Auto select
   in Settings > Display > Screen resolution (BUGS 203, 296). (The shifted boot logo and mid-boot rotation clip of BUGS
   205 are fixed in v12.4; the bigger app layouts at Standard, BUGS 324, in v12.5.)
